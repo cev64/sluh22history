@@ -179,7 +179,7 @@
       "pts": 19.9,
       "proj": 22.86,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Breece Hall",
@@ -279,7 +279,7 @@
       "pts": 14.34,
       "proj": 18.96,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Braelon Allen",
@@ -309,7 +309,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Omar Cooper Jr.",
@@ -349,7 +349,7 @@
       "pts": 22.2,
       "proj": 17.58,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Chase Brown",
@@ -479,7 +479,7 @@
       "pts": 7.1,
       "proj": 7.65,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jordan Watkins",
@@ -489,7 +489,7 @@
       "pts": 2.9,
       "proj": 0.54,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "De'Zhaun Stribling",
@@ -571,7 +571,7 @@
       "pts": 18.3,
       "proj": 15.3,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Stefon Diggs",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Matthew Stafford",
@@ -741,7 +741,7 @@
       "pts": 21.2,
       "proj": 8.97,
       "starter": true,
-      "injury": null
+      "injury": "DOUBTFUL"
      },
      {
       "name": "Christian McCaffrey",
@@ -771,7 +771,7 @@
       "pts": 14.28,
       "proj": 14.95,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jalen Coker",
@@ -873,7 +873,7 @@
       "pts": 12.3,
       "proj": 16.74,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -893,7 +893,7 @@
       "pts": 9.2,
       "proj": 9.53,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Dallas Goedert",
@@ -1063,7 +1063,7 @@
       "pts": 4.6,
       "proj": 8.02,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Caleb Douglas",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "A.J. Brown",
@@ -1133,7 +1133,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jordan Addison",
@@ -1195,7 +1195,7 @@
       "pts": 5.8,
       "proj": 14.46,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Malik Nabers",
@@ -1295,7 +1295,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Woody Marks",
@@ -1305,7 +1305,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "DeMario Douglas",
@@ -1405,7 +1405,7 @@
       "pts": 9.1,
       "proj": 13.38,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Xavier Hutchinson",
@@ -1485,7 +1485,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Michael Wilson",
@@ -1527,7 +1527,7 @@
       "pts": 8.3,
       "proj": 16.9,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "CeeDee Lamb",
@@ -1557,7 +1557,7 @@
       "pts": 11.9,
       "proj": 12.64,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DJ Moore",
@@ -1607,7 +1607,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rhamondre Stevenson",
@@ -1657,7 +1657,7 @@
       "pts": 7.7,
       "proj": 10.33,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ]
    }

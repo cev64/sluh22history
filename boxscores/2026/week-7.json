@@ -189,7 +189,7 @@
       "pts": 19.1,
       "proj": 7.81,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Saquon Barkley",
@@ -249,7 +249,7 @@
       "pts": 5.7,
       "proj": 11.98,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Vikings D/ST",
@@ -399,7 +399,7 @@
       "pts": 1.7,
       "proj": 8.65,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Quinshon Judkins",
@@ -479,7 +479,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Keon Coleman",
@@ -541,7 +541,7 @@
       "pts": 26.8,
       "proj": 14.19,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -561,7 +561,7 @@
       "pts": 2.8,
       "proj": 12.66,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Terry McLaurin",
@@ -691,7 +691,7 @@
       "pts": 18.1,
       "proj": 19.68,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -801,7 +801,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Stefon Diggs",
@@ -823,7 +823,7 @@
       "pts": 12.02,
       "proj": 20.43,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -883,7 +883,7 @@
       "pts": 6.5,
       "proj": 10.2,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Germie Bernard",
@@ -1033,7 +1033,7 @@
       "pts": 10.7,
       "proj": 16.69,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1043,7 +1043,7 @@
       "pts": 19.9,
       "proj": 11.53,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Devaughn Vele",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "DJ Moore",
@@ -1155,7 +1155,7 @@
       "pts": 28.88,
       "proj": 19.31,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Jacobs",
@@ -1245,7 +1245,7 @@
       "pts": 22.12,
       "proj": 17.59,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Dameon Pierce",
@@ -1255,7 +1255,7 @@
       "pts": 11.8,
       "proj": 6.89,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "TreVeyon Henderson",
@@ -1285,7 +1285,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Breece Hall",
@@ -1315,7 +1315,7 @@
       "pts": 13.9,
       "proj": 18,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Bucky Irving",
@@ -1375,7 +1375,7 @@
       "pts": 9.1,
       "proj": 14,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jalen Coker",
@@ -1415,7 +1415,7 @@
       "pts": 13.82,
       "proj": 15.3,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kaelon Black",
@@ -1487,7 +1487,7 @@
       "pts": 9.7,
       "proj": 19.1,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Kendre Miller",
@@ -1517,7 +1517,7 @@
       "pts": 7.8,
       "proj": 15.95,
       "starter": true,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Pat Freiermuth",
@@ -1607,7 +1607,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rachaad White",

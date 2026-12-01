@@ -117,7 +117,7 @@
       "pts": 8.76,
       "proj": 11.52,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Bo Nix",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Sam LaPorta",
@@ -147,7 +147,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jordan Mason",
@@ -339,7 +339,7 @@
       "pts": 26.96,
       "proj": 16.85,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian McCaffrey",
@@ -409,7 +409,7 @@
       "pts": 10.1,
       "proj": 11.56,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Colts D/ST",
@@ -449,7 +449,7 @@
       "pts": 6.4,
       "proj": 3.58,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Wan'Dale Robinson",
@@ -501,7 +501,7 @@
       "pts": 17.36,
       "proj": 21.38,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -601,7 +601,7 @@
       "pts": 3.2,
       "proj": 4.23,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tyjae Spears",
@@ -681,7 +681,7 @@
       "pts": 27.9,
       "proj": 23.31,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rachaad White",
@@ -711,7 +711,7 @@
       "pts": 5.7,
       "proj": 12.71,
       "starter": true,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Harold Fannin Jr.",
@@ -731,7 +731,7 @@
       "pts": 9.4,
       "proj": 9.82,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Pat Freiermuth",
@@ -873,7 +873,7 @@
       "pts": 9.4,
       "proj": 16.33,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -883,7 +883,7 @@
       "pts": 18.5,
       "proj": 8.62,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Bhayshul Tuten",
@@ -893,7 +893,7 @@
       "pts": 24.7,
       "proj": 12.64,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Braelon Allen",
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "DJ Moore",
@@ -1003,7 +1003,7 @@
       "pts": 16.5,
       "proj": 16.7,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Dameon Pierce",
@@ -1013,7 +1013,7 @@
       "pts": 15,
       "proj": 12.34,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tyler Allgeier",
@@ -1063,7 +1063,7 @@
       "pts": 10.8,
       "proj": 8.64,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Ladd McConkey",
@@ -1103,7 +1103,7 @@
       "pts": 0.4,
       "proj": 7.67,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Josh Jacobs",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ollie Gordon II",
@@ -1175,7 +1175,7 @@
       "pts": 9.7,
       "proj": 21.02,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tetairoa McMillan",
@@ -1195,7 +1195,7 @@
       "pts": 10.4,
       "proj": 15.4,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Brock Bowers",
@@ -1365,7 +1365,7 @@
       "pts": 0,
       "proj": 10.79,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Emeka Egbuka",
@@ -1405,7 +1405,7 @@
       "pts": 20.5,
       "proj": 13.5,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Keon Coleman",
@@ -1497,7 +1497,7 @@
       "pts": 0,
       "proj": 8.99,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Malik Nabers",
@@ -1547,7 +1547,7 @@
       "pts": 2.5,
       "proj": 13.51,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rams D/ST",

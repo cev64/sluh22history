@@ -67,7 +67,7 @@
       "pts": 5.6,
       "proj": 10.07,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Aaron Jones Sr.",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Xavier Worthy",
@@ -179,7 +179,7 @@
       "pts": 24.6,
       "proj": 20.06,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ollie Gordon II",
@@ -269,7 +269,7 @@
       "pts": 8.3,
       "proj": 10.25,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Kenyon Sadiq",
@@ -329,7 +329,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ]
    }
@@ -511,7 +511,7 @@
       "pts": -0.16,
       "proj": 16.51,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Bucky Irving",
@@ -641,7 +641,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Travis Kelce",
@@ -721,7 +721,7 @@
       "pts": 4.2,
       "proj": 12.8,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Sam LaPorta",
@@ -731,7 +731,7 @@
       "pts": 19.8,
       "proj": 13.09,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Terry McLaurin",
@@ -781,7 +781,7 @@
       "pts": 10.24,
       "proj": 13.96,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Dallas Goedert",
@@ -833,7 +833,7 @@
       "pts": 16.16,
       "proj": 17.9,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -903,7 +903,7 @@
       "pts": 12.1,
       "proj": 11.1,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jets D/ST",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Travis Etienne Jr.",
@@ -1153,7 +1153,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      }
     ],
     "jared": [
@@ -1175,7 +1175,7 @@
       "pts": 19.6,
       "proj": 17.79,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Javonte Williams",
@@ -1195,7 +1195,7 @@
       "pts": 30.4,
       "proj": 14.11,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Ja'Marr Chase",
@@ -1335,7 +1335,7 @@
       "pts": 7.1,
       "proj": 13.21,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jeremiyah Love",
@@ -1385,7 +1385,7 @@
       "pts": 13.6,
       "proj": 11.92,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Emanuel Wilson",
@@ -1435,7 +1435,7 @@
       "pts": 3.7,
       "proj": 8.82,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "KC Concepcion",
@@ -1507,7 +1507,7 @@
       "pts": 11.6,
       "proj": 13.94,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian Watson",
@@ -1517,7 +1517,7 @@
       "pts": 32.3,
       "proj": 13.83,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "CeeDee Lamb",
@@ -1537,7 +1537,7 @@
       "pts": 3.9,
       "proj": 9.67,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Matthew Golden",
@@ -1607,7 +1607,7 @@
       "pts": 2.5,
       "proj": 11.09,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rashee Rice",

@@ -17,7 +17,7 @@
       "pts": 9.56,
       "proj": 12.49,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Bijan Robinson",
@@ -47,7 +47,7 @@
       "pts": 26.7,
       "proj": 13.66,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -67,7 +67,7 @@
       "pts": 22.4,
       "proj": 11.18,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -179,7 +179,7 @@
       "pts": 7.6,
       "proj": 16.12,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jeremiyah Love",
@@ -209,7 +209,7 @@
       "pts": 12.9,
       "proj": 10.55,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tyler Warren",
@@ -239,7 +239,7 @@
       "pts": 1.7,
       "proj": 10.7,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rams D/ST",
@@ -389,7 +389,7 @@
       "pts": 11.9,
       "proj": 10.57,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Aaron Jones Sr.",
@@ -479,7 +479,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "infinity": [
@@ -501,7 +501,7 @@
       "pts": 30.9,
       "proj": 20.5,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jacory Croskey-Merritt",
@@ -591,7 +591,7 @@
       "pts": 3.5,
       "proj": 9.72,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Travis Etienne Jr.",
@@ -641,7 +641,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      }
     ]
    }
@@ -823,7 +823,7 @@
       "pts": 19.62,
       "proj": 18.74,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -893,7 +893,7 @@
       "pts": 12,
       "proj": 10.43,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Bills D/ST",
@@ -993,7 +993,7 @@
       "pts": 15.94,
       "proj": 18.6,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian McCaffrey",
@@ -1083,7 +1083,7 @@
       "pts": 8.2,
       "proj": 6.36,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Blake Corum",
@@ -1165,7 +1165,7 @@
       "pts": 36.7,
       "proj": 13.09,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Javonte Williams",
@@ -1195,7 +1195,7 @@
       "pts": 2,
       "proj": 15.34,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Brock Bowers",
@@ -1315,7 +1315,7 @@
       "pts": 23.72,
       "proj": 18.1,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Omarion Hampton",
@@ -1465,7 +1465,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "first": [
@@ -1497,7 +1497,7 @@
       "pts": 11.1,
       "proj": 12.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "CeeDee Lamb",
@@ -1517,7 +1517,7 @@
       "pts": 7.7,
       "proj": 14.45,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1527,7 +1527,7 @@
       "pts": 11.7,
       "proj": 8.66,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Josh Downs",
@@ -1577,7 +1577,7 @@
       "pts": 18,
       "proj": 10.76,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Devaughn Vele",

@@ -17,7 +17,7 @@
       "pts": 28.48,
       "proj": 20.59,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -107,7 +107,7 @@
       "pts": 16.18,
       "proj": 16.5,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tyjae Spears",
@@ -199,7 +199,7 @@
       "pts": 27.7,
       "proj": 13.96,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Emeka Egbuka",
@@ -279,7 +279,7 @@
       "pts": 10.6,
       "proj": 8.87,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Quinshon Judkins",
@@ -379,7 +379,7 @@
       "pts": 1.3,
       "proj": 11.43,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Christian Watson",
@@ -389,7 +389,7 @@
       "pts": 14.1,
       "proj": 12.49,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rhamondre Stevenson",
@@ -419,7 +419,7 @@
       "pts": 14.2,
       "proj": 10.05,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Josh Downs",
@@ -459,7 +459,7 @@
       "pts": 6.5,
       "proj": 12.03,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaxson Dart",
@@ -661,7 +661,7 @@
       "pts": 7.72,
       "proj": 19.42,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Omarion Hampton",
@@ -813,7 +813,7 @@
       "pts": 22.38,
       "proj": 15.07,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian McCaffrey",
@@ -913,7 +913,7 @@
       "pts": 5.4,
       "proj": 6.03,
       "starter": false,
-      "injury": null
+      "injury": "DOUBTFUL"
      },
      {
       "name": "Kenny Gainwell",
@@ -923,7 +923,7 @@
       "pts": 4.5,
       "proj": 9.58,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kaelon Black",
@@ -953,7 +953,7 @@
       "pts": 0,
       "proj": 9.3,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      }
     ]
    }
@@ -983,7 +983,7 @@
       "pts": 23.8,
       "proj": 17.84,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Travis Etienne Jr.",
@@ -1073,7 +1073,7 @@
       "pts": 8.5,
       "proj": 7.74,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rico Dowdle",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "A.J. Brown",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      }
     ],
     "hamilton": [
@@ -1185,7 +1185,7 @@
       "pts": 22.5,
       "proj": 10.43,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Tyler Warren",
@@ -1205,7 +1205,7 @@
       "pts": 9.5,
       "proj": 12.83,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rams D/ST",
@@ -1225,7 +1225,7 @@
       "pts": 20.5,
       "proj": 9.42,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jayden Daniels",
@@ -1255,7 +1255,7 @@
       "pts": 6.7,
       "proj": 9.82,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Jonathon Brooks",
@@ -1315,7 +1315,7 @@
       "pts": 15.7,
       "proj": 14.47,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Javonte Williams",
@@ -1365,7 +1365,7 @@
       "pts": 16.8,
       "proj": 12.19,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DJ Moore",
@@ -1457,7 +1457,7 @@
       "pts": 7.88,
       "proj": 19.48,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Derrick Henry",
@@ -1487,7 +1487,7 @@
       "pts": 14.5,
       "proj": 12.32,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -1507,7 +1507,7 @@
       "pts": 17.2,
       "proj": 11.25,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",

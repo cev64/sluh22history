@@ -57,7 +57,7 @@
       "pts": 9.8,
       "proj": 9.32,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Harold Fannin Jr.",
@@ -167,7 +167,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "hawaii": [
@@ -179,7 +179,7 @@
       "pts": 33.16,
       "proj": 19.03,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ollie Gordon II",
@@ -229,7 +229,7 @@
       "pts": 7.8,
       "proj": 8.85,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "George Kittle",
@@ -299,7 +299,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Jacobs",
@@ -329,7 +329,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ]
    }
@@ -389,7 +389,7 @@
       "pts": 4.7,
       "proj": 12.55,
       "starter": true,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Brenton Strange",
@@ -399,7 +399,7 @@
       "pts": 8.9,
       "proj": 9.57,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Keenan Allen",
@@ -479,7 +479,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jordan Addison",
@@ -701,7 +701,7 @@
       "pts": 5.2,
       "proj": 18.63,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -741,7 +741,7 @@
       "pts": 28.2,
       "proj": 14.41,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Matthew Golden",
@@ -873,7 +873,7 @@
       "pts": 11.6,
       "proj": 16.15,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Keon Coleman",
@@ -893,7 +893,7 @@
       "pts": 2.6,
       "proj": 11.44,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -1023,7 +1023,7 @@
       "pts": 27.2,
       "proj": 11.52,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Woody Marks",
@@ -1033,7 +1033,7 @@
       "pts": 7.5,
       "proj": 14.19,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Drake London",
@@ -1083,7 +1083,7 @@
       "pts": 2.6,
       "proj": 12.73,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Packers D/ST",
@@ -1175,7 +1175,7 @@
       "pts": 9.98,
       "proj": 17.47,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian McCaffrey",
@@ -1275,7 +1275,7 @@
       "pts": 12.2,
       "proj": 7.79,
       "starter": false,
-      "injury": null
+      "injury": "DOUBTFUL"
      },
      {
       "name": "Jadarian Price",
@@ -1365,7 +1365,7 @@
       "pts": 20.3,
       "proj": 17.26,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "CeeDee Lamb",
@@ -1385,7 +1385,7 @@
       "pts": 6.7,
       "proj": 15.67,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyle Pitts Sr.",
@@ -1485,7 +1485,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -1495,7 +1495,7 @@
       "pts": 25.9,
       "proj": 11.7,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "left": [
@@ -1507,7 +1507,7 @@
       "pts": 31.66,
       "proj": 20.72,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Chase Brown",
@@ -1607,7 +1607,7 @@
       "pts": 13.36,
       "proj": 8.93,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Brian Thomas Jr.",
