@@ -28,11 +28,53 @@ const ordinal = (n) => {
   return `${n}${suffix}`;
 };
 
+/* The season being played, as far as it has got. app.js reads its `teams` and
+   `results` off the season's own page; this turns them into the shape a
+   finished season has in league-data.js — each team with its record and points
+   so far, and the games as a flat list — so the code below can count it.
+
+   What it counts toward is what the record book (alltime.html) counts it
+   toward: the games themselves, and every career total built from them. A
+   score posted in week 3 is as final as one from 2021, so it can take Highest
+   Week the day it happens. What it does NOT count toward is anything that needs
+   a finished season to mean something — a champion, a last place, a finish, a
+   season's points or record. Twelve weeks is not the fewest points anyone has
+   scored in a year. Only the regular season is read; the bracket counts once
+   the season is final and in league-data.js, as it does in the record book. */
+function liveSeasonOf(data) {
+  const live = data.liveSeason;
+  if (!live || !live.teams || !live.results) return null;
+  const teams = {};
+  Object.entries(live.teams).forEach(([key, team]) => {
+    teams[key] = { ...team, wins: 0, losses: 0, pf: 0, pa: 0 };
+  });
+  const regularGames = [];
+  Object.entries(live.results).forEach(([week, games]) => {
+    (games || []).forEach(([a, aScore, b, bScore]) => {
+      if (!teams[a] || !teams[b]) return;
+      regularGames.push({ week: Number(week), a, aScore, b, bScore });
+      teams[a].pf += aScore; teams[a].pa += bScore;
+      teams[b].pf += bScore; teams[b].pa += aScore;
+      if (aScore > bScore) { teams[a].wins += 1; teams[b].losses += 1; }
+      else if (bScore > aScore) { teams[b].wins += 1; teams[a].losses += 1; }
+    });
+  });
+  if (!regularGames.length) return null;
+  return {
+    year: live.year,
+    throughWeek: Math.max(...regularGames.map((game) => game.week)),
+    teams,
+    regularGames
+  };
+}
+
 /* Every game of every season, flattened, with both sides resolved to their
-   team record for that year. Almost every record below is a scan over this. */
+   team record for that year. Almost every record below is a scan over this.
+   The season being played adds the weeks it has posted. */
 function flattenGames(data) {
   const rows = [];
-  data.seasons.forEach((season) => {
+  const live = liveSeasonOf(data);
+  [...data.seasons, ...(live ? [{ ...live, postseasonGames: [] }] : [])].forEach((season) => {
     const push = (game, stage) => {
       const a = season.teams[game.a];
       const b = season.teams[game.b];
@@ -58,6 +100,18 @@ function flattenGames(data) {
   return rows;
 }
 
+// "8–4 · 1,523.10 pts": where a manager stands in the season being played.
+const soFar = (now) => `${now.wins}–${now.losses} · ${fmt(now.pf)} pts`;
+
+// "5 seasons", or "5 seasons and 12 weeks of 2026" while one is being played.
+const careerSpan = (career) => {
+  const count = career.seasons.length;
+  const seasons = `${count} ${count === 1 ? "season" : "seasons"}`;
+  return career.current
+    ? `${seasons} and ${career.current.week} ${career.current.week === 1 ? "week" : "weeks"} of ${career.current.year}`
+    : seasons;
+};
+
 /* Per-owner career totals. Teams whose owner has left the league (they are in
    the season standings but not in the owners map) are counted in the game
    records but get no hall-of-fame pillar — same rule the record book uses. */
@@ -77,7 +131,11 @@ function careerTotals(data) {
       finishes: [],
       playoffWins: 0,
       playoffLosses: 0,
-      bestWeek: null
+      bestWeek: null,
+      // This season so far, while one is being played. It adds to the totals
+      // but is not one of `seasons`, which are the finished ones: every use of
+      // that list is a count of years, a finish or a whole season's points.
+      current: null
     };
   });
 
@@ -106,6 +164,22 @@ function careerTotals(data) {
       if (careers[lost.ownerId]) careers[lost.ownerId].playoffLosses += 1;
     });
   });
+
+  const live = liveSeasonOf(data);
+  if (live) {
+    Object.values(live.teams).forEach((team) => {
+      const career = careers[team.ownerId];
+      if (!career || !inTheHall(team) || !(team.wins + team.losses)) return;
+      career.wins += team.wins;
+      career.losses += team.losses;
+      career.pf += team.pf;
+      career.pa += team.pa;
+      career.current = {
+        year: live.year, week: live.throughWeek, name: team.name,
+        wins: team.wins, losses: team.losses, pf: team.pf, pa: team.pa
+      };
+    });
+  }
 
   flattenGames(data).filter((row) => row.sides.every((side) => inTheHall(side.team))).forEach((row) => {
     row.sides.forEach((side) => {
@@ -136,8 +210,8 @@ function careerTotals(data) {
    then its bracket (third-place game included), then the next season. Runs are
    a manager's, not a team's, so they carry across years and renames — winning
    the last three games of one season and the first two of the next is five
-   straight. `data.liveSeason`, when the season in progress could be read, adds
-   its games, so a run still going is measured to its latest result. */
+   straight. The season in progress, when it could be read, adds its games, so
+   a run still going is measured to its latest result. */
 function ownerTimelines(data) {
   const lines = {};
   const add = (team, year, week, order, mine, theirs) => {
@@ -161,13 +235,8 @@ function ownerTimelines(data) {
     });
   });
 
-  const live = data.liveSeason;
-  if (live) {
-    Object.entries(live.results).forEach(([week, games]) => {
-      games.forEach(([a, aScore, b, bScore]) =>
-        both(live.teams, live.year, { week: Number(week), a, aScore, b, bScore }, Number(week)));
-    });
-  }
+  const live = liveSeasonOf(data);
+  if (live) live.regularGames.forEach((g) => both(live.teams, live.year, g, g.week));
 
   Object.values(lines).forEach((line) => line.sort((x, y) => x.order - y.order));
   return lines;
@@ -337,6 +406,7 @@ function hallOfFameExhibits(careers) {
         ...(career.bestWeek
           ? [{ label: "Best Week", value: `${fmt(career.bestWeek.points)} · W${career.bestWeek.week} ${career.bestWeek.year}` }]
           : []),
+        ...(career.current ? [{ label: `${career.current.year} So Far`, value: soFar(career.current) }] : []),
         { label: "Seasons", value: career.seasons.map((s) => s.year).join(", ") }
       ],
       links: [{ label: "Full Profile", href: `alltime.html#owner=${career.ownerId}` }]
@@ -498,7 +568,7 @@ function recordExhibits(data, careers) {
     plaque(
       "win-pct", "Best Win Rate", `${(bestPct.pct * 100).toFixed(1)}%`, bestPct.currentTeam,
       `${bestPct.wins}–${bestPct.losses} all-time`,
-      `${bestPct.name} wins ${(bestPct.pct * 100).toFixed(1)}% of the time across ${bestPct.seasons.length} seasons.`,
+      `${bestPct.name} wins ${(bestPct.pct * 100).toFixed(1)}% of the time across ${careerSpan(bestPct)}.`,
       bestPct.ownerId, bestPct.color, bestPct.icon,
       [{ label: "Points / Game", value: fmt(bestPct.ppg) }]
     ),
@@ -623,7 +693,7 @@ function lowlightExhibits(data, careers) {
     plaque(
       "worst-rate", "Worst Win Rate", `${(worstPct.pct * 100).toFixed(1)}%`, worstPct.currentTeam,
       `${worstPct.wins}–${worstPct.losses} all-time`,
-      `${worstPct.name} wins ${(worstPct.pct * 100).toFixed(1)}% of the time across ${worstPct.seasons.length} seasons.`,
+      `${worstPct.name} wins ${(worstPct.pct * 100).toFixed(1)}% of the time across ${careerSpan(worstPct)}.`,
       worstPct.ownerId, worstPct.color, worstPct.icon,
       [{ label: "Points / Game", value: fmt(worstPct.ppg) }]
     ),
@@ -1001,6 +1071,7 @@ export function buildLockers(data, careers) {
         { label: "Points For", value: fmt(career.pf) },
         { label: "Points / Game", value: fmt(career.ppg) },
         { label: "Best Finish", value: ordinal(bestFinish) },
+        ...(career.current ? [{ label: `${career.current.year} So Far`, value: soFar(career.current) }] : []),
         { label: "Seasons", value: career.seasons.map((s) => s.year).join(", ") }
       ]
     };
@@ -1011,6 +1082,7 @@ export function buildLockers(data, careers) {
 
 export function buildHall(data) {
   const careers = careerTotals(data);
+  const live = liveSeasonOf(data);
   const years = data.seasons.map((season) => season.year);
 
   const wings = [
@@ -1083,7 +1155,9 @@ export function buildHall(data) {
       lastYear: Math.max(...years),
       managers: Object.keys(data.owners).length,
       titles: wings[0].items.length,
-      games: flattenGames(data).length
+      games: flattenGames(data).length,
+      // How far into the season being played the numbers above run, if at all.
+      through: live ? { year: live.year, week: live.throughWeek } : null
     }
   };
 }

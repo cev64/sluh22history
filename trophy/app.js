@@ -128,10 +128,12 @@ function detectQuality() {
 }
 
 /* The season being played lives on its own page, not in league-data.js, which
-   only holds finished seasons. Win and loss streaks carry across years, so a
-   run still going needs this season's results to be measured to the end: read
-   the page's `teams` and `results` blocks the way the newsletter does. If the
-   page is missing or unreadable the hall is built from the archives alone. */
+   only holds finished seasons. The hall counts it as far as it has got — its
+   games toward the single-game marks, the career totals and the streaks, the
+   same as the record book does — so every week posted there shows up here with
+   nothing else to update: read the page's `teams` and `results` blocks the way
+   the newsletter does. If the page is missing or unreadable the hall is built
+   from the archives alone. */
 function readBlock(src, name) {
   const decl = new RegExp(`const\\s+${name}\\s*=\\s*`).exec(src);
   if (!decl) return null;
@@ -1032,7 +1034,8 @@ function buildHud() {
 
   const { summary } = hall;
   dom.summary.textContent =
-    `${summary.titles} titles · ${summary.managers} managers · ${summary.seasons} seasons on record · ${summary.games} games played`;
+    `${summary.titles} titles · ${summary.managers} managers · ${summary.seasons} seasons on record · ${summary.games} games played`
+    + (summary.through ? ` · through ${summary.through.year}, week ${summary.through.week}` : "");
 
   dom.wings.addEventListener("click", (event) => {
     const button = event.target.closest("[data-wing]");
