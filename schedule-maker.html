@@ -229,7 +229,7 @@
     <h1>Schedule Maker</h1>
     <p>A no-divisions season: everyone plays everyone once, plus five rematches decided by last year's finish, shuffled across the year.</p>
     <div class="rules">
-      <span class="rule"><i>14</i><b>games</b> per team</span>
+      <span class="rule"><i>14</i><b>games</b> each</span>
       <span class="rule"><i>⚔️</i><b>Rivalry week</b> is week 14</span>
       <span class="rule"><i>1</i><b>Ted vs Charlie</b> opens week 1</span>
       <span class="rule"><i>↔</i>Rematches <b>3+ weeks</b> apart</span>
@@ -240,13 +240,13 @@
   <div class="setup">
     <section class="card">
       <h2><span class="step">1</span>Last year's final standings</h2>
-      <p class="hint">Drag teams into the order they finished. Click a name to edit it.</p>
+      <p class="hint">Drag people into the order they finished. Click a name to edit it.</p>
       <ol id="list"></ol>
     </section>
 
     <section class="card">
       <h2><span class="step">2</span>Rivalries</h2>
-      <p class="hint">Pick a rival on any team. Both sides link up automatically.</p>
+      <p class="hint">Pick a rival for anyone. Both sides link up automatically.</p>
       <div id="pairs"></div>
 
       <p class="field">Minimum weeks between a rematch</p>
@@ -404,7 +404,7 @@ const DEFAULT_TEAMS = [
 // icon + colour stay with the team id; hues are spread evenly so all ten are easy to tell apart
 const HUES = [355, 25, 215, 48, 280, 160, 190, 105, 320, 250];
 const LOOK = DEFAULT_TEAMS.map((t, i) => ({ icon: t[2], hue: HUES[i] }));
-let teams = DEFAULT_TEAMS.map(([name, owner], i) => ({ id: i, name, owner }));   // order = finishing order
+let teams = DEFAULT_TEAMS.map(([, person], i) => ({ id: i, name: person }));   // people only; order = finishing order
 const OPENER_IDS = [0, 1];   // Ted and Charlie: always play each other in week 1
 const MIN_GAP = 3;           // the same two teams never play twice in a 3-week period
 let rivalOf = {};            // id -> id
@@ -419,16 +419,14 @@ const both = t => ownerOf(t) && ownerOf(t) !== nameOf(t) ? nameOf(t) + " (" + ow
 const av = (id, size) => `<span class="av ${size || ""}" style="--h:${LOOK[id].hue}" aria-hidden="true">${LOOK[id].icon}</span>`;
 const byId = id => teams.find(t => t.id === id);
 const posOfId = id => teams.findIndex(t => t.id === id) + 1;
-function abbr(name) {
-  const w = name.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
-  if (!w.length) return "?";
-  return (w.length === 1 ? w[0].slice(0, 3) : w.slice(0, 4).map(x => x[0]).join("")).toUpperCase();
+function abbr(name) {   // short label: first name
+  return name.trim().split(/\s+/)[0] || "?";
 }
 
-function save() { try { localStorage.setItem("schedMaker2", JSON.stringify({ teams, rivalOf, gap })); } catch (e) {} }
+function save() { try { localStorage.setItem("schedMaker3", JSON.stringify({ teams, rivalOf, gap })); } catch (e) {} }
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem("schedMaker2") || "null");
+    const s = JSON.parse(localStorage.getItem("schedMaker3") || "null");
     if (s && Array.isArray(s.teams) && s.teams.length === N && s.teams.every(t => t.id >= 0 && t.id < N)) {
       teams = s.teams; rivalOf = s.rivalOf || {};
       if (+s.gap >= MIN_GAP && +s.gap <= 5) gap = +s.gap;
@@ -445,8 +443,7 @@ function renderList() {
       <button class="drag" type="button" aria-label="${esc(nameOf(t))}, finished ${i + 1}. Drag, or use the up and down arrow keys, to move.">
         <span class="grip" aria-hidden="true">⋮⋮</span><span class="rank">${i + 1}</span>${av(t.id)}</button>
       <div class="names">
-        <input class="tn" type="text" data-name="${t.id}" value="${esc(t.name)}" placeholder="Team name" aria-label="Team name">
-        <input class="on" type="text" data-owner="${t.id}" value="${esc(t.owner || "")}" placeholder="Owner" aria-label="Owner">
+        <input class="tn" type="text" data-name="${t.id}" value="${esc(t.name)}" placeholder="Name" aria-label="Name">
       </div>
       <div class="rival${rivalOf[t.id] !== undefined ? " set" : ""}"><select data-rival="${t.id}" aria-label="Rival of ${esc(nameOf(t))}">${opts.join("")}</select></div>
     </li>`;
@@ -540,7 +537,7 @@ function generate() {
   const missing = teams.filter(t => rivalOf[t.id] === undefined);
   if (missing.length) { setMsg("Pick a rival for: " + missing.map(nameOf).join(", ") + ".", "err"); return false; }
   const names = teams.map(nameOf);
-  if (new Set(names.map(n => n.toLowerCase())).size !== N) { setMsg("Two teams have the same name. Give each team a different name.", "err"); return false; }
+  if (new Set(names.map(n => n.toLowerCase())).size !== N) { setMsg("Two people have the same name. Give each a different name.", "err"); return false; }
 
   const rivals = [], done = new Set();
   teams.forEach(t => { if (done.has(t.id)) return; const r = rivalOf[t.id]; done.add(t.id); done.add(r); rivals.push([posOfId(t.id), posOfId(r)]); });
@@ -590,7 +587,7 @@ function renderResults() {
   const R = result, T = R.t;
   const twiceRiv = R.rivals.filter(([a, b]) => TEMPLATE_PAIRS.has(pairKey(a, b))).length;
   $("tiles").innerHTML = [
-    ["14", "games for every team"], ["70", "games in the season"], ["25", "rematches (5 per team)"],
+    ["14", "games each"], ["70", "games in the season"], ["25", "rematches (5 each)"],
     [`${R.minGap}<small> weeks</small>`, "closest rematch"], [`${twiceRiv}<small> of 5</small>`, "rivalries that play twice"],
   ].map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join("");
 
@@ -758,7 +755,7 @@ function exportXlsx() {
   const c = (ref, text, style) => `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;
   const rows = [];
   rows.push(`<row r="1" ht="36" customHeight="1">${c("A1", "Week", 1)}${T.slice(1).map((t, i) => c(col(i + 1) + "1", t.name, 4 + t.id)).join("")}</row>`);
-  rows.push(`<row r="2" ht="16" customHeight="1">${c("A2", "Last year", 3)}${T.slice(1).map((t, i) => c(col(i + 1) + "2", `#${i + 1} · ${t.owner}`, 3)).join("")}</row>`);
+  rows.push(`<row r="2" ht="16" customHeight="1">${c("A2", "Last year", 3)}${T.slice(1).map((t, i) => c(col(i + 1) + "2", `#${i + 1}`, 3)).join("")}</row>`);
   R.weeks.forEach((p, w) => {
     const r = w + 3, riv = w === R.rivWeek;
     let x = c("A" + r, riv ? `Week ${w + 1} · Rivalry` : `Week ${w + 1}`, riv ? 35 : 2);
