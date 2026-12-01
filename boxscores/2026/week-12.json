@@ -1,0 +1,1656 @@
+{
+ "season": 2026,
+ "week": 12,
+ "games": [
+  {
+   "home": "jared",
+   "away": "laporta",
+   "homeScore": 127.34,
+   "awayScore": 214.72,
+   "lineups": {
+    "jared": [
+     {
+      "name": "Dak Prescott",
+      "pos": "QB",
+      "nfl": "DAL",
+      "slot": "QB",
+      "pts": 25.54,
+      "proj": 19.57,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Javonte Williams",
+      "pos": "RB",
+      "nfl": "DAL",
+      "slot": "RB",
+      "pts": 33.3,
+      "proj": 17.03,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Kyren Williams",
+      "pos": "RB",
+      "nfl": "LAR",
+      "slot": "RB",
+      "pts": 16.5,
+      "proj": 17.09,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Tetairoa McMillan",
+      "pos": "WR",
+      "nfl": "CAR",
+      "slot": "WR",
+      "pts": 13.7,
+      "proj": 13.38,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Ja'Marr Chase",
+      "pos": "WR",
+      "nfl": "CIN",
+      "slot": "WR",
+      "pts": 2.5,
+      "proj": 23.54,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "T.J. Hockenson",
+      "pos": "TE",
+      "nfl": "MIN",
+      "slot": "TE",
+      "pts": 18.3,
+      "proj": 10.89,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jaylen Warren",
+      "pos": "RB",
+      "nfl": "PIT",
+      "slot": "FLEX",
+      "pts": 5.6,
+      "proj": 14.48,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Matthew Golden",
+      "pos": "WR",
+      "nfl": "GB",
+      "slot": "FLEX",
+      "pts": 4.9,
+      "proj": 16.02,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Bengals D/ST",
+      "pos": "DST",
+      "nfl": "CIN",
+      "slot": "D/ST",
+      "pts": 7,
+      "proj": 6.5,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Makai Lemon",
+      "pos": "WR",
+      "nfl": "PHI",
+      "slot": "BE",
+      "pts": 16.1,
+      "proj": 7.25,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Stefon Diggs",
+      "pos": "WR",
+      "nfl": "WSH",
+      "slot": "BE",
+      "pts": 13.6,
+      "proj": 12.61,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Travis Kelce",
+      "pos": "TE",
+      "nfl": "KC",
+      "slot": "BE",
+      "pts": 11.1,
+      "proj": 11.31,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Matthew Stafford",
+      "pos": "QB",
+      "nfl": "LAR",
+      "slot": "BE",
+      "pts": 3.6,
+      "proj": 14.73,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Brock Bowers",
+      "pos": "TE",
+      "nfl": "LV",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Parker Washington",
+      "pos": "WR",
+      "nfl": "JAX",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "RJ Harvey",
+      "pos": "RB",
+      "nfl": "DEN",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ],
+    "laporta": [
+     {
+      "name": "Jared Goff",
+      "pos": "QB",
+      "nfl": "DET",
+      "slot": "QB",
+      "pts": 15.82,
+      "proj": 17.02,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jahmyr Gibbs",
+      "pos": "RB",
+      "nfl": "DET",
+      "slot": "RB",
+      "pts": 48.2,
+      "proj": 26.18,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "D'Andre Swift",
+      "pos": "RB",
+      "nfl": "CHI",
+      "slot": "RB",
+      "pts": 29.2,
+      "proj": 14.15,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "DeVonta Smith",
+      "pos": "WR",
+      "nfl": "PHI",
+      "slot": "WR",
+      "pts": 43,
+      "proj": 14.28,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "DK Metcalf",
+      "pos": "WR",
+      "nfl": "PIT",
+      "slot": "WR",
+      "pts": 12.6,
+      "proj": 9.53,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Harold Fannin Jr.",
+      "pos": "TE",
+      "nfl": "CLE",
+      "slot": "TE",
+      "pts": 10.9,
+      "proj": 11.46,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Emeka Egbuka",
+      "pos": "WR",
+      "nfl": "TB",
+      "slot": "FLEX",
+      "pts": 20.4,
+      "proj": 10.35,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Quinshon Judkins",
+      "pos": "RB",
+      "nfl": "CLE",
+      "slot": "FLEX",
+      "pts": 8.6,
+      "proj": 15.68,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Steelers D/ST",
+      "pos": "DST",
+      "nfl": "PIT",
+      "slot": "D/ST",
+      "pts": 26,
+      "proj": 6.7,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Kyle Monangai",
+      "pos": "RB",
+      "nfl": "CHI",
+      "slot": "BE",
+      "pts": 15.9,
+      "proj": 7.85,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Aaron Jones Sr.",
+      "pos": "RB",
+      "nfl": "MIN",
+      "slot": "BE",
+      "pts": 14,
+      "proj": 10.29,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Mack Hollins",
+      "pos": "WR",
+      "nfl": "NE",
+      "slot": "BE",
+      "pts": 12.2,
+      "proj": 8.29,
+      "starter": false,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Darren Waller",
+      "pos": "TE",
+      "nfl": "CAR",
+      "slot": "BE",
+      "pts": 2.4,
+      "proj": 7.22,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Xavier Hutchinson",
+      "pos": "WR",
+      "nfl": "HOU",
+      "slot": "BE",
+      "pts": 2.1,
+      "proj": 9.48,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Drake Maye",
+      "pos": "QB",
+      "nfl": "NE",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Michael Wilson",
+      "pos": "WR",
+      "nfl": "ARI",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ]
+   }
+  },
+  {
+   "home": "kareem",
+   "away": "infinity",
+   "homeScore": 118.32,
+   "awayScore": 101.52,
+   "lineups": {
+    "kareem": [
+     {
+      "name": "Jordan Love",
+      "pos": "QB",
+      "nfl": "GB",
+      "slot": "QB",
+      "pts": 8.62,
+      "proj": 12.25,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Bijan Robinson",
+      "pos": "RB",
+      "nfl": "ATL",
+      "slot": "RB",
+      "pts": 26.3,
+      "proj": 17.78,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Derrick Henry",
+      "pos": "RB",
+      "nfl": "BAL",
+      "slot": "RB",
+      "pts": 9.6,
+      "proj": 14.61,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Luther Burden III",
+      "pos": "WR",
+      "nfl": "CHI",
+      "slot": "WR",
+      "pts": 7.5,
+      "proj": 13.05,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Rashid Shaheed",
+      "pos": "WR",
+      "nfl": "SEA",
+      "slot": "WR",
+      "pts": 0,
+      "proj": 6.16,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Sam LaPorta",
+      "pos": "TE",
+      "nfl": "DET",
+      "slot": "TE",
+      "pts": 14.4,
+      "proj": 10.86,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chuba Hubbard",
+      "pos": "RB",
+      "nfl": "CAR",
+      "slot": "FLEX",
+      "pts": 44,
+      "proj": 17.55,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Dallas Goedert",
+      "pos": "TE",
+      "nfl": "PHI",
+      "slot": "FLEX",
+      "pts": 1.9,
+      "proj": 8.24,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Bills D/ST",
+      "pos": "DST",
+      "nfl": "BUF",
+      "slot": "D/ST",
+      "pts": 6,
+      "proj": 4.01,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jordan Mason",
+      "pos": "RB",
+      "nfl": "MIN",
+      "slot": "BE",
+      "pts": 13.5,
+      "proj": 11.46,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Seahawks D/ST",
+      "pos": "DST",
+      "nfl": "SEA",
+      "slot": "BE",
+      "pts": 3,
+      "proj": 6.45,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Bo Nix",
+      "pos": "QB",
+      "nfl": "DEN",
+      "slot": "BE",
+      "pts": 1.46,
+      "proj": 12.7,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Tee Higgins",
+      "pos": "WR",
+      "nfl": "CIN",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "J.K. Dobbins",
+      "pos": "RB",
+      "nfl": "DEN",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Keon Coleman",
+      "pos": "WR",
+      "nfl": "BUF",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 4.89,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Terry McLaurin",
+      "pos": "WR",
+      "nfl": "WSH",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ],
+    "infinity": [
+     {
+      "name": "Trevor Lawrence",
+      "pos": "QB",
+      "nfl": "JAX",
+      "slot": "QB",
+      "pts": 16.42,
+      "proj": 23.26,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Travis Etienne Jr.",
+      "pos": "RB",
+      "nfl": "NO",
+      "slot": "RB",
+      "pts": 11.9,
+      "proj": 11.02,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Dylan Sampson",
+      "pos": "RB",
+      "nfl": "CLE",
+      "slot": "RB",
+      "pts": 6.1,
+      "proj": 11.5,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Amon-Ra St. Brown",
+      "pos": "WR",
+      "nfl": "DET",
+      "slot": "WR",
+      "pts": 21.6,
+      "proj": 17.89,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jaylen Waddle",
+      "pos": "WR",
+      "nfl": "DEN",
+      "slot": "WR",
+      "pts": 10.3,
+      "proj": 9.77,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Brenton Strange",
+      "pos": "TE",
+      "nfl": "JAX",
+      "slot": "TE",
+      "pts": 10.8,
+      "proj": 9.33,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Adonai Mitchell",
+      "pos": "WR",
+      "nfl": "NYJ",
+      "slot": "FLEX",
+      "pts": 15.5,
+      "proj": 10.92,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Caleb Douglas",
+      "pos": "WR",
+      "nfl": "MIA",
+      "slot": "FLEX",
+      "pts": 7.9,
+      "proj": 10.58,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Texans D/ST",
+      "pos": "DST",
+      "nfl": "HOU",
+      "slot": "D/ST",
+      "pts": 1,
+      "proj": 6.95,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Keenan Allen",
+      "pos": "WR",
+      "nfl": "SF",
+      "slot": "BE",
+      "pts": 3.3,
+      "proj": 5.91,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Kenneth Walker III",
+      "pos": "RB",
+      "nfl": "KC",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "nfl": "NE",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     },
+     {
+      "name": "Jordan Addison",
+      "pos": "WR",
+      "nfl": "MIN",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Seth McGowan",
+      "pos": "RB",
+      "nfl": "IND",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Lamar Jackson",
+      "pos": "QB",
+      "nfl": "BAL",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ]
+   }
+  },
+  {
+   "home": "first",
+   "away": "hamilton",
+   "homeScore": 111.64,
+   "awayScore": 92.64,
+   "lineups": {
+    "first": [
+     {
+      "name": "C.J. Stroud",
+      "pos": "QB",
+      "nfl": "HOU",
+      "slot": "QB",
+      "pts": 24.54,
+      "proj": 21.38,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chris Rodriguez Jr.",
+      "pos": "RB",
+      "nfl": "JAX",
+      "slot": "RB",
+      "pts": 21.8,
+      "proj": 15.6,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "James Cook III",
+      "pos": "RB",
+      "nfl": "BUF",
+      "slot": "RB",
+      "pts": 19.5,
+      "proj": 14.17,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "CeeDee Lamb",
+      "pos": "WR",
+      "nfl": "DAL",
+      "slot": "WR",
+      "pts": 20.4,
+      "proj": 20.35,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Christian Watson",
+      "pos": "WR",
+      "nfl": "GB",
+      "slot": "WR",
+      "pts": 16.5,
+      "proj": 13.56,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Colston Loveland",
+      "pos": "TE",
+      "nfl": "CHI",
+      "slot": "TE",
+      "pts": -0.5,
+      "proj": 10.48,
+      "starter": true,
+      "injury": "OUT"
+     },
+     {
+      "name": "Rashee Rice",
+      "pos": "WR",
+      "nfl": "KC",
+      "slot": "FLEX",
+      "pts": 3.9,
+      "proj": 10.88,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "DJ Moore",
+      "pos": "WR",
+      "nfl": "BUF",
+      "slot": "FLEX",
+      "pts": 3.5,
+      "proj": 12.35,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jaguars D/ST",
+      "pos": "DST",
+      "nfl": "JAX",
+      "slot": "D/ST",
+      "pts": 2,
+      "proj": 6.7,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Rhamondre Stevenson",
+      "pos": "RB",
+      "nfl": "NE",
+      "slot": "BE",
+      "pts": 42,
+      "proj": 13.1,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Deebo Samuel Sr.",
+      "pos": "WR",
+      "nfl": "SF",
+      "slot": "BE",
+      "pts": 16.9,
+      "proj": 9.91,
+      "starter": false,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "KC Concepcion",
+      "pos": "WR",
+      "nfl": "CLE",
+      "slot": "BE",
+      "pts": 11.3,
+      "proj": 12.37,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Jordyn Tyson",
+      "pos": "WR",
+      "nfl": "NO",
+      "slot": "BE",
+      "pts": 6.8,
+      "proj": 9.93,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Kyle Pitts Sr.",
+      "pos": "TE",
+      "nfl": "ATL",
+      "slot": "BE",
+      "pts": 4.9,
+      "proj": 8.38,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Josh Downs",
+      "pos": "WR",
+      "nfl": "KC",
+      "slot": "BE",
+      "pts": 2.3,
+      "proj": 8.14,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Bhayshul Tuten",
+      "pos": "RB",
+      "nfl": "JAX",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     }
+    ],
+    "hamilton": [
+     {
+      "name": "Josh Allen",
+      "pos": "QB",
+      "nfl": "BUF",
+      "slot": "QB",
+      "pts": 3.54,
+      "proj": 18.06,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Cam Skattebo",
+      "pos": "RB",
+      "nfl": "NYG",
+      "slot": "RB",
+      "pts": 7.3,
+      "proj": 17.4,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "nfl": "PHI",
+      "slot": "RB",
+      "pts": 0.7,
+      "proj": 14.19,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Drake London",
+      "pos": "WR",
+      "nfl": "ATL",
+      "slot": "WR",
+      "pts": 16.8,
+      "proj": 14.18,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Malik Nabers",
+      "pos": "WR",
+      "nfl": "NYG",
+      "slot": "WR",
+      "pts": 11.7,
+      "proj": 16.44,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chig Okonkwo",
+      "pos": "TE",
+      "nfl": "WSH",
+      "slot": "TE",
+      "pts": 6.8,
+      "proj": 9.37,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Carnell Tate",
+      "pos": "WR",
+      "nfl": "TEN",
+      "slot": "FLEX",
+      "pts": 22.1,
+      "proj": 11.73,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jacory Croskey-Merritt",
+      "pos": "RB",
+      "nfl": "WSH",
+      "slot": "FLEX",
+      "pts": 15.7,
+      "proj": 11.42,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Broncos D/ST",
+      "pos": "DST",
+      "nfl": "DEN",
+      "slot": "D/ST",
+      "pts": 8,
+      "proj": 5.77,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Tyler Warren",
+      "pos": "TE",
+      "nfl": "IND",
+      "slot": "BE",
+      "pts": 12.3,
+      "proj": 7.49,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Tank Dell",
+      "pos": "WR",
+      "nfl": "HOU",
+      "slot": "BE",
+      "pts": 10.4,
+      "proj": 10.22,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Woody Marks",
+      "pos": "RB",
+      "nfl": "HOU",
+      "slot": "BE",
+      "pts": 8.8,
+      "proj": 8.41,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Jayden Daniels",
+      "pos": "QB",
+      "nfl": "WSH",
+      "slot": "BE",
+      "pts": 7.1,
+      "proj": 21.94,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Rico Dowdle",
+      "pos": "RB",
+      "nfl": "PIT",
+      "slot": "BE",
+      "pts": 6.4,
+      "proj": 8.52,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Denzel Boston",
+      "pos": "WR",
+      "nfl": "CLE",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Jeremiyah Love",
+      "pos": "RB",
+      "nfl": "ARI",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ]
+   }
+  },
+  {
+   "home": "roll",
+   "away": "game",
+   "homeScore": 140.46,
+   "awayScore": 149.16,
+   "lineups": {
+    "roll": [
+     {
+      "name": "Patrick Mahomes",
+      "pos": "QB",
+      "nfl": "KC",
+      "slot": "QB",
+      "pts": 7.16,
+      "proj": 17.28,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Tony Pollard",
+      "pos": "RB",
+      "nfl": "TEN",
+      "slot": "RB",
+      "pts": 14.2,
+      "proj": 14.23,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Ashton Jeanty",
+      "pos": "RB",
+      "nfl": "LV",
+      "slot": "RB",
+      "pts": 13.8,
+      "proj": 15.66,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jaxon Smith-Njigba",
+      "pos": "WR",
+      "nfl": "SEA",
+      "slot": "WR",
+      "pts": 26.8,
+      "proj": 21.1,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Nico Collins",
+      "pos": "WR",
+      "nfl": "HOU",
+      "slot": "WR",
+      "pts": 16.2,
+      "proj": 15.24,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Tucker Kraft",
+      "pos": "TE",
+      "nfl": "GB",
+      "slot": "TE",
+      "pts": 3.4,
+      "proj": 8.88,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Rome Odunze",
+      "pos": "WR",
+      "nfl": "CHI",
+      "slot": "FLEX",
+      "pts": 26.7,
+      "proj": 10.89,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jonah Coleman",
+      "pos": "RB",
+      "nfl": "DEN",
+      "slot": "FLEX",
+      "pts": 15.2,
+      "proj": 15.95,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Vikings D/ST",
+      "pos": "DST",
+      "nfl": "MIN",
+      "slot": "D/ST",
+      "pts": 17,
+      "proj": 6.29,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jakobi Meyers",
+      "pos": "WR",
+      "nfl": "JAX",
+      "slot": "BE",
+      "pts": 12,
+      "proj": 14.05,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Zach Charbonnet",
+      "pos": "RB",
+      "nfl": "SEA",
+      "slot": "BE",
+      "pts": 10,
+      "proj": 11.56,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "David Montgomery",
+      "pos": "RB",
+      "nfl": "HOU",
+      "slot": "BE",
+      "pts": 6.9,
+      "proj": 11.26,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Tre Tucker",
+      "pos": "WR",
+      "nfl": "LV",
+      "slot": "BE",
+      "pts": 3.4,
+      "proj": 8.23,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Alvin Kamara",
+      "pos": "RB",
+      "nfl": "NO",
+      "slot": "BE",
+      "pts": 2.3,
+      "proj": 6.54,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Pat Freiermuth",
+      "pos": "TE",
+      "nfl": "PIT",
+      "slot": "BE",
+      "pts": 1.1,
+      "proj": 7.37,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Romeo Doubs",
+      "pos": "WR",
+      "nfl": "NE",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ],
+    "game": [
+     {
+      "name": "Fernando Mendoza",
+      "pos": "QB",
+      "nfl": "LV",
+      "slot": "QB",
+      "pts": 11.96,
+      "proj": 15.13,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Blake Corum",
+      "pos": "RB",
+      "nfl": "LAR",
+      "slot": "RB",
+      "pts": 28.5,
+      "proj": 14.14,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Emmett Johnson",
+      "pos": "RB",
+      "nfl": "KC",
+      "slot": "RB",
+      "pts": 19.6,
+      "proj": 17.74,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chris Olave",
+      "pos": "WR",
+      "nfl": "NO",
+      "slot": "WR",
+      "pts": 19.9,
+      "proj": 13.82,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Justin Jefferson",
+      "pos": "WR",
+      "nfl": "MIN",
+      "slot": "WR",
+      "pts": 15.4,
+      "proj": 20.1,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Isaiah Likely",
+      "pos": "TE",
+      "nfl": "NYG",
+      "slot": "TE",
+      "pts": 4,
+      "proj": 12.2,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Bucky Irving",
+      "pos": "RB",
+      "nfl": "TB",
+      "slot": "FLEX",
+      "pts": 29.7,
+      "proj": 20.97,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "nfl": "SF",
+      "slot": "FLEX",
+      "pts": 19.1,
+      "proj": 18.1,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chargers D/ST",
+      "pos": "DST",
+      "nfl": "LAC",
+      "slot": "D/ST",
+      "pts": 1,
+      "proj": 6.94,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jalen Coker",
+      "pos": "WR",
+      "nfl": "CAR",
+      "slot": "BE",
+      "pts": 28.2,
+      "proj": 9.02,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Tyler Shough",
+      "pos": "QB",
+      "nfl": "NO",
+      "slot": "BE",
+      "pts": 13.22,
+      "proj": 13.61,
+      "starter": false,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Konata Mumpfield",
+      "pos": "WR",
+      "nfl": "LAR",
+      "slot": "BE",
+      "pts": 10.9,
+      "proj": 8.23,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Antonio Williams",
+      "pos": "WR",
+      "nfl": "WSH",
+      "slot": "BE",
+      "pts": 7.2,
+      "proj": 11.53,
+      "starter": false,
+      "injury": "DOUBTFUL"
+     },
+     {
+      "name": "Jadarian Price",
+      "pos": "RB",
+      "nfl": "SEA",
+      "slot": "BE",
+      "pts": 4.4,
+      "proj": 7.92,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Kaelon Black",
+      "pos": "RB",
+      "nfl": "SF",
+      "slot": "BE",
+      "pts": 0.6,
+      "proj": 6.29,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Davante Adams",
+      "pos": "WR",
+      "nfl": "LAR",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ]
+   }
+  },
+  {
+   "home": "hawaii",
+   "away": "left",
+   "homeScore": 114.14,
+   "awayScore": 127.04,
+   "lineups": {
+    "hawaii": [
+     {
+      "name": "Joe Burrow",
+      "pos": "QB",
+      "nfl": "CIN",
+      "slot": "QB",
+      "pts": 19.14,
+      "proj": 22.38,
+      "starter": true,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Ollie Gordon II",
+      "pos": "RB",
+      "nfl": "MIA",
+      "slot": "RB",
+      "pts": 18.3,
+      "proj": 13.95,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Breece Hall",
+      "pos": "RB",
+      "nfl": "NYJ",
+      "slot": "RB",
+      "pts": 2.3,
+      "proj": 13.84,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Zay Flowers",
+      "pos": "WR",
+      "nfl": "BAL",
+      "slot": "WR",
+      "pts": 22,
+      "proj": 14.64,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "George Pickens",
+      "pos": "WR",
+      "nfl": "DAL",
+      "slot": "WR",
+      "pts": 11.7,
+      "proj": 14.98,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "George Kittle",
+      "pos": "TE",
+      "nfl": "SF",
+      "slot": "TE",
+      "pts": 13.5,
+      "proj": 12.28,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Ladd McConkey",
+      "pos": "WR",
+      "nfl": "LAC",
+      "slot": "FLEX",
+      "pts": 5.8,
+      "proj": 11.76,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Courtland Sutton",
+      "pos": "WR",
+      "nfl": "DEN",
+      "slot": "FLEX",
+      "pts": 1.4,
+      "proj": 7.15,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Commanders D/ST",
+      "pos": "DST",
+      "nfl": "WSH",
+      "slot": "D/ST",
+      "pts": 20,
+      "proj": 8.01,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Caleb Williams",
+      "pos": "QB",
+      "nfl": "CHI",
+      "slot": "BE",
+      "pts": 25.3,
+      "proj": 15.9,
+      "starter": false,
+      "injury": "QUESTIONABLE"
+     },
+     {
+      "name": "Bryce Young",
+      "pos": "QB",
+      "nfl": "CAR",
+      "slot": "BE",
+      "pts": 20.16,
+      "proj": 14.17,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Tyler Allgeier",
+      "pos": "RB",
+      "nfl": "ARI",
+      "slot": "BE",
+      "pts": 16.6,
+      "proj": 8.32,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Braelon Allen",
+      "pos": "RB",
+      "nfl": "NYJ",
+      "slot": "BE",
+      "pts": 8.4,
+      "proj": 8.25,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Dalton Kincaid",
+      "pos": "TE",
+      "nfl": "BUF",
+      "slot": "BE",
+      "pts": 3.3,
+      "proj": 8.19,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Omar Cooper Jr.",
+      "pos": "WR",
+      "nfl": "NYJ",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Josh Jacobs",
+      "pos": "RB",
+      "nfl": "GB",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     }
+    ],
+    "left": [
+     {
+      "name": "Kirk Cousins",
+      "pos": "QB",
+      "nfl": "MIN",
+      "slot": "QB",
+      "pts": 9.24,
+      "proj": 17.4,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jonathan Taylor",
+      "pos": "RB",
+      "nfl": "IND",
+      "slot": "RB",
+      "pts": 32.9,
+      "proj": 14.03,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chase Brown",
+      "pos": "RB",
+      "nfl": "CIN",
+      "slot": "RB",
+      "pts": 4,
+      "proj": 16.43,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Jameson Williams",
+      "pos": "WR",
+      "nfl": "DET",
+      "slot": "WR",
+      "pts": 14,
+      "proj": 12.34,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Garrett Wilson",
+      "pos": "WR",
+      "nfl": "NYJ",
+      "slot": "WR",
+      "pts": 11.4,
+      "proj": 14.27,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Trey McBride",
+      "pos": "TE",
+      "nfl": "ARI",
+      "slot": "TE",
+      "pts": 18.7,
+      "proj": 14.38,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Omarion Hampton",
+      "pos": "RB",
+      "nfl": "LAC",
+      "slot": "FLEX",
+      "pts": 19.9,
+      "proj": 13.97,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Mike Evans",
+      "pos": "WR",
+      "nfl": "SF",
+      "slot": "FLEX",
+      "pts": 5.9,
+      "proj": 13.26,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Chiefs D/ST",
+      "pos": "DST",
+      "nfl": "KC",
+      "slot": "D/ST",
+      "pts": 11,
+      "proj": 5.1,
+      "starter": true,
+      "injury": null
+     },
+     {
+      "name": "Germie Bernard",
+      "pos": "WR",
+      "nfl": "PIT",
+      "slot": "BE",
+      "pts": 6.8,
+      "proj": 6.38,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Khalil Shakir",
+      "pos": "WR",
+      "nfl": "BUF",
+      "slot": "BE",
+      "pts": 6.3,
+      "proj": 8.92,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Malik Washington",
+      "pos": "WR",
+      "nfl": "MIA",
+      "slot": "BE",
+      "pts": 3.3,
+      "proj": 8.54,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Brian Thomas Jr.",
+      "pos": "WR",
+      "nfl": "JAX",
+      "slot": "BE",
+      "pts": 1.7,
+      "proj": 11.73,
+      "starter": false,
+      "injury": null
+     },
+     {
+      "name": "Brock Purdy",
+      "pos": "QB",
+      "nfl": "SF",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "Jordan Watkins",
+      "pos": "WR",
+      "nfl": "SF",
+      "slot": "BE",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "OUT"
+     },
+     {
+      "name": "De'Zhaun Stribling",
+      "pos": "WR",
+      "nfl": "SF",
+      "slot": "IR",
+      "pts": 0,
+      "proj": 0,
+      "starter": false,
+      "injury": "INJURY_RESERVE"
+     }
+    ]
+   }
+  }
+ ]
+}

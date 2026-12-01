@@ -17,7 +17,7 @@
       "pts": 39.48,
       "proj": 22.88,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Jacobs",
@@ -67,7 +67,7 @@
       "pts": 18.6,
       "proj": 8.89,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Breece Hall",
@@ -117,7 +117,7 @@
       "pts": 13.98,
       "proj": 15.48,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ladd McConkey",
@@ -157,7 +157,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ],
     "kareem": [
@@ -199,7 +199,7 @@
       "pts": 37.5,
       "proj": 15.49,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -219,7 +219,7 @@
       "pts": 6.5,
       "proj": 10.74,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -269,7 +269,7 @@
       "pts": 7.78,
       "proj": 10.88,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "J.K. Dobbins",
@@ -389,7 +389,7 @@
       "pts": 9.7,
       "proj": 11.41,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Kyle Pitts Sr.",
@@ -449,7 +449,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Carnell Tate",
@@ -501,7 +501,7 @@
       "pts": 12.9,
       "proj": 18.02,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Javonte Williams",
@@ -561,7 +561,7 @@
       "pts": 3.6,
       "proj": 15.95,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Commanders D/ST",
@@ -771,7 +771,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyle Monangai",
@@ -791,7 +791,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Emeka Egbuka",
@@ -873,7 +873,7 @@
       "pts": 10.4,
       "proj": 8.16,
       "starter": true,
-      "injury": null
+      "injury": "DOUBTFUL"
      },
      {
       "name": "Jadarian Price",
@@ -933,7 +933,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kaelon Black",
@@ -953,7 +953,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Davante Adams",
@@ -993,7 +993,7 @@
       "pts": 29.9,
       "proj": 14.56,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "James Cook III",
@@ -1013,7 +1013,7 @@
       "pts": 17.3,
       "proj": 14.56,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "CeeDee Lamb",
@@ -1033,7 +1033,7 @@
       "pts": 11.5,
       "proj": 11.75,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Braelon Allen",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Devaughn Vele",
@@ -1335,7 +1335,7 @@
       "pts": 12.4,
       "proj": 19.85,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Amon-Ra St. Brown",
@@ -1365,7 +1365,7 @@
       "pts": 7.5,
       "proj": 9.71,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaylen Waddle",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Dontayvion Wicks",
@@ -1567,7 +1567,7 @@
       "pts": 15,
       "proj": 10.17,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Courtland Sutton",
@@ -1607,7 +1607,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Mike Evans",

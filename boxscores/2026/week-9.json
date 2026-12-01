@@ -87,7 +87,7 @@
       "pts": 8.4,
       "proj": 14.57,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Chiefs D/ST",
@@ -107,7 +107,7 @@
       "pts": 15.8,
       "proj": 12.5,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jayden Daniels",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Carnell Tate",
@@ -219,7 +219,7 @@
       "pts": 20.2,
       "proj": 16.49,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Sam LaPorta",
@@ -229,7 +229,7 @@
       "pts": 7.2,
       "proj": 12.07,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -279,7 +279,7 @@
       "pts": 10.42,
       "proj": 12.51,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "J.K. Dobbins",
@@ -359,7 +359,7 @@
       "pts": 9.1,
       "proj": 16.99,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -409,7 +409,7 @@
       "pts": 14.1,
       "proj": 12.53,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Lions D/ST",
@@ -811,7 +811,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "left": [
@@ -823,7 +823,7 @@
       "pts": 25.28,
       "proj": 22.19,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Chase Brown",
@@ -893,7 +893,7 @@
       "pts": 4.1,
       "proj": 9.84,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Bears D/ST",
@@ -1013,7 +1013,7 @@
       "pts": 8.9,
       "proj": 15.45,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "CeeDee Lamb",
@@ -1033,7 +1033,7 @@
       "pts": 30.1,
       "proj": 15.77,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1043,7 +1043,7 @@
       "pts": 9.4,
       "proj": 12.09,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rhamondre Stevenson",
@@ -1143,7 +1143,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      }
     ],
     "game": [
@@ -1195,7 +1195,7 @@
       "pts": 5.5,
       "proj": 10.08,
       "starter": true,
-      "injury": null
+      "injury": "DOUBTFUL"
      },
      {
       "name": "Isaiah Likely",
@@ -1245,7 +1245,7 @@
       "pts": 19.7,
       "proj": 15.23,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jadarian Price",
@@ -1295,7 +1295,7 @@
       "pts": 4,
       "proj": 7.49,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Davante Adams",
@@ -1335,7 +1335,7 @@
       "pts": 36.3,
       "proj": 23.02,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rachaad White",
@@ -1375,7 +1375,7 @@
       "pts": 4.2,
       "proj": 9.2,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Keenan Allen",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Travis Etienne Jr.",
@@ -1487,7 +1487,7 @@
       "pts": 29.54,
       "proj": 21.23,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ollie Gordon II",
@@ -1587,7 +1587,7 @@
       "pts": 12.76,
       "proj": 16.78,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Dalton Kincaid",
@@ -1597,7 +1597,7 @@
       "pts": 5.8,
       "proj": 8.6,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Ladd McConkey",
@@ -1637,7 +1637,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ]
    }

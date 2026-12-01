@@ -47,7 +47,7 @@
       "pts": 12.5,
       "proj": 15.62,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Emeka Egbuka",
@@ -67,7 +67,7 @@
       "pts": 23.3,
       "proj": 9.18,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Aaron Jones Sr.",
@@ -179,7 +179,7 @@
       "pts": 21.8,
       "proj": 12.97,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Javonte Williams",
@@ -239,7 +239,7 @@
       "pts": 13,
       "proj": 15.01,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Texans D/ST",
@@ -329,7 +329,7 @@
       "pts": 22.58,
       "proj": 16.42,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Saquon Barkley",
@@ -449,7 +449,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Jacobs",
@@ -491,7 +491,7 @@
       "pts": 31.28,
       "proj": 20.81,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jonathan Taylor",
@@ -581,7 +581,7 @@
       "pts": 11.1,
       "proj": 9.87,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Courtland Sutton",
@@ -833,7 +833,7 @@
       "pts": 13,
       "proj": 14.02,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Breece Hall",
@@ -863,7 +863,7 @@
       "pts": 8.1,
       "proj": 11.31,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tyler Warren",
@@ -893,7 +893,7 @@
       "pts": 3.8,
       "proj": 11.62,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rams D/ST",
@@ -993,7 +993,7 @@
       "pts": 12.74,
       "proj": 17.26,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Bijan Robinson",
@@ -1023,7 +1023,7 @@
       "pts": 21,
       "proj": 12.68,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Luther Burden III",
@@ -1043,7 +1043,7 @@
       "pts": 7.4,
       "proj": 11.19,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chuba Hubbard",
@@ -1175,7 +1175,7 @@
       "pts": 22.6,
       "proj": 14.03,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "CeeDee Lamb",
@@ -1245,7 +1245,7 @@
       "pts": 17,
       "proj": 11,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -1255,7 +1255,7 @@
       "pts": 15.4,
       "proj": 12.33,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1265,7 +1265,7 @@
       "pts": 7.1,
       "proj": 9.69,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Devaughn Vele",
@@ -1325,7 +1325,7 @@
       "pts": 21.3,
       "proj": 21,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Travis Etienne Jr.",
@@ -1385,7 +1385,7 @@
       "pts": 3.6,
       "proj": 11.34,
       "starter": true,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Bengals D/ST",
@@ -1465,7 +1465,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "INJURY_RESERVE"
      }
     ],
     "game": [
@@ -1477,7 +1477,7 @@
       "pts": 23.8,
       "proj": 18.88,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian McCaffrey",
@@ -1577,7 +1577,7 @@
       "pts": 7,
       "proj": 7.05,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Blake Corum",
@@ -1597,7 +1597,7 @@
       "pts": 3,
       "proj": 7.6,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kaelon Black",
