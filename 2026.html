@@ -6726,7 +6726,7 @@
       }).join("");
 
       const legend = live ? standingsLegend(picture) : "";
-      return `<div class="division-grid">${divisionCards}</div>${legend}${pfNote(pf)}`;
+      return `<div class="division-grid${pf && pf.size ? " pf-on" : ""}">${divisionCards}</div>${legend}${pfNote(pf)}`;
     }
 
     /* =================================================================
