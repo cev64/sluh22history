@@ -3373,6 +3373,13 @@
     .standings-note .legend-key .clinch-tag,
     .standings-note .legend-key .why-btn { margin-right: 2px; }
 
+    /* Predictor: a spot that only points for decided, while picked games
+       stand in season averages for points nobody has scored yet. */
+    .pf-mark { color: var(--blue); font-weight: 900; font-size: 15px; line-height: 1; margin-left: 1px; cursor: help; }
+    .team-flags .pf-mark { margin: 0 1px 0 0; }
+    .pf-note { margin: 0; padding: 8px 4px 0; color: var(--ink-2); font-size: 12px; line-height: 1.45; }
+    .odds-grid + .pf-note { padding: 0 18px 14px; }
+
     td.gb, th.gb { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* The seed and clinch markers widen the team cell, so let the division
@@ -5725,16 +5732,20 @@
     /* =================================================================
        PLAYOFF ODDS
 
-       Every game still to be played is treated as a coin flip. Nothing
-       is assumed about how good a team is — the odds come only from the
-       record already banked, who is still on the schedule, and how the
-       rulebook breaks ties. That makes the number a statement about
-       position in the race rather than a forecast, and it keeps a hot
-       month from pinning anyone at 99% in September.
+       Every game still to be played is simulated by drawing a real
+       posted score for each side, either from that team's own games this
+       season or from the league-wide pool of every score posted.
+       `ownFormWeight` sets the split: nothing in week 1, so every game
+       starts out a pure coin flip, climbing to all-own by week 13, so a
+       team that has been scoring 130 brings that with it late in the
+       year. The rest comes from the record already banked, who is still
+       on the schedule, and how the rulebook breaks ties. Weeks 1-8 also
+       pull the odds toward each team's starting rate (`earlyShrink`), so a
+       hot month cannot pin anyone at 99% in September.
 
-       Points for is held at its current value wherever a tiebreaker
-       needs it. Projecting one team to outscore another is exactly the
-       assumption a coin flip exists to avoid.
+       Points for moves with the drawn scores, since it is the second
+       tiebreaker: freezing it would settle every future tie with
+       certainty.
 
        The generator is seeded per week, so a given week always produces
        the same odds and reloading never changes them.
@@ -5991,7 +6002,7 @@
        standings themselves stay exactly as they were. */
     // What-if picks hand in their own odds, flags and header note, and the
     // odds as they stood (`was`), which adds a column for the change.
-    function oddsCard(week, { odds = playoffOdds(week), flags, meta = oddsBasis(week), was = null } = {}) {
+    function oddsCard(week, { odds = playoffOdds(week), flags, meta = oddsBasis(week), was = null, pf = null } = {}) {
       // The clinch test is a proof, not an estimate, so where it fires the card
       // shows a flat 100% or 0% instead of the simulation's ">99%". A simulation
       // can reach 1.000 by luck; a clinch cannot be undone by any remaining
@@ -6040,7 +6051,7 @@
 
         return `<div class="odds-row">
           ${miniTeam(id)}
-          <span class="odds-team">${teams[id].name}</span>
+          <span class="odds-team">${teams[id].name}${pfMark(pf, id)}</span>
           <span class="odds-track" role="img"
             aria-label="${show(byeP, byeSettled)} bye, ${show(playoff, locked || gone)} playoffs, ${show(outP, locked || gone)} out">
             ${byeW > 0.4 ? `<span class="odds-seg s-bye" style="width:${byeW.toFixed(1)}%"></span>` : ""}
@@ -6072,7 +6083,7 @@
             ${was ? '<span class="odds-pct">Change</span>' : ""}
           </span>
         </div>
-        <div class="odds-grid">${ranked.map(row).join("")}</div>
+        <div class="odds-grid">${ranked.map(row).join("")}</div>${pfNote(pf)}
       </article>`;
     }
 
@@ -6309,9 +6320,26 @@
         aria-label="Tiebreakers involving ${teams[id].name}">i</button>`;
     }
 
-    function teamFlags(picture, id, scope) {
-      const inner = seedTag(picture, id) + clinchTag(picture, id) + whyButton(picture, id, scope);
+    function teamFlags(picture, id, scope, lead = "") {
+      const inner = lead + seedTag(picture, id) + clinchTag(picture, id) + whyButton(picture, id, scope);
       return inner ? `<span class="team-flags">${inner}</span>` : "";
+    }
+
+    /* Predictor: teams whose spot in a projected picture came down to points
+       for. A picked game adds each side's season scoring average, not a real
+       score, so a points-for tiebreak there is a placeholder until the games
+       are played: marked with an asterisk on the Standings and Odds tabs. */
+    const PF_MARK_TITLE = "Decided on points for, which picked games fill with season averages. Not settled until the games are played.";
+    const pfMark = (set, id) => (set && set.has(id)
+      ? `<span class="pf-mark" title="${PF_MARK_TITLE}" aria-label="Tiebreak on projected points for">*</span>` : "");
+    const pfNote = (set) => (set && set.size
+      ? `<p class="pf-note"><span class="pf-mark" aria-hidden="true">*</span> Spot decided on points for. Picked games add each team's season scoring average, so a points-for tiebreak isn't settled until the games are played.</p>` : "");
+    function pfTiebreakIds(picture) {
+      const ids = new Set();
+      TEAM_IDS.forEach((id) => {
+        if ((picture.reasons[id] || []).some((r) => r.criterion === "Points for")) ids.add(id);
+      });
+      return ids;
     }
 
     function gbText(leader, t) {
@@ -6639,7 +6667,7 @@
 
     /* Both division tables and their legend. `apWeek` is the posted week
        the all-play columns read; before Week 1 every team is 0–0 there too. */
-    function standingsCards(picture, { live, scope, apWeek = 0 }) {
+    function standingsCards(picture, { live, scope, apWeek = 0, pf = null }) {
       const stats = picture.stats;
       const ap = apWeek > 0 ? allPlayThrough(apWeek) : {};
       const apCells = (id) => {
@@ -6671,7 +6699,7 @@
                   return `<tr class="${seedRowClass(picture, id, live)}">
                     <td class="rank">${live ? i + 1 : "–"}</td>
                     <td class="team-cell">
-                      ${teamButton(id)}${live ? teamFlags(picture, id, scope) : ""}
+                      ${teamButton(id)}${live ? teamFlags(picture, id, scope, pfMark(pf, id)) : ""}
                       <div class="mobile-stat-strip" aria-label="${teams[id].name} statistics">
                         <span class="mobile-stat"><small>W–L</small><strong>${t.record}</strong></span>
                         <span class="mobile-stat"><small>GB</small><strong>${gb}</strong></span>
@@ -6698,7 +6726,7 @@
       }).join("");
 
       const legend = live ? standingsLegend(picture) : "";
-      return `<div class="division-grid">${divisionCards}</div>${legend}`;
+      return `<div class="division-grid">${divisionCards}</div>${legend}${pfNote(pf)}`;
     }
 
     /* =================================================================
@@ -7230,13 +7258,15 @@
       syncPredictTabs(panel);
       const area = panel.querySelector(".pd-out");
       const { picture, lockedGames, count } = s;
+      // With no picks these are the posted standings, whose points are real.
+      const pf = count ? pfTiebreakIds(picture) : null;
 
       if (pdTab === "standings") {
         const before = first ? null : UI.measureRows(area);
         area.innerHTML = `<p class="wi-note">${count
           ? `Records include your ${count} pick${count === 1 ? "" : "s"}; a game you haven't picked doesn't count yet. A picked game adds each team's season scoring average to its points. All-play, WAE and EXPR count posted games only.`
           : `Standings through Week ${PREDICT_BASIS}. Pick games above and they count here.`}</p>
-          ${standingsCards(picture, { live: true, scope: "pd", apWeek: PREDICT_BASIS })}`;
+          ${standingsCards(picture, { live: true, scope: "pd", apWeek: PREDICT_BASIS, pf })}`;
         AllPlay.linkStrips(panel);
         if (before) UI.shuffleRows(area, before);
         return;
@@ -7261,6 +7291,7 @@
         flags: picture.flags,
         meta: count ? `With your ${count} pick${count === 1 ? "" : "s"} · open games simulated` : oddsBasis(PREDICT_BASIS),
         was: count ? was : null,
+        pf,
       });
       if (!count) { area.innerHTML = card(was.odds); return; }
       const held = area.querySelector(".odds-grid") ? area.innerHTML : card(was.odds);
