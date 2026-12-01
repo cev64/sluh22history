@@ -5725,16 +5725,20 @@
     /* =================================================================
        PLAYOFF ODDS
 
-       Every game still to be played is treated as a coin flip. Nothing
-       is assumed about how good a team is — the odds come only from the
-       record already banked, who is still on the schedule, and how the
-       rulebook breaks ties. That makes the number a statement about
-       position in the race rather than a forecast, and it keeps a hot
-       month from pinning anyone at 99% in September.
+       Every game still to be played is simulated by drawing a real
+       posted score for each side, either from that team's own games this
+       season or from the league-wide pool of every score posted.
+       `ownFormWeight` sets the split: nothing in week 1, so every game
+       starts out a pure coin flip, climbing to all-own by week 13, so a
+       team that has been scoring 130 brings that with it late in the
+       year. The rest comes from the record already banked, who is still
+       on the schedule, and how the rulebook breaks ties. Weeks 1-8 also
+       pull the odds toward each team's starting rate (`earlyShrink`), so a
+       hot month cannot pin anyone at 99% in September.
 
-       Points for is held at its current value wherever a tiebreaker
-       needs it. Projecting one team to outscore another is exactly the
-       assumption a coin flip exists to avoid.
+       Points for moves with the drawn scores, since it is the second
+       tiebreaker: freezing it would settle every future tie with
+       certainty.
 
        The generator is seeded per week, so a given week always produces
        the same odds and reloading never changes them.
