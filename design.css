@@ -179,10 +179,26 @@ body:not(#_) td.rank + td.team-cell:has(> .mobile-stat-strip) .owner { display: 
 
 /* Markers: the seed at the very end of the team cell, the "why" dot
    just before it, a clinch letter before that. */
-body:not(#_) .team-flags { gap: 6px; }
-body:not(#_) .team-flags .clinch-tag { order: 1; }
-body:not(#_) .team-flags .why-btn { order: 2; }
-body:not(#_) .team-flags .seed-tag { order: 3; }
+/* Each marker has a fixed slot, filled or not, so a row without a clinch
+   letter or a "why" dot keeps its seed in the same column as every other
+   row instead of sliding over. The Predictor's points-for asterisk gets a
+   slot of its own only in tables that show one (.pf-on). */
+body:not(#_) .team-flags {
+  display: inline-grid;
+  grid-template-columns: 17px 17px 36px;
+  grid-template-areas: "cl why seed";
+  gap: 6px;
+  align-items: center;
+  justify-items: center;
+}
+body:not(#_) .pf-on .team-flags {
+  grid-template-columns: 9px 17px 17px 36px;
+  grid-template-areas: "pf cl why seed";
+}
+body:not(#_) .team-flags .pf-mark { grid-area: pf; margin: 0; }
+body:not(#_) .team-flags .clinch-tag { grid-area: cl; }
+body:not(#_) .team-flags .why-btn { grid-area: why; }
+body:not(#_) .team-flags .seed-tag { grid-area: seed; width: 100%; min-width: 0; box-sizing: border-box; }
 body:not(#_) .seed-tag {
   min-width: 30px;
   text-align: center;
@@ -1428,11 +1444,10 @@ body:not(#_) table:has(td.team-cell) .mobile-stat-strip .mobile-stat { text-alig
    page back-gesture, no rubber-banding the page) and either axis can start. */
 body:not(#_) .mobile-stat-strip { overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
 
-/* The space kept clear for the markers follows how many there are, so a
-   row with one seed tag doesn't give up a three-marker gap to its name.
-   (Extra :not()s outrank the pages' own fixed reservations.) */
+/* The space kept clear for the markers: their slots are a fixed width
+   now, so every row reserves the same, plus the asterisk slot where a
+   table shows one. (Extra :not()s outrank the pages' own reservations.) */
 @media (min-width: 901px) {
-  body:not(#_):not(#__):not(#___) td.team-cell:has(> .team-flags) { padding-right: 90px; }
-  body:not(#_):not(#__):not(#___) td.team-cell:has(> .team-flags > :nth-child(2):last-child) { padding-right: 72px; }
-  body:not(#_):not(#__):not(#___) td.team-cell:has(> .team-flags > :only-child) { padding-right: 46px; }
+  body:not(#_):not(#__):not(#___) td.team-cell:has(> .team-flags) { padding-right: 98px; }
+  body:not(#_):not(#__):not(#___) .pf-on td.team-cell:has(> .team-flags) { padding-right: 113px; }
 }
