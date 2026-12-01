@@ -434,14 +434,19 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
       kind: "pennant",
       title: berth.division ? `${berth.year} Division Champs` : `${berth.year} Playoffs`,
       subtitle: berth.team.name,
-      blurb: berth.division
+      blurb: berth.live
+        ? `${locker.name} has clinched the ${berth.team.division} division in ${berth.year}, ${berth.team.wins}–${berth.team.losses} through week ${berth.throughWeek}, and with it a first-round bye.`
+        : berth.division
         ? `${locker.name} topped their division in ${berth.year} at ${berth.team.wins}–${berth.team.losses} and sat out the first round.`
         : `${locker.name} reached the ${berth.year} bracket with ${berth.team.name}, ${berth.team.wins}–${berth.team.losses} in the regular season.`,
       stats: [
-        { label: "Record", value: `${berth.team.wins}–${berth.team.losses}` },
+        { label: berth.live ? `Record, Week ${berth.throughWeek}` : "Record", value: `${berth.team.wins}–${berth.team.losses}` },
         { label: "Points For", value: berth.team.pf.toFixed(2) },
-        { label: "Finish", value: `${berth.team.finalRank}` },
-        { label: "Reached", value: ["Quarterfinal", "Semifinal", "Championship"][berth.depth] },
+        // A season still being played has no finish and no round reached yet.
+        ...(berth.live ? [] : [
+          { label: "Finish", value: `${berth.team.finalRank}` },
+          { label: "Reached", value: ["Quarterfinal", "Semifinal", "Championship"][berth.depth] }
+        ]),
         ...(berth.division ? [{ label: "First Round", value: "Bye" }] : [])
       ],
       links: [{ label: `${berth.year} Season`, href: `${berth.year}.html` }]

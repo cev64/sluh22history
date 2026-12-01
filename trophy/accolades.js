@@ -792,6 +792,19 @@ function playoffSeasons(data) {
       (byOwner[ownerId] || (byOwner[ownerId] = [])).push(entry);
     });
   });
+
+  /* The season being played has no bracket yet, but a division once clinched
+     cannot be lost, and it carries a first-round bye — so the berth is already
+     won and its pennant can hang. `live` tells the wall the record on it is
+     still moving and there is no finish or round to report. */
+  const live = liveSeasonOf(data);
+  if (live) {
+    Object.values(live.teams).filter((team) => team.divisionChamp && inTheHall(team)).forEach((team) => {
+      (byOwner[team.ownerId] || (byOwner[team.ownerId] = [])).push({
+        year: live.year, team, depth: null, live: true, throughWeek: live.throughWeek
+      });
+    });
+  }
   return byOwner;
 }
 
@@ -857,6 +870,14 @@ function divisionCrowns(data) {
        everybody else. */
     Object.keys(season.teams).filter((key) => season.teams[key].divisionChamp).forEach(crown);
   });
+
+  // A division clinched in the season being played, flagged on its page.
+  const live = liveSeasonOf(data);
+  if (live) {
+    Object.values(live.teams).filter((team) => team.divisionChamp && inTheHall(team)).forEach((team) => {
+      (byOwner[team.ownerId] || (byOwner[team.ownerId] = new Set())).add(live.year);
+    });
+  }
   return byOwner;
 }
 

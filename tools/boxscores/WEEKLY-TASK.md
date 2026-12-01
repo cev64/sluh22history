@@ -84,6 +84,9 @@ Keep both blocks as plain `const teams = {` / `const results = {` literals.
 The 3D trophy room (`trophy.html`) reads the same two blocks: each posted week
 counts toward its single-game marks, career records and streaks. Champions,
 finishes and whole-season marks wait for the finished season in `league-data.js`.
+One thing is flagged by hand: a team that has clinched its division (the z in
+Standings) gets `divisionChamp: true` in `teams`, which hangs the gold pennant
+in its Team Locker. The tools leave that field alone.
 The keeper page (`keepers.html`) reads `teams` the same way, and its rosters
 come from the newest week under `boxscores/2026/`, so it too updates with no
 edit of its own.
