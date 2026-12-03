@@ -5734,14 +5734,16 @@
 
        Every game still to be played is simulated by drawing a real
        posted score for each side, either from that team's own games this
-       season or from the league-wide pool of every score posted.
-       `ownFormWeight` sets the split: nothing in week 1, so every game
-       starts out a pure coin flip, climbing to all-own by week 13, so a
-       team that has been scoring 130 brings that with it late in the
-       year. The rest comes from the record already banked, who is still
-       on the schedule, and how the rulebook breaks ties. Weeks 1-8 also
-       pull the odds toward each team's starting rate (`earlyShrink`), so a
-       hot month cannot pin anyone at 99% in September.
+       season or from the league-wide pool of every score posted, plus
+       random noise of SCORE_NOISE_SD points. `ownFormWeight` sets the
+       split: nothing in week 1, so every game starts out a pure coin flip,
+       climbing to 95% own by week 13 and holding there, so a team that
+       has been scoring 130 brings that with it late in the year while the
+       league pool never drops out altogether. The rest comes from the
+       record already banked, who is still on the schedule, and how the
+       rulebook breaks ties. Weeks 1-8 also pull the odds toward each
+       team's starting rate (`earlyShrink`), so a hot month cannot pin
+       anyone at 99% in September.
 
        Points for moves with the drawn scores, since it is the second
        tiebreaker: freezing it would settle every future tie with
@@ -5912,9 +5914,9 @@
       const tally = {};
       TEAM_IDS.forEach((id) => { tally[id] = { playoff: 0, division: 0, toilet: 0 }; });
 
-      // A future score is always a real score, drawn either from the team's
+      // A future score starts from a real score, drawn either from the team's
       // own games or from the league-wide pool of everything posted this
-      // season. `ownFormWeight` decides the split. While it is nothing, both
+      // season, and then takes its noise. `ownFormWeight` decides the split. While it is nothing, both
       // sides draw from the same pool and every matchup is exactly a coin
       // flip; as it climbs, a team that has been scoring 130 starts bringing
       // that with it. Drawing real scores also carries the points along,
@@ -5998,12 +6000,11 @@
     }
 
     /* The header has to say what the numbers rest on, because it changes as
-       the season goes: a coin flip at the start, each team's own scoring by
-       week 13, and a stated mix in between. */
+       the season goes: a coin flip at the start, then a stated mix that
+       tops out at 95% each team's own scoring from week 13. */
     function oddsBasis(week) {
       const share = ownFormWeight(week);
       if (share <= 0) return "Every remaining game a coin flip";
-      if (share >= 1) return "Remaining games from each team's own scoring";
       return `${Math.round(share * 100)}% each team's own scoring`;
     }
 
@@ -6973,9 +6974,10 @@
        A game's win chance is worked out from the same model the playoff
        odds simulate (see `playoffOdds`): each side's score is drawn from
        its own posted scores with the week's own-form share, otherwise
-       from the league-wide pool. The chance is the exact probability that
-       draw favours one side, ties split evenly, so the favorite here is
-       the side the odds simulation also favours.
+       from the league-wide pool, and carries the same random noise. The
+       chance is the exact probability that draw favours one side, worked
+       out pair by pair rather than simulated, so the favorite here is the
+       side the odds simulation also favours.
 
        Picks stay in this browser and belong to the week they were made
        after: once the next week's scores are posted, its games leave the
