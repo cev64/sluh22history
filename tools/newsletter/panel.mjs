@@ -152,8 +152,9 @@ export function talkShow(ctx) {
   }
 
   // A division logjam
-  for (const d of E.DIVISION_NAMES) {
-    const ids = E.DIVISION_NAMES ? (ctx.now.divisions[d] || []) : [];
+  // (only the seasons whose page orders its divisions: 2024 on)
+  for (const d of ((ctx.now && ctx.now.divisions && E.DIVISION_NAMES) || [])) {
+    const ids = ctx.now.divisions[d] || [];
     const groups = new Map();
     for (const id of ids) {
       const k = stats[id].record;
@@ -263,14 +264,15 @@ export function talkShow(ctx) {
     const line = years.length
       ? `${b(id)} has not made the bracket since ${lastYear}.`
       : `${first(owner)} has never made the bracket.`;
-    add(CALL, 68, [id], `${line} This year: ${E.oddsText(odds[id].playoff)}.`);
+    // The odds tail only where the season's page has an odds engine.
+    add(CALL, 68, [id], odds ? `${line} This year: ${E.oddsText(odds[id].playoff)}.` : line);
   }
 
   // The defending champion
   {
     const defending = H.champions.filter((c) => c.year === season - 1)[0];
     const id = defending ? idOfOwner(defending.owner) : null;
-    if (id) {
+    if (id && odds) {
       const ranked = E.TEAM_IDS.slice().sort((x, y) => odds[y].playoff - odds[x].playoff);
       const place = ranked.indexOf(id) + 1;
       const repeats = H.champions.filter((c, i) =>
@@ -451,7 +453,9 @@ export function talkShow(ctx) {
   for (const id of E.TEAM_IDS) {
     const f = flags[id], was = wasFlags[id];
     if (f === 'z' && was !== 'z') {
-      add(COLD, 99, [id], was === 'x'
+      // Before 2024 a `z` meant something else (a top-two seed), so those
+      // seasons print their own page's wording for it.
+      add(COLD, 99, [id], ctx.clinchZ ? `${b(id)} ${ctx.clinchZ}.` : was === 'x'
         ? `${b(id)} locked up the <b>${divisionOf(id)}</b> division and the Week 15 bye.`
         : `${b(id)} clinched the <b>${divisionOf(id)}</b> division and the Week 15 bye.`);
     } else if (f === 'x' && was !== 'x' && was !== 'z') {
@@ -466,7 +470,7 @@ export function talkShow(ctx) {
   {
     const inAlready = E.TEAM_IDS.filter((id) => flags[id] === 'x' || flags[id] === 'z');
     const outAlready = E.TEAM_IDS.filter((id) => flags[id] === 'e');
-    if (inAlready.length >= 2 && inAlready.length < 6) {
+    if (inAlready.length >= 2 && inAlready.length < ((now && now.playoffField) || []).length) {
       add(COLD, 75, [], `${inAlready.length} teams are already in: ${list(inAlready.map((id) => short(id)))}.`);
     }
     if (outAlready.length >= 2 && outAlready.length < 4) {
@@ -490,7 +494,7 @@ export function talkShow(ctx) {
     }
 
     // Next week's biggest game: both live, both close to the line
-    const liveness = (id) => (flags[id] ? 0 : 1 - Math.abs(odds[id].playoff - 0.5) * 2);
+    const liveness = (id) => (flags[id] || !odds ? 0 : 1 - Math.abs(odds[id].playoff - 0.5) * 2);
     const next = (E.SCHEDULE && E.SCHEDULE[week + 1]) || [];
     const bigGame = next
       .map(([a, c]) => ({ a, c, weight: liveness(a) + liveness(c) }))
@@ -505,7 +509,7 @@ export function talkShow(ctx) {
     {
       const live = E.TEAM_IDS.filter((id) => !flags[id] && left(id) > 0);
       const target = live.map((id) => ({ id, top: ceiling(id) }))
-        .sort((x, y) => y.top - x.top || odds[y.id].playoff - odds[x.id].playoff)[0];
+        .sort((x, y) => y.top - x.top || (odds ? odds[y.id].playoff - odds[x.id].playoff : 0))[0];
       if (target) {
         const rivals = E.TEAM_IDS.filter((id) => id !== target.id && ceiling(id) > target.top).length;
         const tail = rivals === 0
@@ -530,7 +534,7 @@ export function talkShow(ctx) {
     }
 
     // The race for the byes
-    if (week >= 9) {
+    if (week >= 9 && E.DIVISION_NAMES && now.divisions) {
       const leaders = E.DIVISION_NAMES.map((d) => (now.divisions[d] || [])[0]).filter(Boolean);
       const chasers = E.DIVISION_NAMES.map((d) => (now.divisions[d] || [])[1]).filter(Boolean);
       const tight = leaders

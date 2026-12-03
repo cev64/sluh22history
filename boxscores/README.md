@@ -12,11 +12,11 @@ Two things read these files and nothing else does:
 - the season page, which fetches a week only when someone opens a matchup, on
   the weekly Results tab or in the playoff bracket — the files are larger than
   the page itself, so they are never loaded up front
-- `tools/newsletter/build.mjs`, which picks the file up automatically and stops
-  stamping the sheet SAMPLE
+- `tools/newsletter/build.mjs`, which builds the weekly report PDF from it (and
+  refuses to build without it unless told to fabricate a SAMPLE)
 
-Because both read the same file, a newsletter can never disagree with the box
-score a reader can open on the site.
+Because both read the same file, a weekly report can never disagree with the
+box score a reader can open on the site.
 
 One file is derived from all of them: `boxscores/starters.json`, each manager's
 ten most-started players with their starts per season, which the profile panel

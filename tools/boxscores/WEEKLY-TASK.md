@@ -29,7 +29,8 @@ without the other is how the two drift apart.
 Post the newest week of SLUH '22 fantasy football results to the league site.
 
 REPO: cev64/sluh22history — edit `2026.html`. The tools also rewrite the files
-under `boxscores/` (Steps 4 and 4b). Nothing else, EXCEPT on a team rename,
+under `boxscores/` (Steps 4 and 4b) and add the week's report PDF under
+`newsletters/` (Step 5b). Nothing else, EXCEPT on a team rename,
 which also touches `league-data.js` and `sw.js` — the tool handles all three,
 see Step 3. Box score files need no `sw.js` bump: the service worker fetches
 `boxscores/` from the network first, so a posted week's box scores are live as
@@ -47,7 +48,7 @@ HOW THE PAGE WORKS — read this before editing.
 
 `2026.html` is a live-season hub. A week wheel in the pinned capsule (at the
 bottom of the screen on phones) picks a week, Week 0 through Week 14; each played
-week has five views: Results, Recap, Standings, Playoffs, Side Bets. Tapping a team opens
+week has four views: Results, Standings, Playoffs, Side Bets. Tapping a team opens
 its drawer: record, points, current seed, and the schedule, where every played
 score opens that game's box score.
 
@@ -57,8 +58,8 @@ them and updates itself:
   - `results`           weekly scores          <- the tool writes this
   - `weeklySummaries`   the written recap      <- YOUR edit, the only one
                           (kept as the league's record, and read by Ask the
-                          League; the page's Recap view does NOT show it — that
-                          view is computed, see below)
+                          League; the page does NOT show it — the recap the
+                          league reads is computed, see below)
   - `divisionBet`       who bet on which side  <- set once, not a weekly edit
 
 Computed automatically, DO NOT hand-edit and DO NOT touch the engine:
@@ -69,13 +70,16 @@ Bowl seeding, each team drawer's current seed, and the Side Bets tab —
 the Xavier-vs-Ignatius ledger counts itself off `results` like everything
 else, so posting the week is all it needs.
 
-The Recap view is computed too, from `results`, the week's box scores
+The week's recap is computed too, from `results`, the week's box scores
 (Step 4) and the league's history in `league-data.js`: the headline and
 storylines, every game's story, power rankings, all-play and luck, players of
 the week, lineup calls (bench blunders, games lost on the bench), the playoff
-race and next week's game of the week, plus the share-as-pictures sheet. A week
-gets it the moment its scores and box scores are posted; there is nothing to
-write for it.
+race and next week's game of the week. It is no longer a view on the page. It
+prints in the WEEKLY REPORT, a PDF that blends it with the newsletter
+(standings, playoff and title odds, movers, Toilet Bowl watch, The Panel).
+Step 5b builds that PDF; the page shows a "Download weekly report" link at the
+foot of the week's Results once the PDF is listed in `newsletters/index.json`.
+There is nothing to write for it.
 
 The all-time page (`alltime.html`) counts the season too: it reads the `teams`
 and `results` blocks straight off `2026.html`, so its standings, head-to-head
@@ -94,10 +98,10 @@ edit of its own.
 The finished 2025 season (`2025.html`) is the reference for what a
 completed week looks like. Match it.
 
-NEWSLETTERS — this task no longer builds them, and the page no longer shows
-them. Leave `newsletters/`,
-`newsletters/index.json` and `tools/newsletter/` alone — do not build a sheet
-for the new week, and do not remove the old ones.
+WEEKLY REPORTS — this task builds one for each new week (Step 5b). Leave the
+other PDFs in `newsletters/` and the code in `tools/newsletter/` alone: do not
+rebuild or remove an earlier week's report, and never edit
+`newsletters/index.json` by hand (the build rewrites it from the folder).
 
 STEP 1 — FETCH THE EXPORT
 Branch from the latest `main` (never reuse an old branch — earlier PRs are
@@ -209,13 +213,32 @@ Write a recap ONLY for the weeks Step 2 named as new to the page. Every other
 week already has one — leave those entries exactly as they are. If no week is
 new, write no recap at all.
 
+STEP 5b — BUILD THE WEEKLY REPORT
+For each week Step 2 named as new, and only those:
+
+    node tools/newsletter/build.mjs --season 2026 --week <N> --out newsletters
+
+It needs the week's box scores from Step 4 and a browser (Playwright's
+Chromium). It writes `newsletters/SLUH22-2026-Week<N>-Newsletter.pdf` and
+rewrites `newsletters/index.json`, which is what makes the download link appear
+on the page. Check the JSON it prints: `fake` must be `false`, `boxSource`
+`imported`, and `overflowing` empty (the build fails if anything is clipped).
+Open the PDF and look at every page before committing it. Never pass `--fake`
+here. No `sw.js` bump is needed: the service worker fetches `newsletters/` from
+the network first.
+
+If the build cannot run (no browser, an error), do NOT ship a partial or sample
+PDF. Post the week without it, and say in the PR and in Step 8 that the report
+is missing and why; the page simply shows no download link for that week.
+
 STEP 6 — VERIFY
 - Extract the <script> block and run `node --check` on it.
 - Serve the repo and load 2026.html at the new week in a browser. Confirm no
-  console errors, and that Results, Recap, Standings, Playoffs and Side Bets
-  all render. The Recap should show a headline, every game with its top
-  scorers, and Players of the Week (that last card needs Step 4's box scores).
-  Check the page at 390px wide too.
+  console errors, and that Results, Standings, Playoffs and Side Bets all
+  render. At the foot of the new week's Results there should be a "Download
+  weekly report" link that opens the PDF from Step 5b; the report should show a
+  headline, every game with its top scorers, and Players of the Week (that
+  section needs Step 4's box scores). Check the page at 390px wide too.
 - Open a matchup's box score and confirm the lineups load.
 - Open a team's drawer (tap a team in Standings) and confirm the NEW week's
   score is underlined and opens its box score, like the weeks before it.
