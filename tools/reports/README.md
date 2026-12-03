@@ -55,7 +55,8 @@ healthy score.
 **Title odds.** For each week, the season page's own engine is run with only
 the results posted by then. The rest of the regular season is simulated with
 the site's score model (each team's own posted scores blended with the league
-pool, by `ownFormWeight`), the field is seeded with the page's real
+pool, by `ownFormWeight`, which tops out at 95% own, plus 12 points of random
+noise on every drawn score), the field is seeded with the page's real
 tiebreakers, and the bracket is played out. A finished season gets playoff
 columns from the real results of each round.
 
