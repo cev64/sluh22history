@@ -47,6 +47,12 @@ export async function loadSeason(season, repoRoot) {
   // Only the archive pages build their week map from a flat regularGames list;
   // 2026 stores scores per week already, so nothing needs deriving there.
 
+  // What the weekly report prints beside the engine's numbers: the written
+  // summary, the page's own wording for a clinch, and rivalry week.
+  if (need('weeklySummaries')) pieces.push(grab(src, 'weeklySummaries', '{', '}'));
+  if (need('CLINCH_KEY')) pieces.push(grab(src, 'CLINCH_KEY', '{', '}'));
+  if (need('rivalryWeek')) pieces.push((src.match(/^ *const rivalryWeek = [^;\n]+;/m) || [null])[0]);
+
   if (need('fmt')) {
     pieces.push(`const fmt = (n) => Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});`);
   }
@@ -57,7 +63,8 @@ export async function loadSeason(season, repoRoot) {
   const names = ['teams', 'divisionOrder', 'weekResults', 'weekSchedule', 'schedule', 'results',
     'REGULAR_WEEKS', 'TEAM_IDS', 'DIVISION_NAMES', 'computeStats', 'buildPicture',
     'NFL_TEAMS', 'readableInk', 'postseason',
-    'playoffOdds', 'oddsText', 'gamesThrough', 'fmt'];
+    'playoffOdds', 'oddsText', 'gamesThrough', 'fmt',
+    'playoffResults', 'rivalryWeek', 'weeklySummaries', 'CLINCH_KEY'];
   const body = pieces.join('\n');
   const defined = names.filter((n) => new RegExp(`(const|function) ${n}\\b`).test(body));
   pieces.push(`export { ${defined.join(', ')} };`);

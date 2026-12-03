@@ -12,6 +12,9 @@
    UI.shuffleRows(root, snap)  ...then slide each row from where it was to
                                where it is now, washing green if it climbed
                                and red if it dropped.
+   UI.weeklyReport(panel, season, week)
+                               the "Download weekly report" link at the
+                               foot of a week's Results, where a PDF exists.
    SeasonNav.mount(el, opts)   the season pages' pinned navigation: the view
    SeasonNav.render(state)     switcher across the top of a frosted capsule
                                and the week wheel under it (see below).
@@ -1220,6 +1223,34 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", seasonMenus);
   else seasonMenus();
 
-  window.UI = { roll, measureRows, shuffleRows, haptic, findPill, findDrop, seasonMenu, reduced: () => REDUCE.matches };
+  /* The weekly report: one PDF per played week, the recap and the newsletter
+     in a single document (tools/newsletter/build.mjs writes them into
+     newsletters/). A season page calls this once it has drawn a week's
+     Results (or, in the playoffs, its Bracket) and the download link is
+     added at the foot of that view, but only for a week
+     newsletters/index.json lists, so a week without a report shows nothing
+     and no link can be dead. The index is fetched once per visit. */
+  let reportIndex = null;
+  const reportWeeks = () => (reportIndex = reportIndex || fetch("newsletters/index.json")
+    .then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  function weeklyReport(panel, season, week) {
+    if (!panel || !(week > 0)) return;
+    // The panel is redrawn for whichever week is showing; a slow first fetch
+    // must not hang last week's link on this week's results.
+    panel.dataset.reportWeek = week;
+    reportWeeks().then((index) => {
+      if (Number(panel.dataset.reportWeek) !== week || !(index[season] || []).includes(week)) return;
+      const host = panel.querySelector(".panel-stack") || panel;
+      if (host.querySelector(".report-dl")) return;
+      host.insertAdjacentHTML("beforeend", `
+        <a class="report-dl" href="newsletters/SLUH22-${season}-Week${week}-Newsletter.pdf" download="SLUH22-${season}-Week${week}-Report.pdf" type="application/pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.2M7.4 10.4l4.6 4.6 4.6-4.6M4.5 17.2v1.6a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-1.6"/></svg>
+          <span><strong>Download weekly report</strong><small>Week ${week} recap and newsletter, in one</small></span>
+          <em>PDF</em>
+        </a>`);
+    });
+  }
+
+  window.UI = { roll, measureRows, shuffleRows, haptic, findPill, findDrop, seasonMenu, weeklyReport, reduced: () => REDUCE.matches };
   window.SeasonNav = SeasonNav;
 })();

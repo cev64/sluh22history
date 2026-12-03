@@ -5562,6 +5562,8 @@
           </article>
         </div>`;
       markBoxScores(week);
+      // The week's report (recap and newsletter in one PDF), where one is published.
+      UI.weeklyReport(document.getElementById("panel-results"), 2021, week);
     }
 
     /* =================================================================
@@ -5647,6 +5649,7 @@
         head.insertAdjacentHTML("beforeend", `<span class="bk-note">${status}</span>`));
 
       document.getElementById("panel-playoffs").innerHTML = `<div class="panel-stack">${root.innerHTML}</div>`;
+      UI.weeklyReport(document.getElementById("panel-playoffs"), 2021, week);
       if (typeof markBracketBoxScores === "function") markBracketBoxScores();
     }
 

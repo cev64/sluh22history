@@ -2,13 +2,14 @@
    Strategy:
      - navigations (the season pages): network first, cached copy as fallback
      - box score data (boxscores/*.json): network first, like the pages
+     - the weekly reports (newsletters/): network first too, index and PDFs
      - the site's own stylesheets and scripts: network first as well, so a
        new page never runs with last version's CSS or JS
      - other same-origin assets: cache first, refreshed in the background
      - Google Fonts: stale-while-revalidate in a separate cache
    Bump CACHE_VERSION whenever the precache list or these rules change. */
 
-const CACHE_VERSION = 'v97';
+const CACHE_VERSION = 'v98';
 const SHELL_CACHE = `league-history-shell-${CACHE_VERSION}`;
 const FONT_CACHE = `league-history-fonts-${CACHE_VERSION}`;
 
@@ -157,6 +158,14 @@ self.addEventListener('fetch', (event) => {
   // index, so a new week's scores never became tappable. Network first here
   // too, with the cached copy for offline.
   if (url.pathname.includes('/boxscores/')) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // The weekly report PDFs and the index that says which weeks have one.
+  // A new week's report is added to the index every week, and a report can
+  // be rebuilt in place; cache-first would hide both until a second visit.
+  if (url.pathname.includes('/newsletters/')) {
     event.respondWith(networkFirst(request));
     return;
   }
