@@ -4,3 +4,7 @@ season_*.json
 
 # Python bytecode from tools/boxscores/fetch-season.py
 __pycache__/
+
+# Built reports and the NFL data cache from tools/reports/weekly.sh
+tools/reports/out/
+tools/reports/.cache/
