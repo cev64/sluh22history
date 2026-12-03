@@ -40,7 +40,9 @@ const fs = require("fs");
       ids.forEach((id) => { own[id] = []; });
       for (let w = 1; w <= B; w++) orig[w].forEach(([a, as, x, xs]) => { pool.push(as, xs); own[a].push(as); own[x].push(xs); });
       const league = () => (pool.length >= 10 ? pool[Math.floor(rand() * pool.length)] : 100 + rand() * 40);
-      return { share, draw: (id) => (share > 0 && own[id].length && rand() < share ? own[id][Math.floor(rand() * own[id].length)] : league()) + (rand() - 0.5) * 1e-6 };
+      // The page's noise on every drawn score (see SCORE_NOISE_SD there).
+      const noise = gaussianFrom(rand);
+      return { share, draw: (id) => (share > 0 && own[id].length && rand() < share ? own[id][Math.floor(rand() * own[id].length)] : league()) + noise() * SCORE_NOISE_SD };
     };
     const zero = () => Object.fromEntries(ids.map((id) => [id, 0]));
     const pct = (o) => Object.fromEntries(ids.map((id) => [id, +(100 * o[id] / N).toFixed(1)]));

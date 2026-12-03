@@ -5604,30 +5604,34 @@
 
     const ODDS_ITERATIONS = 10000;
 
-    /* Simulated scores are real results drawn with replacement, so two teams
-       land on exactly the same number far more often than a football game has
-       any business tying: one matchup in ten in week 1, when the pool holds
-       ten scores. A simulated season has no overtime to settle that, and
-       comparing the pair with `>=` used to hand every one of them to whichever
-       team the schedule listed first -- a 55/45 edge on what is meant to be a
-       coin flip, worth most of a projected win to a team named first in every
-       pair. Each drawn score now carries a nudge from the same seeded
-       generator, ten thousand times smaller than the cent a real score is
-       quoted to. No two scores and no two points-for totals ever come back
-       exactly level, so nothing is left for the array order to settle, and
-       every comparison the scores themselves decide is untouched. */
-    const TIE_NUDGE = 1e-6;
+    /* Simulated scores start as real results drawn with replacement. Left at
+       that, a team could never score outside the range it has already posted,
+       and late in a season about one real score in six does just that,
+       usually by 10 to 25 points. So every drawn score also carries random
+       noise from the same seeded generator, a normal spread of
+       SCORE_NOISE_SD points: the size at which simulated scores leave a
+       team's own range as often as real ones have.
+
+       The noise settles ties too. Two teams drawing from a small pool used
+       to land on exactly the same number far too often (one matchup in ten
+       in week 1), and comparing the pair with `>=` handed every one of them
+       to whichever team the schedule listed first. No two noisy scores and
+       no two points-for totals come back exactly level, so nothing is left
+       for the array order to settle. */
+    const SCORE_NOISE_SD = 12;
 
     /* How much of a team's simulated scoring is drawn from its own games
        rather than from the league-wide pool. Week 1 has a single game on
        record — nowhere near enough to tell one team from another — so the
        share starts at nothing and every matchup is a pure coin flip. It
-       climbs by the same step each week and reaches all-own at week 13, the
-       last week the odds still decide anything. */
+       climbs by the same step each week and stops just short of all-own:
+       the league pool always keeps LEAGUE_SHARE_FLOOR of the draws, since
+       no run of form is ever the whole story. */
     const OWN_FORM_FULL_WEEK = 13;
+    const LEAGUE_SHARE_FLOOR = 0.05;
 
     const ownFormWeight = (week) =>
-      Math.min(1, Math.max(0, (week - 1) / (OWN_FORM_FULL_WEEK - 1)));
+      Math.min(1 - LEAGUE_SHARE_FLOOR, Math.max(0, (week - 1) / (OWN_FORM_FULL_WEEK - 1)));
 
     /* Early-season odds claim more certainty than the league has earned.
        One week on record is a single game out of fourteen, but four of the
@@ -5654,6 +5658,19 @@
         let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Standard normal draws from a seeded generator (Box-Muller), so the
+    // noise on a simulated score is as reproducible as the score itself.
+    function gaussianFrom(rand) {
+      let spare = null;
+      return function () {
+        if (spare !== null) { const z = spare; spare = null; return z; }
+        const r = Math.sqrt(-2 * Math.log(1 - rand()));
+        const t = 2 * Math.PI * rand();
+        spare = r * Math.sin(t);
+        return r * Math.cos(t);
       };
     }
 
@@ -5740,6 +5757,7 @@
       // which matters because points for is the second tiebreaker — freezing
       // it at today's value made every future tie resolve with certainty.
       const rand = mulberry32(week * 7919 + 13);
+      const noise = gaussianFrom(rand);
       const pool = played.flatMap((g) => [g.as, g.bs]);
       const ownPool = {};
       TEAM_IDS.forEach((id) => { ownPool[id] = []; });
@@ -5757,7 +5775,7 @@
         const score = ownShare > 0 && own.length && rand() < ownShare
           ? own[Math.floor(rand() * own.length)]
           : leagueDraw();
-        return score + (rand() - 0.5) * TIE_NUDGE;
+        return score + noise() * SCORE_NOISE_SD;
       };
 
       for (let iter = 0; iter < ODDS_ITERATIONS; iter++) {
