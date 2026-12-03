@@ -136,6 +136,9 @@ const playoffPct = (id) => {
   const settled = settledPlayoff(id);
   return settled === null ? E.oddsText(odds[id].playoff) : `${settled * 100}%`;
 };
+/* Title odds come out of the same simulation. Only elimination settles them:
+   a clinched berth still has a bracket to win. */
+const titlePct = (id) => (FLAGS[id] === 'e' ? '0%' : E.oddsText(odds[id].title));
 const playoffBar = (id) => {
   const settled = settledPlayoff(id);
   return ((settled === null ? odds[id].playoff : settled) * 100).toFixed(1);
@@ -268,6 +271,11 @@ const html = `<!doctype html><meta charset="utf-8"><title>Week ${WEEK} Recap</ti
   .trk { flex:1; height:5px; border-radius:99px; background:#e7ebf0; overflow:hidden; }
   .fil { display:block; height:100%; background:#1769e0; border-radius:99px; }
   .pc { width:30px; text-align:right; font-variant-numeric:tabular-nums; font-weight:900; font-size:7.6pt; }
+  .tc { width:24px; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; font-size:7pt; color:#4a5768; }
+  .odds .oh { padding:0 0 1px; }
+  .odds .oh .onm { flex-basis:129px; }
+  .odds .oh .trk { background:none; height:auto; }
+  .odds .oh .tc, .odds .oh .pc { width:auto; min-width:24px; font-size:5.4pt; font-weight:900; letter-spacing:.07em; text-transform:uppercase; color:#8a95a2; }
   .up { color:#16834a; } .dn { color:#d71920; }
   .foot { margin-top:8px; padding-top:5px; border-top:1px solid #dce3eb; font-size:6.4pt; color:#8a95a2;
           display:flex; justify-content:space-between; }
@@ -319,8 +327,10 @@ const html = `<!doctype html><meta charset="utf-8"><title>Week ${WEEK} Recap</ti
   <div>
     <h2>Playoff Race</h2>
     <div class="odds">
+      <div class="oh"><span class="onm"></span><span class="tc">Title</span><span class="trk"></span><span class="pc">Playoff</span></div>
       ${E.TEAM_IDS.slice().sort((a,b)=>odds[b].playoff-odds[a].playoff).map(id => `
         <div>${chip(id)}<span class="onm">${tiny(id)}</span>
+        <span class="tc">${titlePct(id)}</span>
         <span class="trk"><span class="fil" style="width:${playoffBar(id)}%"></span></span>
         <span class="pc">${playoffPct(id)}</span></div>`).join('')}
     </div>
