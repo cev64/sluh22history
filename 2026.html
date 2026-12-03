@@ -3678,13 +3678,19 @@
     .odds-pct.settled { color: var(--ink); font-weight: 900; }
     .odds-head .odds-pct { font-size: 10px; font-weight: 900; color: var(--muted); }
 
-    /* The three figures are their own columns on a wide screen, so the wrapper
-       gets out of the way and lets them line up under the header. */
+    /* The figures are their own columns on a wide screen, so the wrapper
+       gets out of the way and lets them line up under the header. Title
+       odds sit ahead of the bar, between the team and its season shape; the
+       rest follow it. */
     .odds-nums { display: contents; }
+    .odds-track { order: 2; }
+    .odds-nums > .odds-pct { order: 3; }
+    .odds-nums > .odds-title { order: 1; }
+    .odds-row .odds-title { color: var(--ink); font-weight: 800; }
 
     @media (max-width: 700px) {
       /* No room for a header row on a phone, so each figure carries its own
-         label and the three of them take a line of their own under the team. */
+         label and they take a line of their own under the team, title first. */
       .odds-head { display: none; }
       .odds-row { flex-wrap: wrap; padding: 11px 12px; gap: 9px; }
       .odds-team { flex: 1 1 auto; }
@@ -5749,7 +5755,16 @@
        tiebreaker: freezing it would settle every future tie with
        certainty.
 
-       The generator is seeded per week, so a given week always produces
+       Each simulated season is then played through to a champion. The
+       six seeds go into the title bracket as the rulebook lays it out:
+       each division winner sits out Week 15 while its own runner-up plays
+       a wild card (the better runner-up draws the second wild card, the
+       other the first), the winner meets that division winner in Week 16,
+       and the two survivors play the final. Those games use the same
+       score draw as the regular season, from a generator of their own, so
+       adding them changed none of the playoff, bye or toilet-bowl odds.
+
+       Both generators are seeded per week, so a given week always produces
        the same odds and reloading never changes them.
        ================================================================= */
 
@@ -5790,7 +5805,7 @@
        result swings a team much further than its weight. Weeks 1-8 fade
        the simulated odds toward the rate every team starts the year at --
        six of ten make the playoffs, two of ten take a division, four of
-       ten land in the toilet bowl. The pull is strongest in week 1 and
+       ten land in the toilet bowl, one of ten wins the title. The pull is strongest in week 1 and
        gone by week 9, by which point every team has eight games on record
        and the odds stand on the simulation alone. Stopping there keeps the
        fade clear of the weeks when teams start clinching and being
@@ -5801,7 +5816,7 @@
     const earlyShrink = (week) =>
       Math.max(0, 1 - (week - 1) / (EARLY_SHRINK_FULL_WEEK - 1)) * EARLY_SHRINK_MAX;
 
-    const ODDS_BASE_RATE = { playoff: 0.6, division: 0.2, toilet: 0.4 };
+    const ODDS_BASE_RATE = { playoff: 0.6, division: 0.2, toilet: 0.4, title: 0.1 };
 
     function mulberry32(seed) {
       return function () {
@@ -5867,6 +5882,34 @@
       return buckets.flatMap((b) => simTieOrder(b.ids, sim, h2h));
     }
 
+    /* The score draw behind every simulated game, regular season or bracket:
+       given the games posted so far and the week they run to, it hands back
+       a maker of draws on any seeded generator. The title-odds report
+       (tools/reports/title-odds.js) plays its playoff rounds through this
+       same function, so the page and the report cannot drift apart. */
+    function scoreDraws(posted, basis) {
+      const pool = posted.flatMap((g) => [g.as, g.bs]);
+      const ownPool = {};
+      TEAM_IDS.forEach((id) => { ownPool[id] = []; });
+      posted.forEach((g) => { ownPool[g.a].push(g.as); ownPool[g.b].push(g.bs); });
+      const ownShare = ownFormWeight(basis);
+
+      // The `ownShare > 0` test short-circuits, so a week drawing purely from
+      // the league pool consumes no extra randomness and stays reproducible.
+      return (rand, noise = gaussianFrom(rand)) => {
+        const leagueDraw = pool.length >= 10
+          ? () => pool[Math.floor(rand() * pool.length)]
+          : () => 100 + rand() * 40;
+        return (id) => {
+          const own = ownPool[id];
+          const score = ownShare > 0 && own.length && rand() < ownShare
+            ? own[Math.floor(rand() * own.length)]
+            : leagueDraw();
+          return score + noise() * SCORE_NOISE_SD;
+        };
+      };
+    }
+
     const oddsCache = {};
 
     // A set of picks is cached under its picks, apart from the real week.
@@ -5912,7 +5955,7 @@
       }
 
       const tally = {};
-      TEAM_IDS.forEach((id) => { tally[id] = { playoff: 0, division: 0, toilet: 0 }; });
+      TEAM_IDS.forEach((id) => { tally[id] = { playoff: 0, division: 0, toilet: 0, title: 0 }; });
 
       // A future score starts from a real score, drawn either from the team's
       // own games or from the league-wide pool of everything posted this
@@ -5923,26 +5966,15 @@
       // which matters because points for is the second tiebreaker — freezing
       // it at today's value made every future tie resolve with certainty.
       const rand = mulberry32(basis * 7919 + 13);
-      const noise = gaussianFrom(rand);
-      const pool = posted.flatMap((g) => [g.as, g.bs]);
-      const ownPool = {};
-      TEAM_IDS.forEach((id) => { ownPool[id] = []; });
-      posted.forEach((g) => { ownPool[g.a].push(g.as); ownPool[g.b].push(g.bs); });
+      const drawFrom = scoreDraws(posted, basis);
+      const draw = drawFrom(rand);
 
-      const ownShare = ownFormWeight(basis);
-      const leagueDraw = pool.length >= 10
-        ? () => pool[Math.floor(rand() * pool.length)]
-        : () => 100 + rand() * 40;
-
-      // The `ownShare > 0` test short-circuits, so a week drawing purely from
-      // the league pool consumes no extra randomness and stays reproducible.
-      const draw = (id) => {
-        const own = ownPool[id];
-        const score = ownShare > 0 && own.length && rand() < ownShare
-          ? own[Math.floor(rand() * own.length)]
-          : leagueDraw();
-        return score + noise() * SCORE_NOISE_SD;
-      };
+      // The title bracket draws its scores the same way, from a generator of
+      // its own: the regular season's stream is then exactly what it was
+      // before the bracket was played, and so are the odds that rest on it.
+      const bracketRand = mulberry32(basis * 7919 + 4099);
+      const bracketDraw = drawFrom(bracketRand);
+      const beats = (a, b) => (bracketDraw(a) > bracketDraw(b) ? a : b);
 
       for (let iter = 0; iter < iterations; iter++) {
         const sim = {};
@@ -5977,6 +6009,16 @@
         const field = seeded.concat(rest.slice(0, 2));
         field.forEach((id) => { tally[id].playoff += 1; });
         rest.slice(2).forEach((id) => { tally[id].toilet += 1; });
+
+        // The title bracket. The better runner-up (record, then points for)
+        // draws the second wild card and the other the first; each winner
+        // then meets its own division's champion, back from the bye, and
+        // the two survivors play the final.
+        const runners = DIVISION_NAMES.map((d) => divisionOrders[d][1])
+          .sort((a, b) => (sim[b].wins - sim[a].wins) || (sim[b].pf - sim[a].pf));
+        const finalists = runners.map((runner, i) =>
+          beats(divisionOrders[teams[runner].division][0], beats(runner, rest[1 - i])));
+        tally[beats(finalists[0], finalists[1])].title += 1;
       }
 
       const out = {};
@@ -5992,7 +6034,8 @@
         out[id] = {
           playoff: settle(tally[id].playoff / iterations, ODDS_BASE_RATE.playoff),
           division: settle(tally[id].division / iterations, ODDS_BASE_RATE.division),
-          toilet: settle(tally[id].toilet / iterations, ODDS_BASE_RATE.toilet)
+          toilet: settle(tally[id].toilet / iterations, ODDS_BASE_RATE.toilet),
+          title: settle(tally[id].title / iterations, ODDS_BASE_RATE.title)
         };
       });
       oddsCache[key] = out;
@@ -6035,6 +6078,7 @@
       // One bar per team split into the three things a season can end as:
       // a bye, a playoff place without one, or missing out. Whole-season
       // shape reads better than a single number that saturates near the top.
+      // The chance of winning it all sits ahead of the bar, on its own.
       const row = (id) => {
         const o = odds[id];
         const flag = flags[id];                    // "z" bye · "x" berth · "e" out
@@ -6051,6 +6095,9 @@
         const byeSettled = flag === "z" || byeGone;
         const byeP = flag === "z" ? 1 : byeGone ? 0 : o.division;
         const outP = 1 - playoff;
+        // The title is settled only for a team that is out: a clinched berth
+        // still has a bracket to win, so it keeps the simulation's number.
+        const titleP = gone ? 0 : o.title;
 
         // A settled outcome prints exactly; an unsettled one keeps the
         // simulation's hedge so 99.6% never masquerades as certainty.
@@ -6072,11 +6119,12 @@
           ${miniTeam(id)}
           <span class="odds-team">${teams[id].name}${pfMark(pf, id)}</span>
           <span class="odds-track" role="img"
-            aria-label="${show(byeP, byeSettled)} bye, ${show(playoff, locked || gone)} playoffs, ${show(outP, locked || gone)} out">
+            aria-label="${show(byeP, byeSettled)} bye, ${show(playoff, locked || gone)} playoffs, ${show(outP, locked || gone)} out, ${show(titleP, gone)} title">
             ${byeW > 0.4 ? `<span class="odds-seg s-bye" style="width:${byeW.toFixed(1)}%"></span>` : ""}
             ${inW > 0.4 ? `<span class="odds-seg s-in" style="width:${inW.toFixed(1)}%"></span>` : ""}
           </span>
           <span class="odds-nums">
+            <span class="odds-pct odds-title" data-label="Title">${show(titleP, gone)}</span>
             <span class="odds-pct primary ${locked || gone ? "settled" : ""}" data-label="Playoff">${show(playoff, locked || gone)}</span>
             <span class="odds-pct ${byeSettled ? "settled" : ""}" data-label="Bye">${show(byeP, byeSettled)}</span>
             <span class="odds-pct ${locked || gone ? "settled" : ""}" data-label="Out">${show(outP, locked || gone)}</span>
@@ -6096,6 +6144,7 @@
           <span class="odds-team">Team</span>
           <span class="odds-track"></span>
           <span class="odds-nums">
+            <span class="odds-pct odds-title">Title</span>
             <span class="odds-pct primary">Playoff</span>
             <span class="odds-pct">Bye</span>
             <span class="odds-pct">Out</span>

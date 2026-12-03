@@ -52,13 +52,16 @@ again or is picked up. Net points lost is his season average minus what the
 starter who took his spot actually scored. Wins lost reruns all-play with the
 healthy score.
 
-**Title odds.** For each week, the season page's own engine is run with only
-the results posted by then. The rest of the regular season is simulated with
-the site's score model (each team's own posted scores blended with the league
-pool, by `ownFormWeight`, which tops out at 95% own, plus 12 points of random
-noise on every drawn score), the field is seeded with the page's real
-tiebreakers, and the bracket is played out. A finished season gets playoff
-columns from the real results of each round.
+**Title odds.** Each weekly column is the season page's own number: the page's
+`playoffOdds(week).title`, the figure its Playoff Odds card shows in the Title
+column, run with more simulated seasons. The rest of the regular season is
+simulated with the site's score model (each team's own posted scores blended
+with the league pool, by `ownFormWeight`, which tops out at 95% own, plus 12
+points of random noise on every drawn score), the field is seeded by the
+rulebook's tie procedure, and the bracket is played out. Weeks 1-8 are pulled
+toward an even one-in-ten the way the page's other early odds are. A finished
+season gets playoff columns from the real results of each round, played with
+the page's own score draw.
 
 ## Files
 
@@ -71,7 +74,7 @@ columns from the real results of each round.
 | `injuries.py` | Finds every injury game, including dropped players |
 | `injury-impact.py` | Net points, losses caused and all-play wins lost |
 | `injury-build.js` | Injury report |
-| `title-odds.js`, `title-build.js` | Title odds; `title-odds.js <year> <sims> <out.json>` works for any season page from 2025 on |
+| `title-odds.js`, `title-build.js` | Title odds, read from the season page's own `playoffOdds`; `title-odds.js <year> <sims> <out.json>` works for any season page from 2025 on |
 | `print-pdfs.js` | Prints the report pages to PDF |
 
 NFL data is cached in `tools/reports/.cache/nflverse/` (git-ignored). Finished

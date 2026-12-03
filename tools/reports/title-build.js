@@ -97,7 +97,7 @@ svg .ax{font-size:8px;fill:#8a8984;font-weight:600}svg .lab{font-size:9px;font-w
 <div class="how">
 <div><b>What it is</b>Each team's chance to win the championship as it stood after that week, from ${d.N.toLocaleString()} simulated seasons per week.${done ? " After the regular season, the playoff columns use the real results of each round." : ""}</div>
 <div><b>How games are played</b>The site's own model. Scores come partly from a team's own posted scores, partly from the league pool. The own share grows from 0% (Week 1) to ${share(C[lastReg])}% (Week ${C[lastReg].label}) and never passes 95%. Every simulated score also gets about 12 points of random noise.</div>
-<div><b>How the field is set</b>The site's real seeding and tiebreakers. Then the bracket is played out: Week 15 wild-card round, Week 16 semifinals against the byes, Week 17 final.</div>
+<div><b>How the field is set</b>The site's real seeding and tiebreakers, the same simulation behind the Title column on the site's Playoff Odds card. Then the bracket is played out: Week 15 wild-card round, Week 16 semifinals against the byes, Week 17 final.</div>
 </div>
 <table><thead>${head}</thead><tbody>${rows}</tbody></table>
 <h2>${done ? "The two finalists" : "The two favorites"}</h2>
