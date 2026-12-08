@@ -17,7 +17,7 @@
       "pts": 28.48,
       "proj": 20.59,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jonathan Taylor",
@@ -107,7 +107,7 @@
       "pts": 16.18,
       "proj": 16.5,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tyjae Spears",
@@ -179,7 +179,7 @@
       "pts": 23.3,
       "proj": 24.16,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "D'Andre Swift",
@@ -199,7 +199,7 @@
       "pts": 27.7,
       "proj": 13.96,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Emeka Egbuka",
@@ -279,7 +279,7 @@
       "pts": 10.6,
       "proj": 8.87,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Quinshon Judkins",
@@ -389,7 +389,7 @@
       "pts": 14.1,
       "proj": 12.49,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Rhamondre Stevenson",
@@ -459,7 +459,7 @@
       "pts": 6.5,
       "proj": 12.03,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Jaxson Dart",
@@ -601,7 +601,7 @@
       "pts": 12.6,
       "proj": 10.59,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Tyler Allgeier",
@@ -681,7 +681,7 @@
       "pts": 3,
       "proj": 17.62,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ladd McConkey",
@@ -781,7 +781,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jalen McMillan",
@@ -791,7 +791,7 @@
       "pts": 0,
       "proj": 7.01,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Zay Flowers",
@@ -813,7 +813,7 @@
       "pts": 22.38,
       "proj": 15.07,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian McCaffrey",
@@ -883,7 +883,7 @@
       "pts": 5,
       "proj": 13.21,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "49ers D/ST",
@@ -913,7 +913,7 @@
       "pts": 5.4,
       "proj": 6.03,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "OUT"
      },
      {
       "name": "Kenny Gainwell",
@@ -923,7 +923,7 @@
       "pts": 4.5,
       "proj": 9.58,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Kaelon Black",
@@ -1043,7 +1043,7 @@
       "pts": 4.1,
       "proj": 10.58,
       "starter": true,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ravens D/ST",
@@ -1083,7 +1083,7 @@
       "pts": 6.4,
       "proj": 10.12,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Trevor Lawrence",
@@ -1205,7 +1205,7 @@
       "pts": 9.5,
       "proj": 12.83,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Rams D/ST",
@@ -1225,7 +1225,7 @@
       "pts": 20.5,
       "proj": 9.42,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jayden Daniels",
@@ -1235,7 +1235,7 @@
       "pts": 14.74,
       "proj": 19.79,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "KC Concepcion",
@@ -1265,7 +1265,7 @@
       "pts": 2.1,
       "proj": 8.65,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Puka Nacua",
@@ -1395,7 +1395,7 @@
       "pts": 26.98,
       "proj": 18.21,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Stefon Diggs",
@@ -1445,7 +1445,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ],
     "kareem": [
@@ -1457,7 +1457,7 @@
       "pts": 7.88,
       "proj": 19.48,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Derrick Henry",
@@ -1527,7 +1527,7 @@
       "pts": 1.4,
       "proj": 10.79,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Seahawks D/ST",

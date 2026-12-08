@@ -17,7 +17,7 @@
       "pts": 23.2,
       "proj": 14.21,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian McCaffrey",
@@ -37,7 +37,7 @@
       "pts": 7.8,
       "proj": 14.1,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Justin Jefferson",
@@ -157,7 +157,7 @@
       "pts": 2.8,
       "proj": 12.03,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "INJURY_RESERVE"
      }
     ],
     "first": [
@@ -229,7 +229,7 @@
       "pts": 32.7,
       "proj": 10.92,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Rhamondre Stevenson",
@@ -449,7 +449,7 @@
       "pts": 8.1,
       "proj": 8.47,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Matthew Stafford",
@@ -459,7 +459,7 @@
       "pts": 4.1,
       "proj": 17.5,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Makai Lemon",
@@ -551,7 +551,7 @@
       "pts": 4.1,
       "proj": 12.5,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaylen Waddle",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 9.91,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      }
     ]
    }
@@ -651,7 +651,7 @@
       "pts": 13.26,
       "proj": 18.99,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Derrick Henry",
@@ -711,7 +711,7 @@
       "pts": 23.7,
       "proj": 10.93,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Terry McLaurin",
@@ -813,7 +813,7 @@
       "pts": 9,
       "proj": 17.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Omarion Hampton",
@@ -933,7 +933,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jalen McMillan",
@@ -943,7 +943,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ]
    }
@@ -973,7 +973,7 @@
       "pts": 33.6,
       "proj": 22.43,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Quinshon Judkins",
@@ -1003,7 +1003,7 @@
       "pts": 8.3,
       "proj": 14.83,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jake Ferguson",
@@ -1073,7 +1073,7 @@
       "pts": 14.4,
       "proj": 8.83,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Michael Wilson",
@@ -1245,7 +1245,7 @@
       "pts": 0,
       "proj": 8.19,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Jonah Coleman",
@@ -1345,7 +1345,7 @@
       "pts": 14.1,
       "proj": 13.71,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "KC Concepcion",
@@ -1375,7 +1375,7 @@
       "pts": 17.66,
       "proj": 16.84,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Denzel Boston",
@@ -1385,7 +1385,7 @@
       "pts": 13.9,
       "proj": 8.28,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Alec Pierce",
@@ -1405,7 +1405,7 @@
       "pts": 7.2,
       "proj": 10.71,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Rachaad White",
@@ -1425,7 +1425,7 @@
       "pts": 0.9,
       "proj": 6.21,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "TreVeyon Henderson",
@@ -1447,7 +1447,7 @@
       "pts": 14.16,
       "proj": 18.15,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jonathan Taylor",
@@ -1537,7 +1537,7 @@
       "pts": 21.1,
       "proj": 15.48,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Brian Thomas Jr.",

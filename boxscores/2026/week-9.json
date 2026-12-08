@@ -27,7 +27,7 @@
       "pts": 8.2,
       "proj": 12.46,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Devin Singletary",
@@ -107,7 +107,7 @@
       "pts": 15.8,
       "proj": 12.5,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jayden Daniels",
@@ -117,7 +117,7 @@
       "pts": 14.56,
       "proj": 19.81,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Omarion Hampton",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Carnell Tate",
@@ -157,7 +157,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jeremiyah Love",
@@ -249,7 +249,7 @@
       "pts": 10,
       "proj": 8.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Seahawks D/ST",
@@ -279,7 +279,7 @@
       "pts": 10.42,
       "proj": 12.51,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "J.K. Dobbins",
@@ -449,7 +449,7 @@
       "pts": 11.22,
       "proj": 16.91,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Stefon Diggs",
@@ -489,7 +489,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ],
     "roll": [
@@ -591,7 +591,7 @@
       "pts": 15.2,
       "proj": 11.06,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Zach Charbonnet",
@@ -651,7 +651,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ]
    }
@@ -681,7 +681,7 @@
       "pts": 13.4,
       "proj": 26.54,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "D'Andre Swift",
@@ -811,7 +811,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ],
     "left": [
@@ -823,7 +823,7 @@
       "pts": 25.28,
       "proj": 22.19,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Chase Brown",
@@ -893,7 +893,7 @@
       "pts": 4.1,
       "proj": 9.84,
       "starter": true,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Bears D/ST",
@@ -1033,7 +1033,7 @@
       "pts": 30.1,
       "proj": 15.77,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Colston Loveland",
@@ -1143,7 +1143,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      }
     ],
     "game": [
@@ -1195,7 +1195,7 @@
       "pts": 5.5,
       "proj": 10.08,
       "starter": true,
-      "injury": "DOUBTFUL"
+      "injury": "OUT"
      },
      {
       "name": "Isaiah Likely",
@@ -1245,7 +1245,7 @@
       "pts": 19.7,
       "proj": 15.23,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Jadarian Price",
@@ -1255,7 +1255,7 @@
       "pts": 11.8,
       "proj": 10.74,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Chig Okonkwo",
@@ -1365,7 +1365,7 @@
       "pts": 4.8,
       "proj": 10.91,
       "starter": true,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Brenton Strange",
@@ -1375,7 +1375,7 @@
       "pts": 4.2,
       "proj": 9.2,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Keenan Allen",
@@ -1487,7 +1487,7 @@
       "pts": 29.54,
       "proj": 21.23,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ollie Gordon II",
@@ -1497,7 +1497,7 @@
       "pts": 7.4,
       "proj": 16.43,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Jacobs",
@@ -1507,7 +1507,7 @@
       "pts": 0.5,
       "proj": 16.61,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Ryan Flournoy",
