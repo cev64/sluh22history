@@ -137,7 +137,7 @@
       "pts": 3.6,
       "proj": 14.73,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Brock Bowers",
@@ -167,7 +167,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ],
     "laporta": [
@@ -189,7 +189,7 @@
       "pts": 48.2,
       "proj": 26.18,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "D'Andre Swift",
@@ -209,7 +209,7 @@
       "pts": 43,
       "proj": 14.28,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "DK Metcalf",
@@ -289,7 +289,7 @@
       "pts": 12.2,
       "proj": 8.29,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Darren Waller",
@@ -419,7 +419,7 @@
       "pts": 1.9,
       "proj": 8.24,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Bills D/ST",
@@ -561,7 +561,7 @@
       "pts": 10.8,
       "proj": 9.33,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Adonai Mitchell",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Seth McGowan",
@@ -711,7 +711,7 @@
       "pts": 16.5,
       "proj": 13.56,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Colston Loveland",
@@ -771,7 +771,7 @@
       "pts": 16.9,
       "proj": 9.91,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "KC Concepcion",
@@ -843,7 +843,7 @@
       "pts": 7.3,
       "proj": 17.4,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Saquon Barkley",
@@ -853,7 +853,7 @@
       "pts": 0.7,
       "proj": 14.19,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Drake London",
@@ -953,7 +953,7 @@
       "pts": 7.1,
       "proj": 21.94,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rico Dowdle",
@@ -963,7 +963,7 @@
       "pts": 6.4,
       "proj": 8.52,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Denzel Boston",
@@ -973,7 +973,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -1153,7 +1153,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ],
     "game": [
@@ -1265,7 +1265,7 @@
       "pts": 13.22,
       "proj": 13.61,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Konata Mumpfield",
@@ -1285,7 +1285,7 @@
       "pts": 7.2,
       "proj": 11.53,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "OUT"
      },
      {
       "name": "Jadarian Price",
@@ -1295,7 +1295,7 @@
       "pts": 4.4,
       "proj": 7.92,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Kaelon Black",
@@ -1335,7 +1335,7 @@
       "pts": 19.14,
       "proj": 22.38,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ollie Gordon II",
@@ -1345,7 +1345,7 @@
       "pts": 18.3,
       "proj": 13.95,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Breece Hall",
@@ -1485,7 +1485,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      }
     ],
     "left": [
@@ -1607,7 +1607,7 @@
       "pts": 3.3,
       "proj": 8.54,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Brian Thomas Jr.",
@@ -1627,7 +1627,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jordan Watkins",
@@ -1637,7 +1637,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "De'Zhaun Stribling",

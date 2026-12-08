@@ -27,7 +27,7 @@
       "pts": 44.2,
       "proj": 23.86,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Quinshon Judkins",
@@ -57,7 +57,7 @@
       "pts": 9.8,
       "proj": 9.32,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Harold Fannin Jr.",
@@ -167,7 +167,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ],
     "hawaii": [
@@ -179,7 +179,7 @@
       "pts": 33.16,
       "proj": 19.03,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ollie Gordon II",
@@ -189,7 +189,7 @@
       "pts": 15.5,
       "proj": 15.67,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Breece Hall",
@@ -309,7 +309,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Omar Cooper Jr.",
@@ -399,7 +399,7 @@
       "pts": 8.9,
       "proj": 9.57,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Keenan Allen",
@@ -489,7 +489,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Lamar Jackson",
@@ -621,7 +621,7 @@
       "pts": 1.4,
       "proj": 10.02,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rome Odunze",
@@ -661,7 +661,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ]
    }
@@ -781,7 +781,7 @@
       "pts": 19.76,
       "proj": 16.98,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaylen Warren",
@@ -831,7 +831,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      }
     ],
     "kareem": [
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "J.K. Dobbins",
@@ -1023,7 +1023,7 @@
       "pts": 27.2,
       "proj": 11.52,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Woody Marks",
@@ -1083,7 +1083,7 @@
       "pts": 2.6,
       "proj": 12.73,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Packers D/ST",
@@ -1103,7 +1103,7 @@
       "pts": 20.76,
       "proj": 17.67,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rico Dowdle",
@@ -1113,7 +1113,7 @@
       "pts": 5.4,
       "proj": 9.76,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "CJ Daniels",
@@ -1153,7 +1153,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -1175,7 +1175,7 @@
       "pts": 9.98,
       "proj": 17.47,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian McCaffrey",
@@ -1275,7 +1275,7 @@
       "pts": 12.2,
       "proj": 7.79,
       "starter": false,
-      "injury": "DOUBTFUL"
+      "injury": "OUT"
      },
      {
       "name": "Jadarian Price",
@@ -1285,7 +1285,7 @@
       "pts": 11.4,
       "proj": 11.86,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Konata Mumpfield",
@@ -1385,7 +1385,7 @@
       "pts": 6.7,
       "proj": 15.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Kyle Pitts Sr.",
@@ -1495,7 +1495,7 @@
       "pts": 25.9,
       "proj": 11.7,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      }
     ],
     "left": [
@@ -1507,7 +1507,7 @@
       "pts": 31.66,
       "proj": 20.72,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Chase Brown",
@@ -1607,7 +1607,7 @@
       "pts": 13.36,
       "proj": 8.93,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Brian Thomas Jr.",

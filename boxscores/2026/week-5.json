@@ -27,7 +27,7 @@
       "pts": 37.7,
       "proj": 27,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "D'Andre Swift",
@@ -67,7 +67,7 @@
       "pts": 5.6,
       "proj": 10.07,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Aaron Jones Sr.",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Xavier Worthy",
@@ -179,7 +179,7 @@
       "pts": 24.6,
       "proj": 20.06,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ollie Gordon II",
@@ -189,7 +189,7 @@
       "pts": 14.8,
       "proj": 10.91,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Omarion Hampton",
@@ -299,7 +299,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -309,7 +309,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jalen Coker",
@@ -449,7 +449,7 @@
       "pts": 2.6,
       "proj": 12.16,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Alvin Kamara",
@@ -511,7 +511,7 @@
       "pts": -0.16,
       "proj": 16.51,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Bucky Irving",
@@ -661,7 +661,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      }
     ]
    }
@@ -781,7 +781,7 @@
       "pts": 10.24,
       "proj": 13.96,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Dallas Goedert",
@@ -791,7 +791,7 @@
       "pts": 9.8,
       "proj": 10.87,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Quentin Johnston",
@@ -833,7 +833,7 @@
       "pts": 16.16,
       "proj": 17.9,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jonathan Taylor",
@@ -903,7 +903,7 @@
       "pts": 12.1,
       "proj": 11.1,
       "starter": true,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jets D/ST",
@@ -1133,7 +1133,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Adonai Mitchell",
@@ -1235,7 +1235,7 @@
       "pts": 0.7,
       "proj": 11.29,
       "starter": true,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Texans D/ST",
@@ -1255,7 +1255,7 @@
       "pts": 27.32,
       "proj": 18.18,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Makai Lemon",
@@ -1335,7 +1335,7 @@
       "pts": 7.1,
       "proj": 13.21,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Jeremiyah Love",
@@ -1385,7 +1385,7 @@
       "pts": 13.6,
       "proj": 11.92,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Emanuel Wilson",
@@ -1415,7 +1415,7 @@
       "pts": 32.26,
       "proj": 20.5,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "TreVeyon Henderson",
@@ -1517,7 +1517,7 @@
       "pts": 32.3,
       "proj": 13.83,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "CeeDee Lamb",
@@ -1607,7 +1607,7 @@
       "pts": 2.5,
       "proj": 11.09,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Rashee Rice",

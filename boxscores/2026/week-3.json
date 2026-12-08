@@ -27,7 +27,7 @@
       "pts": 41.4,
       "proj": 25.35,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "D'Andre Swift",
@@ -47,7 +47,7 @@
       "pts": 12.5,
       "proj": 15.62,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Emeka Egbuka",
@@ -67,7 +67,7 @@
       "pts": 23.3,
       "proj": 9.18,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Aaron Jones Sr.",
@@ -259,7 +259,7 @@
       "pts": 20.9,
       "proj": 15.73,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "DJ Moore",
@@ -279,7 +279,7 @@
       "pts": 10.7,
       "proj": 9.1,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Stefon Diggs",
@@ -329,7 +329,7 @@
       "pts": 22.58,
       "proj": 16.42,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Saquon Barkley",
@@ -339,7 +339,7 @@
       "pts": 9,
       "proj": 17.37,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Omarion Hampton",
@@ -459,7 +459,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jalen McMillan",
@@ -469,7 +469,7 @@
       "pts": 0,
       "proj": 5.8,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Zay Flowers",
@@ -491,7 +491,7 @@
       "pts": 31.28,
       "proj": 20.81,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jonathan Taylor",
@@ -581,7 +581,7 @@
       "pts": 11.1,
       "proj": 9.87,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Courtland Sutton",
@@ -761,7 +761,7 @@
       "pts": 7.9,
       "proj": 11.52,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Chris Godwin Jr.",
@@ -833,7 +833,7 @@
       "pts": 13,
       "proj": 14.02,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Breece Hall",
@@ -863,7 +863,7 @@
       "pts": 8.1,
       "proj": 11.31,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Tyler Warren",
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Alec Pierce",
@@ -993,7 +993,7 @@
       "pts": 12.74,
       "proj": 17.26,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Bijan Robinson",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Jordan Mason",
@@ -1175,7 +1175,7 @@
       "pts": 22.6,
       "proj": 14.03,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "CeeDee Lamb",
@@ -1255,7 +1255,7 @@
       "pts": 15.4,
       "proj": 12.33,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Colston Loveland",
@@ -1405,7 +1405,7 @@
       "pts": 20,
       "proj": 10.57,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Trevor Lawrence",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Caleb Douglas",
@@ -1477,7 +1477,7 @@
       "pts": 23.8,
       "proj": 18.88,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian McCaffrey",
@@ -1597,7 +1597,7 @@
       "pts": 3,
       "proj": 7.6,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Kaelon Black",
@@ -1617,7 +1617,7 @@
       "pts": 1.2,
       "proj": 12.08,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      }
     ]
    }

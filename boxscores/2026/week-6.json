@@ -67,7 +67,7 @@
       "pts": 12.1,
       "proj": 10.11,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Chuba Hubbard",
@@ -117,7 +117,7 @@
       "pts": 8.76,
       "proj": 11.52,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Bo Nix",
@@ -289,7 +289,7 @@
       "pts": 11.2,
       "proj": 9.34,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "David Montgomery",
@@ -339,7 +339,7 @@
       "pts": 26.96,
       "proj": 16.85,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Christian McCaffrey",
@@ -489,7 +489,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      }
     ],
     "left": [
@@ -501,7 +501,7 @@
       "pts": 17.36,
       "proj": 21.38,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jonathan Taylor",
@@ -601,7 +601,7 @@
       "pts": 3.2,
       "proj": 4.23,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Tyjae Spears",
@@ -731,7 +731,7 @@
       "pts": 9.4,
       "proj": 9.82,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Pat Freiermuth",
@@ -801,7 +801,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Adonai Mitchell",
@@ -873,7 +873,7 @@
       "pts": 9.4,
       "proj": 16.33,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Colston Loveland",
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "DJ Moore",
@@ -1103,7 +1103,7 @@
       "pts": 0.4,
       "proj": 7.67,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Joe Burrow",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ollie Gordon II",
@@ -1133,7 +1133,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Breece Hall",
@@ -1245,7 +1245,7 @@
       "pts": 16.88,
       "proj": 19.62,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Stefon Diggs",
@@ -1265,7 +1265,7 @@
       "pts": 14.6,
       "proj": 9.43,
       "starter": false,
-      "injury": "INJURY_RESERVE"
+      "injury": null
      },
      {
       "name": "Makai Lemon",
@@ -1365,7 +1365,7 @@
       "pts": 0,
       "proj": 10.79,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Emeka Egbuka",
@@ -1405,7 +1405,7 @@
       "pts": 20.5,
       "proj": 13.5,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Keon Coleman",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Aaron Jones Sr.",
@@ -1497,7 +1497,7 @@
       "pts": 0,
       "proj": 8.99,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Malik Nabers",
@@ -1547,7 +1547,7 @@
       "pts": 2.5,
       "proj": 13.51,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rams D/ST",
@@ -1567,7 +1567,7 @@
       "pts": 21,
       "proj": 19.94,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Carnell Tate",
@@ -1617,7 +1617,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Alec Pierce",
