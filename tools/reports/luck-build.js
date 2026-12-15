@@ -7,7 +7,7 @@ const ord=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
 const BLUE="#2a78d6",RED="#e34948";
 const trophy='<svg class="ic" width="16" height="16" viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v2.5H8V17h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1.2 1.8A6 6 0 0 1 7 8.5V7zm10 0v1.5a6 6 0 0 1-.2 1.3A2 2 0 0 0 18 8V7h-1z" fill="#c9971c"/><rect x="6" y="20" width="12" height="2" rx="1" fill="#c9971c"/></svg>';
 const toilet='<svg class="ic" width="16" height="16" viewBox="0 0 24 24"><rect x="4" y="2" width="6" height="10" rx="1.2" fill="#7a5c3e"/><rect x="3" y="11" width="18" height="2.4" rx="1.2" fill="#7a5c3e"/><path d="M4.5 14h15a7.5 4.5 0 0 1-6 4.4V20H16v2H8v-2h2.5v-1.6A7.5 4.5 0 0 1 4.5 14z" fill="#7a5c3e"/></svg>';
-const finish=r=>r.live?"—":r.fin===r.nt?toilet:r.fin===1?trophy:ord(r.fin);
+const finish=r=>r.live||r.fin==null?"—":r.fin===r.nt?toilet:r.fin===1?trophy:ord(r.fin);
 let uid=0;
 function barSvg(v,lo,hi,PW,striped){const RH=22,BH=12,X=t=>(t-lo)/(hi-lo)*PW,z=X(0),x=X(v),col=v>=0?BLUE:RED,y=(RH-BH)/2,rad=4;
  const x0=Math.min(z,x),x1=Math.max(z,x),r=Math.min(rad,(x1-x0)/2);
@@ -33,7 +33,8 @@ const top=[...done.slice(0,10).map(r=>[r,"#"+r.rank]),...live.filter(r=>r.rank<=
 const bot=[...done.slice(-10).map(r=>[r,"#"+r.worst]),...live.filter(r=>r.worst<=10).map(r=>[r,""])].sort((a,b)=>b[0].luck-a[0].luck);
 
 // 2026 table
-const PW2=200,lo2=Math.floor(Math.min(...live.map(r=>r.luck))*2)/2-0.1,hi2=Math.ceil(Math.max(...live.map(r=>r.luck))*2)/2+0.1;
+const cur26=live.length?live:rows.filter(r=>r.y===2026).sort((a,b)=>b.luck-a.luck);
+const PW2=200,lo2=Math.floor(Math.min(...cur26.map(r=>r.luck))*2)/2-0.1,hi2=Math.ceil(Math.max(...cur26.map(r=>r.luck))*2)/2+0.1;
 const lrow=r=>`<div class="row l"><div class="tm"><span class="nm">${esc(r.name)}</span><span class="own">${r.owner}</span></div><div class="plot">${barSvg(r.luck,lo2,hi2,PW2,false)}</div>
  <div class="v">${r.rec}</div><div class="v">${Math.round(r.xw)}–${r.G-Math.round(r.xw)}</div><div class="v">${sg(r.wae)}</div><div class="v">${sg(r.dipG)}</div><div class="v">${r.close}</div><div class="v sc">${sg(r.luck,2)}</div></div>`;
 const lhead=`<div class="row l hd"><div></div>${axis(lo2,hi2,PW2)}<div class="v">Record</div><div class="v">Earned</div><div class="v">WAE</div><div class="v">Opp dip</div><div class="v">Close</div><div class="v sc">Luck</div></div>`;
@@ -82,14 +83,14 @@ table{width:100%;border-collapse:collapse;font-size:8.2pt}th{text-align:left;fon
 <div><b>WAE · 50%</b>Wins above expected: your actual wins minus the wins your all-play rate earned.</div>
 <div><b>Opponent dip · 30%</b>Points per game your opponents scored below their own season average when they faced you. Plus is lucky.</div>
 <div><b>Close games · 20%</b>Record in games decided by under ${d.CLOSE} points, measured against an even split.</div>
-<div><b>Luck score</b>Each part is scaled across every 2021–25 season, per game, and combined. 0 is neutral.</div>
+<div><b>Luck score</b>Each part is scaled across every 2021–${String(d.last||2025).slice(2)} season, per game, and combined. 0 is neutral.</div>
 </div>
 <div class="sec"><i style="background:${BLUE}"></i>Luckiest 10</div>${head}${top.map(([r,l])=>srow(r,l)).join("")}
 <div class="gap">· · · ${done.length-20} team-seasons in between · · ·</div>
 <div class="sec"><i style="background:${RED}"></i>Unluckiest 10</div>${head}${bot.map(([r,l])=>srow(r,l)).join("")}
-<div class="legend"><span><i class="sw" style="background:${BLUE}"></i>Lucky</span><span><i class="sw" style="background:${RED}"></i>Unlucky</span><span>${hatch}2026 team, through Week ${d.weeks}</span></div>
+<div class="legend"><span><i class="sw" style="background:${BLUE}"></i>Lucky</span><span><i class="sw" style="background:${RED}"></i>Unlucky</span>${live.length?`<span>${hatch}2026 team, through Week ${d.weeks}</span>`:d.final?`<span>2026 playoffs still to come, so no finish yet</span>`:""}</div>
 <div class="p2">
-<h2 style="margin-top:0">2026 so far · through Week ${d.weeks}</h2>${lhead}${live.map(lrow).join("")}
+<h2 style="margin-top:0">${live.length?`2026 so far · through Week ${d.weeks}`:"2026 regular season · final"}</h2>${lhead}${cur26.map(lrow).join("")}
 <h2>Career luck by manager · 2021–26</h2>${chead}${car.map(crow).join("")}
 <div class="two"><div><h2>Luckiest wins</h2>${gtab(luckyW,"beat")}</div><div><h2>Cruelest losses</h2>${gtab(badL,"lost to")}</div></div>
 </div></body></html>`;

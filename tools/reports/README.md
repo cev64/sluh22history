@@ -24,7 +24,9 @@ That writes these to `tools/reports/out/` (git-ignored), in about a minute:
 | `--year YEAR` | The live season. Default `2026`. |
 | `--sims N` | Simulated seasons per week for title odds. Default `20000`. |
 
-Run it after a week is posted (`git pull` first). It needs node with
+Run it after a week is posted (`git pull` first). Once all 14 weeks are posted, the season
+rankings and the luck index treat the current season as complete: its teams
+are ranked with every other season and count toward the scaling. It needs node with
 [Playwright](https://playwright.dev) and its Chromium, `python3`, `curl`, and
 network access to github.com.
 

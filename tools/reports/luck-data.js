@@ -5,7 +5,9 @@ const h=fs.readFileSync(R+"2026.html","utf8");const res=eval("("+h.match(/const 
 const games26=[];for(const w in res)for(const [a,as,b,bs] of res[w])games26.push({week:+w,a,aScore:as,b,bScore:bs});
 const tm26={};for(const m of h.matchAll(/^\s+(\w+):\s*\{ name: "([^"]+)"[^\n]*ownerId: "(\w+)", owner: "([^"]+)"/gm))tm26[m[1]]={name:m[2],ownerId:m[3],owner:m[4]};
 const CLOSE=5;const current=new Set(Object.keys(LEAGUE_DATA.owners));
-const seasons=[...LEAGUE_DATA.seasons,{year:2026,teams:tm26,regularGames:games26,live:true}];
+// Once all 14 weeks are posted the season is complete and ranks with the rest.
+const final=Object.keys(res).length>=14;
+const seasons=[...LEAGUE_DATA.seasons,...(LEAGUE_DATA.seasons.some(s=>s.year===2026)?[]:[{year:2026,teams:tm26,regularGames:games26,live:!final}])];
 const rows=[],gamesOut=[];
 for(const s of seasons){
  const T={},wk={};
@@ -27,4 +29,4 @@ const comp={waeG:r=>r.wae/r.G,dipG:r=>r.dipG,closeG:r=>r.closeNet/r.G};
 const W={waeG:0.5,dipG:0.3,closeG:0.2};const st={};
 for(const k in comp){const v=done.map(comp[k]);const m=v.reduce((a,b)=>a+b)/v.length;st[k]=[m,Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)];}
 rows.forEach(r=>{r.z={};for(const k in comp)r.z[k]=(comp[k](r)-st[k][0])/st[k][1];r.luck=Object.keys(W).reduce((a,k)=>a+W[k]*r.z[k],0);});
-fs.writeFileSync(process.argv[2],JSON.stringify({rows,games:gamesOut,owners:LEAGUE_DATA.owners,weeks:Object.keys(res).length,CLOSE,W}));
+fs.writeFileSync(process.argv[2],JSON.stringify({rows,games:gamesOut,owners:LEAGUE_DATA.owners,weeks:Object.keys(res).length,CLOSE,W,final,last:final?2026:2025}));
