@@ -31,10 +31,10 @@ network access to github.com.
 ## Season superlatives
 
 A one-off look back at the 2026 regular season: records that fell, season
-awards (good and bad), games of the year, luck and lineups, players, the
-draft in hindsight, oddities, milestones, and one line of praise and one of
-shame for every team. It is not part of `weekly.sh`; build it once the regular
-season is posted:
+awards (honor roll and detention), games of the year, luck and lineups,
+players, the draft in hindsight, oddities, every manager's record by year,
+milestones, and a yearbook superlative for every team. It is not part of
+`weekly.sh`; build it once the regular season is posted:
 
 ```bash
 tools/reports/weekly.sh
@@ -51,8 +51,10 @@ node tools/reports/print-pdfs.js tools/reports/out superlatives:2026-Superlative
 The first command is only needed for the injury marks (it leaves
 `impact.json` in the output folder; without it those marks are skipped). Every
 number is computed, and each mark is ranked against the 60 team-seasons of the
-ten current managers since 2021. The section wording was written for 2026, so
-read the prose again before reusing it for another year.
+ten current managers since 2021. It is dressed like the site: the crest, the
+team logos from `logos/`, club logos from `nfl-logos/`, and Barlow Condensed
+for titles and numbers. The yearbook titles and the rest of the wording were
+written for 2026, so read the prose again before reusing it for another year.
 
 ## How each report is scored
 
