@@ -28,6 +28,32 @@ Run it after a week is posted (`git pull` first). It needs node with
 [Playwright](https://playwright.dev) and its Chromium, `python3`, `curl`, and
 network access to github.com.
 
+## Season superlatives
+
+A one-off look back at the 2026 regular season: records that fell, season
+awards (good and bad), games of the year, luck and lineups, players, the
+draft in hindsight, oddities, milestones, and one line of praise and one of
+shame for every team. It is not part of `weekly.sh`; build it once the regular
+season is posted:
+
+```bash
+tools/reports/weekly.sh
+```
+
+```bash
+node tools/reports/superlatives-build.js tools/reports/out
+```
+
+```bash
+node tools/reports/print-pdfs.js tools/reports/out superlatives:2026-Superlatives
+```
+
+The first command is only needed for the injury marks (it leaves
+`impact.json` in the output folder; without it those marks are skipped). Every
+number is computed, and each mark is ranked against the 60 team-seasons of the
+ten current managers since 2021. The section wording was written for 2026, so
+read the prose again before reusing it for another year.
+
 ## How each report is scored
 
 **Season rankings.** All-play winning percentage (60%) and points for compared
@@ -75,6 +101,7 @@ the page's own score draw.
 | `injury-impact.py` | Net points, losses caused and all-play wins lost |
 | `injury-build.js` | Injury report |
 | `title-odds.js`, `title-build.js` | Title odds, read from the season page's own `playoffOdds`; `title-odds.js <year> <sims> <out.json>` works for any season page from 2025 on |
+| `superlatives-data.js`, `superlatives-build.js` | Season superlatives (run by hand, see above) |
 | `print-pdfs.js` | Prints the report pages to PDF |
 
 NFL data is cached in `tools/reports/.cache/nflverse/` (git-ignored). Finished
