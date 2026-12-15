@@ -55,6 +55,8 @@ ten current managers since 2021. It is dressed like the site: the crest, the
 team logos from `logos/`, club logos from `nfl-logos/`, and Barlow Condensed
 for titles and numbers. The yearbook titles and the rest of the wording were
 written for 2026, so read the prose again before reusing it for another year.
+Each page holds whole sections (the page breaks are set in the template), so
+if a rebuild runs to a seventh page, a section has outgrown its page.
 
 ## How each report is scored
 

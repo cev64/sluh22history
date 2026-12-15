@@ -439,8 +439,8 @@ h1{margin:1px 0 0;font-size:35pt;line-height:.9;letter-spacing:.01em;color:var(-
 
 h2{display:flex;align-items:baseline;gap:12px;margin:0 0 3px;padding-bottom:2px;border-bottom:1.5px solid var(--ink);break-after:avoid}
 h2 span{font-size:15.5pt;letter-spacing:.03em;color:var(--ink);line-height:1.1;white-space:nowrap}
-h2 i{font-style:normal;font-size:7.4pt;color:var(--mute);margin-left:auto;text-align:right}
-section{margin-top:14px}
+h2>i{font-style:normal;font-size:7.4pt;color:var(--mute);margin-left:auto;text-align:right}
+section{margin-top:14px}section.pb{break-before:page;margin-top:0}
 
 .hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;background:var(--ink);color:#c9d3e3;border-radius:5px;padding:13px 16px 11px;margin-bottom:14px;break-inside:avoid}
 .hk{font-size:6.8pt;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#f2c230}
@@ -463,14 +463,14 @@ section{margin-top:14px}
 .rec p{margin:1px 0 0;font-size:7.8pt;line-height:1.4}
 .was{font-size:7.1pt;color:var(--mute);margin-top:2px}.was s{color:var(--ink2);font-weight:600;text-decoration-color:var(--red)}
 .alsoh{font-size:6.6pt;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);margin:9px 0 3px;break-after:avoid}
-.also{columns:2;column-gap:24px;font-size:7.9pt}
+.also{margin-top:6px;columns:2;column-gap:24px;font-size:7.9pt}
 .also p{margin:0 0 4px;padding-left:11px;text-indent:-11px;break-inside:avoid}.also p::before{content:"★";color:var(--gold);font-size:6.4pt;margin-right:4px}
 .also .t{font-weight:600;color:var(--ink)}
 
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .lab{font-size:11pt;letter-spacing:.06em;margin:5px 0 0;color:var(--blue)}.lab.bad{color:var(--red)}
 .aw{display:grid;grid-template-columns:15px 124px 1fr auto 68px;gap:0 7px;align-items:baseline;padding:3.7px 0;border-bottom:1px solid var(--line);break-inside:avoid}
-.two .aw{grid-template-columns:15px 1fr auto 68px}.two .aw .a{grid-column:2/-1;margin-bottom:1px}.two .aw .w{grid-column:2}.two .aw .g{grid-row:span 2;align-self:start;padding-top:1.5px}
+.two .aw{grid-template-columns:15px 1fr auto 68px}.two .aw .a{grid-column:2/-1;margin-bottom:1px}.two .aw .w{grid-column:2}.two .aw .g{grid-row:span 2;align-self:start;padding-top:1.5px}.two .aw{padding:5px 0}
 .aw .g{font-size:8.6pt;line-height:1}
 .aw .a{font-size:6.6pt;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
 .aw .w b{font-size:8.6pt}.aw .w span{display:block;font-size:7.6pt;line-height:1.38}
@@ -482,19 +482,19 @@ section{margin-top:14px}
 .rk.top{color:var(--gold)}.rk.top.bad{color:var(--red)}
 
 .cols{columns:2;column-gap:24px}
-.bl{display:grid;grid-template-columns:15px 1fr;gap:7px;font-size:8.2pt;padding:4.2px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.bl{display:grid;grid-template-columns:15px 1fr;gap:7px;font-size:8.1pt;padding:3.8px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 .bl .g{font-size:8.6pt;line-height:1.3}
 .seq{display:inline-flex;gap:1.5px;vertical-align:-1.5px;margin-right:3px}
 .seq i{font-style:normal;display:inline-grid;place-items:center;width:10px;height:10px;border-radius:2px;font-size:5.6pt;font-weight:800;color:#fff;background:var(--ink)}.seq i.L{background:#c3cbd8;color:var(--ink)}
 
 .grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin:6px 0 0 -2px;font-size:8.2pt}
 .grid th{font-size:6.6pt;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding:0 0 2px;text-align:center}
-.grid td{text-align:center;padding:3.5px 0;border-radius:3px;font-weight:600;color:var(--ink)}
+.grid td{text-align:center;padding:2.8px 0;border-radius:3px;font-weight:600;color:var(--ink)}
 .grid .l{text-align:left;width:138px;white-space:nowrap;font-weight:600;background:none;padding-left:0}
 .grid td.up{background:var(--bluebg)}.grid td.ev{background:var(--soft)}.grid td.dn{background:var(--redbg)}
 .grid td.car{font-weight:700}.grid td.ok{color:var(--ink2);font-weight:500}.grid td.ok.all{color:var(--gold);font-weight:800}
 .note{font-size:8.6pt;line-height:1.45;margin:7px 0 0;padding:7px 10px;background:var(--goldbg);border-left:3px solid #d9a514;border-radius:0 4px 4px 0}
-.key{font-size:7pt;color:var(--mute);margin:5px 0 0}.key i{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1.5px;margin:0 3px 0 8px;box-shadow:inset 0 0 0 .5px rgba(11,31,63,.25)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1.5px;margin:0 3px 0 7px;box-shadow:inset 0 0 0 .5px rgba(11,31,63,.25)}h2 .ic{margin-left:0}
 
 .cls{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .st{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:10.5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
@@ -513,30 +513,28 @@ section{margin-top:14px}
 ${hero}
 ${h2("Records that fell", `best or worst of the league's ${SS.length} team-seasons`)}
 <div class="recs">${recs.join("")}</div>
-<div style="break-inside:avoid"><div class="alsoh">Also new in the book</div>
-<div class="also">${also.map((t) => `<p>${t}</p>`).join("")}</div></div>
+<section class="pb">${h2("Also new in the book", "more marks set or tied this year")}<div class="also">${also.map((t) => `<p>${t}</p>`).join("")}</div></section>
 
 <section>${h2("Season awards", `this year's leader in each category, and where the mark stands all-time`)}
 <div class="two"><div><div class="lab">Honor roll</div>${goodRows.join("")}</div><div><div class="lab bad">Detention</div>${badRows.join("")}</div></div></section>
 
-<section>${h2("Games of the year", `all ${curNow.length / 2} regular-season games`)}${gameRows.join("")}</section>
+<section class="pb">${h2("Games of the year", `all ${curNow.length / 2} regular-season games`)}${gameRows.join("")}</section>
 
 <section>${h2("Luck and lineups", "expected wins come from all-play record; lineups are judged against the best one the roster allowed")}${luckRows.join("")}</section>
 
-<section>${h2("Players", "points count only in weeks a player started, for the team that started him")}${playerRows.join("")}</section>
+<section class="pb">${h2("Players", "points count only in weeks a player started, for the team that started him")}${playerRows.join("")}</section>
 
 ${draftRows.length ? `<section>${h2("The draft, in hindsight", `points as a starter for the team that drafted him; rounds 1–${D.draft.openRound - 1} were keepers`)}${draftRows.join("")}</section>` : ""}
 
-<section>${h2("Oddities")}<div class="cols">${odd.join("")}</div></section>
+<section class="pb">${h2("Oddities")}<div class="cols">${odd.join("")}</div></section>
 
-<section style="break-inside:avoid">${h2("Report cards", "regular-season record, every manager, every year")}
+<section style="break-inside:avoid">${h2("Report cards", `regular-season records <em class="sw" style="background:var(--bluebg)"></em>winning <em class="sw" style="background:var(--soft)"></em>.500 <em class="sw" style="background:var(--redbg)"></em>losing &nbsp;${trophy} champion &nbsp;${toilet} last place &nbsp;*playoffs still to come`)}
 ${grid}
-<div class="key"><i style="background:var(--bluebg);margin-left:0"></i>winning season<i style="background:var(--soft)"></i>.500<i style="background:var(--redbg)"></i>losing season &nbsp; ${trophy} champion &nbsp;${toilet} last place &nbsp; *${YEAR} playoffs still to come</div>
 ${gridNote ? `<p class="note">${gridNote}</p>` : ""}</section>
 
 <section>${h2("Milestones and rivalries", "career marks are regular season only")}<div class="cols">${miles.join("")}</div></section>
 
-<section style="break-inside:avoid">${h2("Class superlatives", "one for every team: something to brag about ▲ and something to live down ▼")}
+<section class="pb">${h2("Class superlatives", "one for every team: something to brag about ▲ and something to live down ▼")}
 <div class="cls">${teamRows}</div></section>
 
 <div class="foot">Regular season only, Weeks 1–${D.weeksPlayed}; the playoffs are still to come. All-time marks cover the ${SS.length} team-seasons of the ten current managers since ${Math.min(...years)}. Starting lineups had a kicker and one flex through 2023, and two flex spots with no kicker since, so team totals from before 2024 are not on quite the same footing. Projections are ESPN's, as recorded in each week's box score. In the weekly bars beside each team, a dark bar is a win and the dashed line is the league's average score.</div>
