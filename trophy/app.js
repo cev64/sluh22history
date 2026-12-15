@@ -1038,7 +1038,11 @@ function buildHud() {
   const { summary } = hall;
   dom.summary.textContent =
     `${summary.titles} titles · ${summary.managers} managers · ${summary.seasons} seasons on record · ${summary.games} games played`
-    + (summary.through ? ` · through ${summary.through.year}, week ${summary.through.week}` : "");
+    + (summary.through
+      ? (summary.through.final
+        ? ` · through the ${summary.through.year} regular season`
+        : ` · through ${summary.through.year}, week ${summary.through.week}`)
+      : "");
 
   dom.wings.addEventListener("click", (event) => {
     const button = event.target.closest("[data-wing]");

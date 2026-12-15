@@ -36,17 +36,22 @@ const ordinal = (n) => {
    What it counts toward is what the record book (alltime.html) counts it
    toward: the games themselves, and every career total built from them. A
    score posted in week 3 is as final as one from 2021, so it can take Highest
-   Week the day it happens. What it does NOT count toward is anything that needs
-   a finished season to mean something — a champion, a last place, a finish, a
-   season's points or record. Twelve weeks is not the fewest points anyone has
-   scored in a year. Only the regular season is read; the bracket counts once
-   the season is final and in league-data.js, as it does in the record book.
+   Week the day it happens. What it does NOT count toward, while its regular
+   season is still being played, is a season's points or record: twelve weeks
+   is not the fewest points anyone has scored in a year. And it never counts
+   toward what the bracket decides — a champion, a last place, a finish, a
+   playoff record. Only the regular season is read; the bracket counts once the
+   season is final and in league-data.js, as it does in the record book.
 
-   The lockers are let in on two things early, because neither can change once
-   it is true. A berth clinched hangs its pennant (playoffSeasons). And once
-   every team has played its last regular-season week — `regularDone` — the
-   scoring title and the best record are decided, whatever the bracket does, so
-   the star and the ribbon go up with them (seasonHonours). */
+   Two things are let in early, because neither can change once it is true. A
+   berth clinched hangs its pennant (playoffSeasons). And once every team has
+   played its last regular-season week — `regularDone` — the season's record
+   and points are as final as any other year's, whatever the bracket does. So
+   the star and the ribbon go up (seasonHonours), the season can take or lose
+   the walls' regular-season marks (Most and Fewest Points, Best and Worst
+   Season Record, in `marks`), and it can be a manager's Best Scoring Season
+   in their locker. Such a season has no `finalRank` yet, so wherever a plaque
+   would quote a finish it says nothing until there is one. */
 function liveSeasonOf(data) {
   const live = data.liveSeason;
   if (!live || !live.teams || !live.results) return null;
@@ -111,13 +116,22 @@ function flattenGames(data) {
 // "8–4 · 1,523.10 pts": where a manager stands in the season being played.
 const soFar = (now) => `${now.wins}–${now.losses} · ${fmt(now.pf)} pts`;
 
-// "5 seasons", or "5 seasons and 12 weeks of 2026" while one is being played.
+// The stat line that carries it: "2026 So Far" while the regular season is
+// being played, "2026 Regular Season" once it is over and the line is final.
+const currentStat = (now) => ({
+  label: now.final ? `${now.year} Regular Season` : `${now.year} So Far`,
+  value: soFar(now)
+});
+
+// "5 seasons", "5 seasons and 12 weeks of 2026" while one is being played, or
+// "5 seasons and the 2026 regular season" once its last week is in.
 const careerSpan = (career) => {
   const count = career.seasons.length;
   const seasons = `${count} ${count === 1 ? "season" : "seasons"}`;
-  return career.current
-    ? `${seasons} and ${career.current.week} ${career.current.week === 1 ? "week" : "weeks"} of ${career.current.year}`
-    : seasons;
+  if (!career.current) return seasons;
+  return career.current.final
+    ? `${seasons} and the ${career.current.year} regular season`
+    : `${seasons} and ${career.current.week} ${career.current.week === 1 ? "week" : "weeks"} of ${career.current.year}`;
 };
 
 /* Per-owner career totals. Teams whose owner has left the league (they are in
@@ -184,7 +198,9 @@ function careerTotals(data) {
       career.pa += team.pa;
       career.current = {
         year: live.year, week: live.throughWeek, name: team.name,
-        wins: team.wins, losses: team.losses, pf: team.pf, pa: team.pa
+        wins: team.wins, losses: team.losses, pf: team.pf, pa: team.pa,
+        // The regular season is over: this line has stopped moving.
+        final: live.regularDone
       };
     });
   }
@@ -414,7 +430,7 @@ function hallOfFameExhibits(careers) {
         ...(career.bestWeek
           ? [{ label: "Best Week", value: `${fmt(career.bestWeek.points)} · W${career.bestWeek.week} ${career.bestWeek.year}` }]
           : []),
-        ...(career.current ? [{ label: `${career.current.year} So Far`, value: soFar(career.current) }] : []),
+        ...(career.current ? [currentStat(career.current)] : []),
         { label: "Seasons", value: career.seasons.map((s) => s.year).join(", ") }
       ],
       links: [{ label: "Full Profile", href: `alltime.html#owner=${career.ownerId}` }]
@@ -431,13 +447,18 @@ function hallOfFameExhibits(careers) {
    next one that qualifies. */
 function marks(data, careers) {
   const games = flattenGames(data).filter((row) => row.sides.every((side) => inTheHall(side.team)));
+  const live = liveSeasonOf(data);
   return {
     games,
     // One row per team per game, which is what a "best/worst week" is about.
     sides: games.flatMap((row) =>
       row.sides.map((side) => ({ ...side, year: row.year, week: row.week, stage: row.stage, label: row.label }))
     ),
-    seasonTeams: data.seasons.flatMap((season) =>
+    // A team's regular season: its record and its points. The season being
+    // played joins once its last regular-season week is posted. It has no
+    // `finalRank` until the bracket is done, so the marks that are about a
+    // finish (Hard-Luck Season) pass over it and the others leave it unsaid.
+    seasonTeams: [...data.seasons, ...(live && live.regularDone ? [live] : [])].flatMap((season) =>
       Object.values(season.teams).filter(inTheHall).map((team) => ({
         ...team, year: season.year, size: Object.keys(season.teams).length
       }))
@@ -530,14 +551,14 @@ function recordExhibits(data, careers) {
       `${bestSeasonPf.owner} scored ${fmt(bestSeasonPf.pf)} across the ${bestSeasonPf.year} regular season — ${fmt(bestSeasonPf.pf / (bestSeasonPf.wins + bestSeasonPf.losses))} a week.`,
       bestSeasonPf.ownerId, bestSeasonPf.color, bestSeasonPf.icon,
       [
-        { label: "Finish", value: ordinal(bestSeasonPf.finalRank) },
+        ...(bestSeasonPf.finalRank ? [{ label: "Finish", value: ordinal(bestSeasonPf.finalRank) }] : []),
         { label: "Points Against", value: fmt(bestSeasonPf.pa) }
       ]
     ),
     plaque(
       "best-record", "Best Season Record", `${bestSeasonRecord.wins}–${bestSeasonRecord.losses}`, bestSeasonRecord.name,
       `${bestSeasonRecord.year}`,
-      `${bestSeasonRecord.owner} went ${bestSeasonRecord.wins}–${bestSeasonRecord.losses} in ${bestSeasonRecord.year} and finished ${ordinal(bestSeasonRecord.finalRank)}.`,
+      `${bestSeasonRecord.owner} went ${bestSeasonRecord.wins}–${bestSeasonRecord.losses} in ${bestSeasonRecord.year}${bestSeasonRecord.finalRank ? ` and finished ${ordinal(bestSeasonRecord.finalRank)}` : ""}.`,
       bestSeasonRecord.ownerId, bestSeasonRecord.color, bestSeasonRecord.icon,
       [{ label: "Points For", value: fmt(bestSeasonRecord.pf) }]
     ),
@@ -671,12 +692,12 @@ function lowlightExhibits(data, careers) {
       `${fewestSeasonPf.year} · ${fewestSeasonPf.wins}–${fewestSeasonPf.losses}`,
       `${fewestSeasonPf.owner} managed ${fmt(fewestSeasonPf.pf)} across the whole of ${fewestSeasonPf.year} — ${fmt(fewestSeasonPf.pf / (fewestSeasonPf.wins + fewestSeasonPf.losses))} a week.`,
       fewestSeasonPf.ownerId, fewestSeasonPf.color, fewestSeasonPf.icon,
-      [{ label: "Finish", value: ordinal(fewestSeasonPf.finalRank) }]
+      fewestSeasonPf.finalRank ? [{ label: "Finish", value: ordinal(fewestSeasonPf.finalRank) }] : []
     ),
     plaque(
       "worst-record", "Worst Season Record", `${worstSeasonRecord.wins}–${worstSeasonRecord.losses}`, worstSeasonRecord.name,
       `${worstSeasonRecord.year}`,
-      `${worstSeasonRecord.owner} went ${worstSeasonRecord.wins}–${worstSeasonRecord.losses} in ${worstSeasonRecord.year}, finishing ${ordinal(worstSeasonRecord.finalRank)} of ${worstSeasonRecord.size}.`,
+      `${worstSeasonRecord.owner} went ${worstSeasonRecord.wins}–${worstSeasonRecord.losses} in ${worstSeasonRecord.year}${worstSeasonRecord.finalRank ? `, finishing ${ordinal(worstSeasonRecord.finalRank)} of ${worstSeasonRecord.size}` : ""}.`,
       worstSeasonRecord.ownerId, worstSeasonRecord.color, worstSeasonRecord.icon,
       [{ label: "Points For", value: fmt(worstSeasonRecord.pf) }]
     ),
@@ -1029,7 +1050,10 @@ export function buildLockers(data, careers) {
     // Still on the locker's own card, where it costs nothing; it is only the
     // plaque of it that is gone from the wall.
     const bestFinish = Math.min(...career.finishes.map((f) => f.rank));
-    const bestSeason = career.seasons.reduce((best, s) => (s.pf > best.pf ? s : best));
+    // The season being played can be it once its regular season is over; it
+    // has no finish to quote until the bracket is done.
+    const bestSeason = [...career.seasons, ...(career.current && career.current.final ? [career.current] : [])]
+      .reduce((best, s) => (s.pf > best.pf ? s : best));
     const streak = ownStreak(data, career.ownerId);
     const rout = biggestWin(data, career.ownerId);
 
@@ -1060,7 +1084,7 @@ export function buildLockers(data, careers) {
         bigValue: fmt(bestSeason.pf),
         meta: `${bestSeason.year} · ${bestSeason.wins}–${bestSeason.losses}`,
         blurb: `${bestSeason.teamName || bestSeason.name} scored ${fmt(bestSeason.pf)} across ${bestSeason.year}.`,
-        stats: [{ label: "Finish", value: ordinal(bestSeason.finalRank) }]
+        stats: bestSeason.finalRank ? [{ label: "Finish", value: ordinal(bestSeason.finalRank) }] : []
       },
       ...(streak ? [{
         id: "streak",
@@ -1109,7 +1133,7 @@ export function buildLockers(data, careers) {
         { label: "Points For", value: fmt(career.pf) },
         { label: "Points / Game", value: fmt(career.ppg) },
         { label: "Best Finish", value: ordinal(bestFinish) },
-        ...(career.current ? [{ label: `${career.current.year} So Far`, value: soFar(career.current) }] : []),
+        ...(career.current ? [currentStat(career.current)] : []),
         { label: "Seasons", value: career.seasons.map((s) => s.year).join(", ") }
       ]
     };
@@ -1195,7 +1219,7 @@ export function buildHall(data) {
       titles: wings[0].items.length,
       games: flattenGames(data).length,
       // How far into the season being played the numbers above run, if at all.
-      through: live ? { year: live.year, week: live.throughWeek } : null
+      through: live ? { year: live.year, week: live.throughWeek, final: live.regularDone } : null
     }
   };
 }

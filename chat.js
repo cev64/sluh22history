@@ -223,8 +223,13 @@
           if (teams[a] && teams[b]) post.push({ week: Number(week), a, aScore, b, bScore, label: "Playoffs or Toilet Bowl" });
         }));
         const through = regular.length ? Math.max(...regular.map((g) => g.week)) : 0;
+        // Every team has played its last regular-season week: the records and
+        // points are final and the playoff field is set. Only the bracket,
+        // and with it the champion and every final place, is still to come.
+        const regularDone = Boolean(page.regularWeeks) && Object.values(teams)
+          .every((t) => t.wins + t.losses + t.ties >= page.regularWeeks);
         seasons.push({
-          year: next, finished: false, live: true, teams, regular, post,
+          year: next, finished: false, live: true, regularDone, teams, regular, post,
           regularWeeks: page.regularWeeks, throughWeek: through,
           schedule: page.schedule || {}, recaps: page.weeklySummaries || {}, divisionBet: page.divisionBet,
           champion: null, runnerUp: null, third: null, lastPlace: null,
@@ -282,7 +287,9 @@
     const today = new Date().toISOString().slice(0, 10);
 
     L.push(`Today is ${today}. League: ${LEAGUE}.`);
-    L.push(`Seasons on record: ${seasons.map((s) => s.year).join(", ")}.${live ? ` The ${live.year} season is in progress (regular season through week ${live.throughWeek} of ${live.regularWeeks}).` : ""} 2020 was played too, but only its champion is kept: Charlie Vonderheid.`);
+    L.push(`Seasons on record: ${seasons.map((s) => s.year).join(", ")}.${live ? (live.regularDone
+      ? ` The ${live.year} regular season is complete (all ${live.regularWeeks} weeks played), so its records and points are final. Its playoffs and Toilet Bowl (weeks 15-17) are not finished: there is no ${live.year} champion, final place or last place yet.`
+      : ` The ${live.year} season is in progress (regular season through week ${live.throughWeek} of ${live.regularWeeks}).`) : ""} 2020 was played too, but only its champion is kept: Charlie Vonderheid.`);
     L.push("Format: ESPN (2022 was played on Sleeper). 10 teams. Two divisions, Xavier and Ignatius. A 14-week regular season, then playoffs in weeks 15-17: six teams since 2022, two of them on a week-15 bye (the division champions, under the current rules; eight teams in 2021). The teams left out play the Toilet Bowl (the losers bracket), where winning keeps you out of last place; its loser finishes last. Lineup: QB, 2 RB, 2 WR, TE, FLEX, K, D/ST through 2023; QB, 2 RB, 2 WR, TE, 2 FLEX, D/ST (no kicker) from 2024. Keepers from 2025: up to 3 a team, kept in the first rounds of the next draft. Week 14 is the fixed rivalry week.");
 
     /* managers */
@@ -323,7 +330,7 @@
         if (mine > 0 && (!r.low || mine < r.low.pts)) r.low = { pts: mine, year: g.year, week: g.week };
       });
     });
-    L.push("", `## All-time, by manager (${seasons.map((s) => s.year).join(", ")}${live ? `; ${live.year} so far` : ""})`,
+    L.push("", `## All-time, by manager (${seasons.map((s) => s.year).join(", ")}${live ? (live.regularDone ? `; ${live.year} regular season, playoffs not finished` : `; ${live.year} so far`) : ""})`,
       "Regular-season records and points are the official standings. Titles include 2020. Playoff record (and every playoff win or loss) counts only the main bracket on the road to the title: quarterfinals, semifinals and the championship. Placement games (3rd place, 5th place) and Toilet Bowl games are never playoff wins.",
       "manager | seasons | regular season W-L (win%) | PF | PA | PF/game | titles | runner-up | last place | playoff trips | playoff W-L | finishes | highest / lowest game");
     const winPctOf = (r) => (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t);
@@ -401,7 +408,7 @@
       const gp = t.wins + t.losses + (t.ties || 0);
       if (gp && !UNSPOKEN.has(t.ownerId)) teamSeasons.push({ s, t, gp });
     }));
-    const tsLine = (x) => `${name(x.t.ownerId)} ("${String(x.t.name).trim()}", ${x.s.year}${x.s.finished ? "" : " so far"}): ${record(x.t)}, PF ${f2(x.t.pf)}, PA ${f2(x.t.pa)}${x.s.finished && x.t.finalRank ? `, finished ${x.t.finalRank}` : ""}`;
+    const tsLine = (x) => `${name(x.t.ownerId)} ("${String(x.t.name).trim()}", ${x.s.year}${x.s.finished || x.s.regularDone ? "" : " so far"}): ${record(x.t)}, PF ${f2(x.t.pf)}, PA ${f2(x.t.pa)}${x.s.finished && x.t.finalRank ? `, finished ${x.t.finalRank}` : x.s.regularDone ? ", final place to come" : ""}`;
     const tsPct = (x) => (x.t.wins + (x.t.ties || 0) / 2) / Math.max(1, x.gp);
     L.push("Best regular seasons by record:", ...teamSeasons.slice().sort((p, q) => tsPct(q) - tsPct(p) || q.t.pf - p.t.pf).slice(0, 6).map((x, i) => `${i + 1}. ${tsLine(x)}`));
     L.push("Worst regular seasons by record:", ...teamSeasons.slice().sort((p, q) => tsPct(p) - tsPct(q) || p.t.pf - q.t.pf).slice(0, 5).map((x, i) => `${i + 1}. ${tsLine(x)}`));
@@ -433,7 +440,9 @@
       const hid = (id) => Boolean(s.teams[id] && UNSPOKEN.has(s.teams[id].ownerId));
       const said = (g) => !hid(g.a) && !hid(g.b);
       const tn = (id) => (s.teams[id] ? `"${String(s.teams[id].name).trim()}"` : "");
-      L.push("", `## ${s.year} season${s.finished ? "" : ` (in progress: through week ${s.throughWeek} of ${s.regularWeeks})`}`);
+      L.push("", `## ${s.year} season${s.finished ? "" : s.regularDone
+        ? ` (regular season complete, ${s.regularWeeks} of ${s.regularWeeks} weeks; playoffs and Toilet Bowl in weeks 15-17 not finished, so no champion or final places yet)`
+        : ` (in progress: through week ${s.throughWeek} of ${s.regularWeeks})`}`);
       if (s.champion) {
         const final = s.post.find((g) => g.label === "Championship");
         if (final) {
@@ -446,13 +455,22 @@
       if (s.lastPlace && !hid(s.lastPlace)) L.push(`Last place: ${tm(s.lastPlace)} (${tn(s.lastPlace)}).`);
       L.push(s.finished
         ? "Final standings (final place, after the playoffs and Toilet Bowl): team (manager) W-L, PF, PA, all-play, expected record, luck [division]"
+        : s.regularDone
+        ? "Final regular-season standings (by record, then points for; the season page applies the full tiebreakers and sets the seeds): team (manager) W-L, PF, PA, all-play, expected record, luck [division] [playoff field]"
         : "Standings so far (by record, then points for; the season page applies the full tiebreakers): team (manager) W-L, PF, PA, all-play, expected record, luck [division]");
+      // The season page flags a clinched division and a clinched berth. Once
+      // the regular season is over and all six are flagged, the rest are out.
+      const inField = Object.values(s.teams).filter((t) => t.divisionChamp || t.playoffBerth).length;
+      const fieldOf = (t) => (s.finished ? ""
+        : t.divisionChamp ? " [won the division: in the playoffs with a week-15 bye]"
+        : t.playoffBerth ? " [in the playoffs]"
+        : s.regularDone && inField === 6 ? " [missed the playoffs: in the Toilet Bowl]" : "");
       standing(s).filter((id) => !hid(id)).forEach((id, i) => {
         const t = s.teams[id];
         const div = t.division ? ` [${t.division}${t.divRecord ? `, ${t.divRecord} in division` : t.divWins + t.divLosses ? `, ${t.divWins}-${t.divLosses} in division` : ""}]` : "";
         const ap = apBySeason.get(s)[id];
         const apText = ap ? `, all-play ${ap.apRecord}, expected ${ap.xRecord}, luck ${AP.luckText(ap.luck)}` : "";
-        L.push(`${s.finished ? t.finalRank : i + 1}. ${tn(id)} (${tm(id)}) ${record(t)}, PF ${f2(t.pf)}, PA ${f2(t.pa)}${apText}${div}`);
+        L.push(`${s.finished ? t.finalRank : i + 1}. ${tn(id)} (${tm(id)}) ${record(t)}, PF ${f2(t.pf)}, PA ${f2(t.pa)}${apText}${div}${fieldOf(t)}`);
       });
       L.push("Regular-season games (manager score–score manager):");
       const byWeek = {};
@@ -484,7 +502,7 @@
             const won = g.aScore > g.bScore ? A.division : B.division;
             tally[won] = (tally[won] || 0) + 1;
           });
-          L.push(`Side bet, "${s.divisionBet.title || "Division War"}": every game between the two divisions counts once. ${Object.entries(s.divisionBet.sides).map(([div, side]) => `${div} (${side.bettor}'s side) ${tally[div] || 0}`).join(", ")} so far.`);
+          L.push(`Side bet, "${s.divisionBet.title || "Division War"}": every game between the two divisions counts once. ${Object.entries(s.divisionBet.sides).map(([div, side]) => `${div} (${side.bettor}'s side) ${tally[div] || 0}`).join(", ")} ${s.regularDone ? "at the end of the regular season" : "so far"}.`);
         }
         const recaps = Object.entries(s.recaps || {}).filter(([w]) => Number(w) > 0).sort((a, b) => a[0] - b[0]);
         if (recaps.length) {
@@ -714,7 +732,7 @@
       const tid = teamIn(s, oid);
       if (!tid) throw new ToolError(`${name(oid)} didn't play in ${season}.`);
       const t = s.teams[tid];
-      const lines = [`${name(oid)} in ${season}, as "${String(t.name).trim()}": ${record(t)}, PF ${f2(t.pf)}, PA ${f2(t.pa)}, ${t.division} division${s.finished ? `, finished ${t.finalRank}` : ` (season in progress, through week ${s.throughWeek})`}.`];
+      const lines = [`${name(oid)} in ${season}, as "${String(t.name).trim()}": ${record(t)}, PF ${f2(t.pf)}, PA ${f2(t.pa)}, ${t.division} division${s.finished ? `, finished ${t.finalRank}` : (s.regularDone ? " (regular season complete; playoffs not finished, so no final place yet)" : ` (season in progress, through week ${s.throughWeek})`)}.`];
       const results = [];
       s.regular.slice().sort((a, b) => a.week - b.week).forEach((g) => {
         if (g.a !== tid && g.b !== tid) return;

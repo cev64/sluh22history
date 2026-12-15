@@ -86,8 +86,12 @@ and `results` blocks straight off `2026.html`, so its standings, head-to-head
 records and highlights pick up each posted week with no edit of their own.
 Keep both blocks as plain `const teams = {` / `const results = {` literals.
 The 3D trophy room (`trophy.html`) reads the same two blocks: each posted week
-counts toward its single-game marks, career records and streaks. Champions,
-finishes and whole-season marks wait for the finished season in `league-data.js`.
+counts toward its single-game marks, career records and streaks. A season's
+record and points count toward the whole-season marks (Most and Fewest Points,
+Best and Worst Season Record, a locker's Best Scoring Season) once all 14 weeks
+are posted, as they do in a profile's Best Season tile and wins chart on the
+all-time page. Champions, finishes and playoff records wait for the finished
+season in `league-data.js`.
 Two things are flagged by hand in `teams`, and the tools leave both fields
 alone. A team that has clinched its division (the z in Standings) gets
 `divisionChamp: true`, which hangs the gold pennant in its Team Locker. A team

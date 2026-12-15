@@ -6299,6 +6299,8 @@
       document.getElementById("liveHeadline").textContent = "2026 Season";
       document.getElementById("liveSubhead").textContent = preseason
         ? `Ten teams. ${REGULAR_WEEKS} weeks. Six make the playoffs.`
+        : lastPlayedWeek >= REGULAR_WEEKS
+        ? `The regular season is over. Six are in the playoffs, four in the Toilet Bowl, Weeks ${REGULAR_WEEKS + 1} to ${REGULAR_WEEKS + 3}.`
         : `Week ${lastPlayedWeek} of ${REGULAR_WEEKS}. Six make the playoffs, four fall to the Toilet Bowl.`;
     }
 
