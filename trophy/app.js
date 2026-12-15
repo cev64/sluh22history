@@ -167,7 +167,10 @@ async function loadLiveSeason(data) {
     const src = await response.text();
     const teams = readBlock(src, "teams");
     const results = readBlock(src, "results");
-    return teams && results ? { year, teams, results } : null;
+    // How long the regular season runs, so the lockers can tell when it is over
+    // and the scoring title and the best record are settled.
+    const weeks = /const\s+REGULAR_WEEKS\s*=\s*(\d+)/.exec(src);
+    return teams && results ? { year, teams, results, regularWeeks: weeks ? Number(weeks[1]) : null } : null;
   } catch (error) {
     return null;
   }
