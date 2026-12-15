@@ -27,7 +27,7 @@
       "pts": 37.7,
       "proj": 27,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -37,7 +37,7 @@
       "pts": 17.3,
       "proj": 17.06,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Michael Wilson",
@@ -87,7 +87,7 @@
       "pts": 8,
       "proj": 14.63,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Steelers D/ST",
@@ -157,7 +157,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Kyle Monangai",
@@ -189,7 +189,7 @@
       "pts": 14.8,
       "proj": 10.91,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Omarion Hampton",
@@ -329,7 +329,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ]
    }
@@ -399,7 +399,7 @@
       "pts": 11.6,
       "proj": 10.48,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jakobi Meyers",
@@ -469,7 +469,7 @@
       "pts": 1.1,
       "proj": 11.87,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Patrick Mahomes",
@@ -479,7 +479,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jonah Coleman",
@@ -661,7 +661,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      }
     ]
    }
@@ -721,7 +721,7 @@
       "pts": 4.2,
       "proj": 12.8,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Sam LaPorta",
@@ -893,7 +893,7 @@
       "pts": 26.3,
       "proj": 12.77,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Malik Washington",
@@ -1003,7 +1003,7 @@
       "pts": 21.74,
       "proj": 18.87,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tyler Allgeier",
@@ -1133,7 +1133,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Adonai Mitchell",
@@ -1175,7 +1175,7 @@
       "pts": 19.6,
       "proj": 17.79,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Javonte Williams",
@@ -1185,7 +1185,7 @@
       "pts": 14.2,
       "proj": 17.5,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Parker Washington",
@@ -1215,7 +1215,7 @@
       "pts": 23,
       "proj": 16.33,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jaylen Warren",
@@ -1255,7 +1255,7 @@
       "pts": 27.32,
       "proj": 18.18,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Makai Lemon",
@@ -1335,7 +1335,7 @@
       "pts": 7.1,
       "proj": 13.21,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -1385,7 +1385,7 @@
       "pts": 13.6,
       "proj": 11.92,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Emanuel Wilson",
@@ -1415,7 +1415,7 @@
       "pts": 32.26,
       "proj": 20.5,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "TreVeyon Henderson",
@@ -1507,7 +1507,7 @@
       "pts": 11.6,
       "proj": 13.94,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Christian Watson",
@@ -1527,7 +1527,7 @@
       "pts": 2.9,
       "proj": 19.13,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1607,7 +1607,7 @@
       "pts": 2.5,
       "proj": 11.09,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rashee Rice",

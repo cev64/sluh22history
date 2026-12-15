@@ -17,7 +17,7 @@
       "pts": 24.96,
       "proj": 21.78,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ashton Jeanty",
@@ -107,7 +107,7 @@
       "pts": 15.4,
       "proj": 13.67,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Alvin Kamara",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jaxon Smith-Njigba",
@@ -199,7 +199,7 @@
       "pts": 8.7,
       "proj": 13.81,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "George Pickens",
@@ -279,7 +279,7 @@
       "pts": 14.34,
       "proj": 18.96,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Braelon Allen",
@@ -319,7 +319,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -409,7 +409,7 @@
       "pts": 22.9,
       "proj": 11.47,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Omarion Hampton",
@@ -521,7 +521,7 @@
       "pts": 24.1,
       "proj": 19.49,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaylen Warren",
@@ -621,7 +621,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Kyren Williams",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Matthew Stafford",
@@ -641,7 +641,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Matthew Golden",
@@ -801,7 +801,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Blake Corum",
@@ -873,7 +873,7 @@
       "pts": 12.3,
       "proj": 16.74,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Luther Burden III",
@@ -1013,7 +1013,7 @@
       "pts": 12.74,
       "proj": 19.49,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Justice Hill",
@@ -1063,7 +1063,7 @@
       "pts": 4.6,
       "proj": 8.02,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Caleb Douglas",
@@ -1073,7 +1073,7 @@
       "pts": 5,
       "proj": 9.68,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Adonai Mitchell",
@@ -1143,7 +1143,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Colby Parkinson",
@@ -1195,7 +1195,7 @@
       "pts": 5.8,
       "proj": 14.46,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Malik Nabers",
@@ -1235,7 +1235,7 @@
       "pts": 7.4,
       "proj": 9.12,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tank Dell",
@@ -1265,7 +1265,7 @@
       "pts": 17.06,
       "proj": 19.56,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Chig Okonkwo",
@@ -1295,7 +1295,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Woody Marks",
@@ -1315,7 +1315,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -1355,7 +1355,7 @@
       "pts": 27.8,
       "proj": 21.94,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -1365,7 +1365,7 @@
       "pts": 11.9,
       "proj": 16.85,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Emeka Egbuka",
@@ -1395,7 +1395,7 @@
       "pts": 7.2,
       "proj": 8.43,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DeVonta Smith",
@@ -1455,7 +1455,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Drake Maye",
@@ -1527,7 +1527,7 @@
       "pts": 8.3,
       "proj": 16.9,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "CeeDee Lamb",
@@ -1537,7 +1537,7 @@
       "pts": 30.2,
       "proj": 22.42,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rashee Rice",
@@ -1657,7 +1657,7 @@
       "pts": 7.7,
       "proj": 10.33,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      }
     ]
    }

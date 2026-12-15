@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Dallas Goedert",
@@ -189,7 +189,7 @@
       "pts": 23.5,
       "proj": 28.42,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -199,7 +199,7 @@
       "pts": 3.5,
       "proj": 14.02,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DeVonta Smith",
@@ -249,7 +249,7 @@
       "pts": 10.4,
       "proj": 11.49,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Steelers D/ST",
@@ -349,7 +349,7 @@
       "pts": 10.56,
       "proj": 17.18,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kenneth Walker III",
@@ -409,7 +409,7 @@
       "pts": 11,
       "proj": 9.46,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jordan Addison",
@@ -419,7 +419,7 @@
       "pts": 6.1,
       "proj": 10.5,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Texans D/ST",
@@ -469,7 +469,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Seth McGowan",
@@ -511,7 +511,7 @@
       "pts": 13.2,
       "proj": 14.56,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jonah Coleman",
@@ -561,7 +561,7 @@
       "pts": 3.7,
       "proj": 9.41,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rome Odunze",
@@ -621,7 +621,7 @@
       "pts": 7.9,
       "proj": 8.97,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Alvin Kamara",
@@ -711,7 +711,7 @@
       "pts": 20.9,
       "proj": 20.4,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian Watson",
@@ -751,7 +751,7 @@
       "pts": 3.2,
       "proj": 12.56,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "49ers D/ST",
@@ -811,7 +811,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -821,7 +821,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -853,7 +853,7 @@
       "pts": 7.6,
       "proj": 14.94,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyren Williams",
@@ -863,7 +863,7 @@
       "pts": 2.5,
       "proj": 16.05,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ja'Marr Chase",
@@ -933,7 +933,7 @@
       "pts": 10.24,
       "proj": 12.01,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Travis Kelce",
@@ -973,7 +973,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Parker Washington",
@@ -1073,7 +1073,7 @@
       "pts": 9.4,
       "proj": 14.77,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Josh Cameron",
@@ -1295,7 +1295,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Antonio Williams",
@@ -1455,7 +1455,7 @@
       "pts": 2.9,
       "proj": 9.27,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jayden Daniels",
@@ -1465,7 +1465,7 @@
       "pts": 0.4,
       "proj": 21.63,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tyler Warren",
@@ -1485,7 +1485,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -1527,7 +1527,7 @@
       "pts": 5.6,
       "proj": 13.54,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Ladd McConkey",
@@ -1597,7 +1597,7 @@
       "pts": 21.16,
       "proj": 14.36,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Bryce Young",

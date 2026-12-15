@@ -47,7 +47,7 @@
       "pts": 26.7,
       "proj": 13.66,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Luther Burden III",
@@ -179,7 +179,7 @@
       "pts": 7.6,
       "proj": 16.12,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jeremiyah Love",
@@ -209,7 +209,7 @@
       "pts": 12.9,
       "proj": 10.55,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tyler Warren",
@@ -309,7 +309,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Alec Pierce",
@@ -349,7 +349,7 @@
       "pts": 17.7,
       "proj": 26.15,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -359,7 +359,7 @@
       "pts": 7.4,
       "proj": 14.66,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Michael Wilson",
@@ -409,7 +409,7 @@
       "pts": 6.6,
       "proj": 10.12,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Steelers D/ST",
@@ -449,7 +449,7 @@
       "pts": 21.6,
       "proj": 12.47,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DK Metcalf",
@@ -551,7 +551,7 @@
       "pts": 9.1,
       "proj": 14.79,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Dontayvion Wicks",
@@ -581,7 +581,7 @@
       "pts": 13.08,
       "proj": 18.49,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Michael Pittman Jr.",
@@ -611,7 +611,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Adonai Mitchell",
@@ -661,7 +661,7 @@
       "pts": 17,
       "proj": 18.69,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ashton Jeanty",
@@ -681,7 +681,7 @@
       "pts": 4.3,
       "proj": 13.47,
       "starter": true,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Nico Collins",
@@ -711,7 +711,7 @@
       "pts": 16.5,
       "proj": 8.9,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tony Pollard",
@@ -781,7 +781,7 @@
       "pts": 9.1,
       "proj": 7.05,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tre Tucker",
@@ -883,7 +883,7 @@
       "pts": 12.6,
       "proj": 11.8,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Malik Washington",
@@ -1143,7 +1143,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      }
     ],
     "jared": [
@@ -1165,7 +1165,7 @@
       "pts": 36.7,
       "proj": 13.09,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Javonte Williams",
@@ -1175,7 +1175,7 @@
       "pts": 31.3,
       "proj": 14.55,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -1205,7 +1205,7 @@
       "pts": 20.6,
       "proj": 15.91,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Tetairoa McMillan",
@@ -1265,7 +1265,7 @@
       "pts": 9.68,
       "proj": 16.48,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Stefon Diggs",
@@ -1415,7 +1415,7 @@
       "pts": 18,
       "proj": 8.98,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Josh Jacobs",
@@ -1465,7 +1465,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ],
     "first": [
@@ -1497,7 +1497,7 @@
       "pts": 11.1,
       "proj": 12.67,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "CeeDee Lamb",
@@ -1507,7 +1507,7 @@
       "pts": 41.3,
       "proj": 16.9,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian Watson",
@@ -1577,7 +1577,7 @@
       "pts": 18,
       "proj": 10.76,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Devaughn Vele",

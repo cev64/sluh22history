@@ -27,7 +27,7 @@
       "pts": 33.3,
       "proj": 17.03,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyren Williams",
@@ -37,7 +37,7 @@
       "pts": 16.5,
       "proj": 17.09,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tetairoa McMillan",
@@ -137,7 +137,7 @@
       "pts": 3.6,
       "proj": 14.73,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Brock Bowers",
@@ -147,7 +147,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Parker Washington",
@@ -189,7 +189,7 @@
       "pts": 48.2,
       "proj": 26.18,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -199,7 +199,7 @@
       "pts": 29.2,
       "proj": 14.15,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DeVonta Smith",
@@ -249,7 +249,7 @@
       "pts": 8.6,
       "proj": 15.68,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Steelers D/ST",
@@ -299,7 +299,7 @@
       "pts": 2.4,
       "proj": 7.22,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Xavier Hutchinson",
@@ -469,7 +469,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "J.K. Dobbins",
@@ -511,7 +511,7 @@
       "pts": 16.42,
       "proj": 23.26,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Travis Etienne Jr.",
@@ -561,7 +561,7 @@
       "pts": 10.8,
       "proj": 9.33,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Adonai Mitchell",
@@ -581,7 +581,7 @@
       "pts": 7.9,
       "proj": 10.58,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Texans D/ST",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Seth McGowan",
@@ -681,7 +681,7 @@
       "pts": 21.8,
       "proj": 15.6,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "James Cook III",
@@ -701,7 +701,7 @@
       "pts": 20.4,
       "proj": 20.35,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian Watson",
@@ -771,7 +771,7 @@
       "pts": 16.9,
       "proj": 9.91,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "KC Concepcion",
@@ -821,7 +821,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      }
     ],
     "hamilton": [
@@ -843,7 +843,7 @@
       "pts": 7.3,
       "proj": 17.4,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Saquon Barkley",
@@ -953,7 +953,7 @@
       "pts": 7.1,
       "proj": 21.94,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Rico Dowdle",
@@ -963,7 +963,7 @@
       "pts": 6.4,
       "proj": 8.52,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Denzel Boston",
@@ -973,7 +973,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jeremiyah Love",
@@ -1003,7 +1003,7 @@
       "pts": 7.16,
       "proj": 17.28,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tony Pollard",
@@ -1053,7 +1053,7 @@
       "pts": 3.4,
       "proj": 8.88,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rome Odunze",
@@ -1113,7 +1113,7 @@
       "pts": 6.9,
       "proj": 11.26,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Tre Tucker",
@@ -1295,7 +1295,7 @@
       "pts": 4.4,
       "proj": 7.92,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Kaelon Black",
@@ -1345,7 +1345,7 @@
       "pts": 18.3,
       "proj": 13.95,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Breece Hall",
@@ -1425,7 +1425,7 @@
       "pts": 25.3,
       "proj": 15.9,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Bryce Young",
@@ -1475,7 +1475,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -1567,7 +1567,7 @@
       "pts": 5.9,
       "proj": 13.26,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Chiefs D/ST",

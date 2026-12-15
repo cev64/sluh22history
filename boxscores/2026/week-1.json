@@ -37,7 +37,7 @@
       "pts": 7.8,
       "proj": 14.1,
       "starter": true,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Justin Jefferson",
@@ -199,7 +199,7 @@
       "pts": 15.4,
       "proj": 17.26,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rashee Rice",
@@ -279,7 +279,7 @@
       "pts": 9.8,
       "proj": 11.96,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jaylin Noel",
@@ -309,7 +309,7 @@
       "pts": 2.3,
       "proj": 5.77,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jordyn Tyson",
@@ -349,7 +349,7 @@
       "pts": 24.2,
       "proj": 15.29,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyren Williams",
@@ -359,7 +359,7 @@
       "pts": 15.5,
       "proj": 13.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Tetairoa McMillan",
@@ -459,7 +459,7 @@
       "pts": 4.1,
       "proj": 17.5,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Makai Lemon",
@@ -479,7 +479,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      }
     ],
     "infinity": [
@@ -551,7 +551,7 @@
       "pts": 4.1,
       "proj": 12.5,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jaylen Waddle",
@@ -581,7 +581,7 @@
       "pts": 26.1,
       "proj": 16.91,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Dontayvion Wicks",
@@ -631,7 +631,7 @@
       "pts": 0,
       "proj": 9.91,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      }
     ]
    }
@@ -691,7 +691,7 @@
       "pts": 8.9,
       "proj": 12.96,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Sam LaPorta",
@@ -803,7 +803,7 @@
       "pts": 37.26,
       "proj": 16.39,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Saquon Barkley",
@@ -903,7 +903,7 @@
       "pts": 16.9,
       "proj": 10.65,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kenyon Sadiq",
@@ -973,7 +973,7 @@
       "pts": 33.6,
       "proj": 22.43,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Quinshon Judkins",
@@ -983,7 +983,7 @@
       "pts": 7,
       "proj": 13.15,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Emeka Egbuka",
@@ -1023,7 +1023,7 @@
       "pts": 32.4,
       "proj": 12.31,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DK Metcalf",
@@ -1115,7 +1115,7 @@
       "pts": 21.66,
       "proj": 15.48,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ashton Jeanty",
@@ -1135,7 +1135,7 @@
       "pts": 28.9,
       "proj": 12.67,
       "starter": true,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jaxon Smith-Njigba",
@@ -1165,7 +1165,7 @@
       "pts": 9.5,
       "proj": 8.97,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rome Odunze",
@@ -1225,7 +1225,7 @@
       "pts": 8.3,
       "proj": 10.26,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tre Tucker",
@@ -1345,7 +1345,7 @@
       "pts": 14.1,
       "proj": 13.71,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "KC Concepcion",
@@ -1375,7 +1375,7 @@
       "pts": 17.66,
       "proj": 16.84,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Denzel Boston",
@@ -1385,7 +1385,7 @@
       "pts": 13.9,
       "proj": 8.28,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Alec Pierce",
