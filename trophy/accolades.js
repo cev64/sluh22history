@@ -40,29 +40,37 @@ const ordinal = (n) => {
    a finished season to mean something — a champion, a last place, a finish, a
    season's points or record. Twelve weeks is not the fewest points anyone has
    scored in a year. Only the regular season is read; the bracket counts once
-   the season is final and in league-data.js, as it does in the record book. */
+   the season is final and in league-data.js, as it does in the record book.
+
+   The lockers are let in on two things early, because neither can change once
+   it is true. A berth clinched hangs its pennant (playoffSeasons). And once
+   every team has played its last regular-season week — `regularDone` — the
+   scoring title and the best record are decided, whatever the bracket does, so
+   the star and the ribbon go up with them (seasonHonours). */
 function liveSeasonOf(data) {
   const live = data.liveSeason;
   if (!live || !live.teams || !live.results) return null;
   const teams = {};
   Object.entries(live.teams).forEach(([key, team]) => {
-    teams[key] = { ...team, wins: 0, losses: 0, pf: 0, pa: 0 };
+    teams[key] = { ...team, wins: 0, losses: 0, pf: 0, pa: 0, played: 0 };
   });
   const regularGames = [];
   Object.entries(live.results).forEach(([week, games]) => {
     (games || []).forEach(([a, aScore, b, bScore]) => {
       if (!teams[a] || !teams[b]) return;
       regularGames.push({ week: Number(week), a, aScore, b, bScore });
-      teams[a].pf += aScore; teams[a].pa += bScore;
-      teams[b].pf += bScore; teams[b].pa += aScore;
+      teams[a].pf += aScore; teams[a].pa += bScore; teams[a].played += 1;
+      teams[b].pf += bScore; teams[b].pa += aScore; teams[b].played += 1;
       if (aScore > bScore) { teams[a].wins += 1; teams[b].losses += 1; }
       else if (bScore > aScore) { teams[b].wins += 1; teams[a].losses += 1; }
     });
   });
   if (!regularGames.length) return null;
+  const regularWeeks = Number(live.regularWeeks) || null;
   return {
     year: live.year,
     throughWeek: Math.max(...regularGames.map((game) => game.week)),
+    regularDone: Boolean(regularWeeks) && Object.values(teams).every((team) => team.played >= regularWeeks),
     teams,
     regularGames
   };
@@ -793,17 +801,21 @@ function playoffSeasons(data) {
     });
   });
 
-  /* The season being played has no bracket yet, but a division once clinched
-     cannot be lost, and it carries a first-round bye — so the berth is already
-     won and its pennant can hang. `live` tells the wall the record on it is
-     still moving and there is no finish or round to report. */
+  /* The season being played has no bracket yet, but a berth once clinched
+     cannot be lost — a division carries a first-round bye, and a runner-up or
+     a wild card is in the bracket all the same — so the berth is already won
+     and its pennant can hang. The season's page flags both. `live` tells the
+     wall there is no finish or round to report; `final` that the regular
+     season is over, so the record on it has stopped moving. */
   const live = liveSeasonOf(data);
   if (live) {
-    Object.values(live.teams).filter((team) => team.divisionChamp && inTheHall(team)).forEach((team) => {
-      (byOwner[team.ownerId] || (byOwner[team.ownerId] = [])).push({
-        year: live.year, team, depth: null, live: true, throughWeek: live.throughWeek
+    Object.values(live.teams)
+      .filter((team) => (team.divisionChamp || team.playoffBerth) && inTheHall(team))
+      .forEach((team) => {
+        (byOwner[team.ownerId] || (byOwner[team.ownerId] = [])).push({
+          year: live.year, team, depth: null, live: true, final: live.regularDone, throughWeek: live.throughWeek
+        });
       });
-    });
   }
   return byOwner;
 }
@@ -892,11 +904,16 @@ function divisionCrowns(data) {
    managers included. If the year was led by somebody who is no longer in the
    league, nobody still here gets to claim it. Wins tie often, so a ribbon is
    shared; points, scored to two decimal places, effectively never do, but the
-   tie is honoured the same way if it ever comes. */
+   tie is honoured the same way if it ever comes.
+
+   The season being played joins in once its regular season is complete. Both
+   honours are regular-season marks, so they are final then; all that is still
+   missing is a finish, which waits for the bracket. */
 function seasonHonours(data) {
   const byOwner = {};
+  const live = liveSeasonOf(data);
 
-  data.seasons.forEach((season) => {
+  [...data.seasons, ...(live && live.regularDone ? [live] : [])].forEach((season) => {
     const teams = Object.values(season.teams);
     if (!teams.length) return;
     const size = teams.length;
@@ -921,7 +938,7 @@ function seasonHonours(data) {
           { label: "Points For", value: fmt(team.pf) },
           { label: "Per Game", value: fmt(team.pf / Math.max(1, team.wins + team.losses)) },
           { label: "Record", value: `${team.wins}–${team.losses}` },
-          { label: "Finish", value: ordinal(team.finalRank) },
+          ...(team.finalRank ? [{ label: "Finish", value: ordinal(team.finalRank) }] : []),
           ...(others.length ? [{ label: "Shared With", value: others.join(", ") }] : [])
         ]
       });
@@ -943,7 +960,7 @@ function seasonHonours(data) {
           { label: "Record", value: `${team.wins}–${team.losses}` },
           { label: "Points For", value: fmt(team.pf) },
           { label: "Points Against", value: fmt(team.pa) },
-          { label: "Finish", value: ordinal(team.finalRank) },
+          ...(team.finalRank ? [{ label: "Finish", value: ordinal(team.finalRank) }] : []),
           ...(others.length ? [{ label: "Shared With", value: others.join(", ") }] : [])
         ]
       });

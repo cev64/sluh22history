@@ -88,9 +88,13 @@ Keep both blocks as plain `const teams = {` / `const results = {` literals.
 The 3D trophy room (`trophy.html`) reads the same two blocks: each posted week
 counts toward its single-game marks, career records and streaks. Champions,
 finishes and whole-season marks wait for the finished season in `league-data.js`.
-One thing is flagged by hand: a team that has clinched its division (the z in
-Standings) gets `divisionChamp: true` in `teams`, which hangs the gold pennant
-in its Team Locker. The tools leave that field alone.
+Two things are flagged by hand in `teams`, and the tools leave both fields
+alone. A team that has clinched its division (the z in Standings) gets
+`divisionChamp: true`, which hangs the gold pennant in its Team Locker. A team
+that has clinched a playoff berth without winning its division (the x) gets
+`playoffBerth: true`, which hangs the blue one. Once all 14 weeks are posted
+the lockers also pin the scoring star and the best-record ribbon on their own,
+from the standings, with nothing to flag.
 The keeper page (`keepers.html`) reads `teams` the same way, and its rosters
 come from the newest week under `boxscores/2026/`, so it too updates with no
 edit of its own.
