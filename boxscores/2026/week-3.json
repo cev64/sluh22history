@@ -27,7 +27,7 @@
       "pts": 41.4,
       "proj": 25.35,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -37,7 +37,7 @@
       "pts": 10.8,
       "proj": 12.83,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DeVonta Smith",
@@ -87,7 +87,7 @@
       "pts": 9.9,
       "proj": 13.72,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Steelers D/ST",
@@ -179,7 +179,7 @@
       "pts": 21.8,
       "proj": 12.97,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Javonte Williams",
@@ -189,7 +189,7 @@
       "pts": 18.3,
       "proj": 15.05,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -219,7 +219,7 @@
       "pts": 27.6,
       "proj": 14.18,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jaylen Warren",
@@ -259,7 +259,7 @@
       "pts": 20.9,
       "proj": 15.73,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "DJ Moore",
@@ -449,7 +449,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -531,7 +531,7 @@
       "pts": 12.4,
       "proj": 12.48,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Trey McBride",
@@ -661,7 +661,7 @@
       "pts": 15.94,
       "proj": 19.63,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ashton Jeanty",
@@ -681,7 +681,7 @@
       "pts": 6.8,
       "proj": 12.01,
       "starter": true,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jaxon Smith-Njigba",
@@ -711,7 +711,7 @@
       "pts": 6.6,
       "proj": 10.27,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tony Pollard",
@@ -771,7 +771,7 @@
       "pts": 5.5,
       "proj": 8.8,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tyler Allgeier",
@@ -833,7 +833,7 @@
       "pts": 13,
       "proj": 14.02,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Breece Hall",
@@ -863,7 +863,7 @@
       "pts": 8.1,
       "proj": 11.31,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tyler Warren",
@@ -923,7 +923,7 @@
       "pts": 5.7,
       "proj": 8.77,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "TreVeyon Henderson",
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Alec Pierce",
@@ -1023,7 +1023,7 @@
       "pts": 21,
       "proj": 12.68,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Luther Burden III",
@@ -1185,7 +1185,7 @@
       "pts": 20.2,
       "proj": 17.31,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Mark Andrews",
@@ -1245,7 +1245,7 @@
       "pts": 17,
       "proj": 11,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -1255,7 +1255,7 @@
       "pts": 15.4,
       "proj": 12.33,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colston Loveland",
@@ -1405,7 +1405,7 @@
       "pts": 20,
       "proj": 10.57,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Trevor Lawrence",
@@ -1415,7 +1415,7 @@
       "pts": 19.78,
       "proj": 17.47,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jacory Croskey-Merritt",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Caleb Douglas",
@@ -1445,7 +1445,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Adonai Mitchell",
@@ -1617,7 +1617,7 @@
       "pts": 1.2,
       "proj": 12.08,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      }
     ]
    }

@@ -27,7 +27,7 @@
       "pts": 44.2,
       "proj": 23.86,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Quinshon Judkins",
@@ -37,7 +37,7 @@
       "pts": 16.1,
       "proj": 11.8,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DK Metcalf",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Michael Wilson",
@@ -189,7 +189,7 @@
       "pts": 15.5,
       "proj": 15.67,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Breece Hall",
@@ -299,7 +299,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Josh Jacobs",
@@ -319,7 +319,7 @@
       "pts": 0,
       "proj": 9.45,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Dameon Pierce",
@@ -349,7 +349,7 @@
       "pts": 26.78,
       "proj": 21.47,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Travis Etienne Jr.",
@@ -399,7 +399,7 @@
       "pts": 8.9,
       "proj": 9.57,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Keenan Allen",
@@ -449,7 +449,7 @@
       "pts": 10.1,
       "proj": 8.71,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Colby Parkinson",
@@ -489,7 +489,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Lamar Jackson",
@@ -511,7 +511,7 @@
       "pts": 35.42,
       "proj": 18.55,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tony Pollard",
@@ -561,7 +561,7 @@
       "pts": 2.9,
       "proj": 9.38,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Zach Charbonnet",
@@ -621,7 +621,7 @@
       "pts": 1.4,
       "proj": 10.02,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Rome Odunze",
@@ -641,7 +641,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jonah Coleman",
@@ -691,7 +691,7 @@
       "pts": 7.7,
       "proj": 14.83,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyren Williams",
@@ -701,7 +701,7 @@
       "pts": 5.2,
       "proj": 18.63,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ja'Marr Chase",
@@ -731,7 +731,7 @@
       "pts": 3.8,
       "proj": 15.41,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Parker Washington",
@@ -781,7 +781,7 @@
       "pts": 19.76,
       "proj": 16.98,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Jaylen Warren",
@@ -873,7 +873,7 @@
       "pts": 11.6,
       "proj": 16.15,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Keon Coleman",
@@ -1023,7 +1023,7 @@
       "pts": 27.2,
       "proj": 11.52,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Woody Marks",
@@ -1083,7 +1083,7 @@
       "pts": 2.6,
       "proj": 12.73,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Packers D/ST",
@@ -1103,7 +1103,7 @@
       "pts": 20.76,
       "proj": 17.67,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Rico Dowdle",
@@ -1113,7 +1113,7 @@
       "pts": 5.4,
       "proj": 9.76,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "CJ Daniels",
@@ -1285,7 +1285,7 @@
       "pts": 11.4,
       "proj": 11.86,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Konata Mumpfield",
@@ -1365,7 +1365,7 @@
       "pts": 20.3,
       "proj": 17.26,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "CeeDee Lamb",
@@ -1375,7 +1375,7 @@
       "pts": 20.2,
       "proj": 20.84,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian Watson",
@@ -1495,7 +1495,7 @@
       "pts": 25.9,
       "proj": 11.7,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      }
     ],
     "left": [
@@ -1637,7 +1637,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Demarcus Robinson",

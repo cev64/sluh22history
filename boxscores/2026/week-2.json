@@ -179,7 +179,7 @@
       "pts": 23.3,
       "proj": 24.16,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "D'Andre Swift",
@@ -189,7 +189,7 @@
       "pts": 12.9,
       "proj": 13.49,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "DeVonta Smith",
@@ -289,7 +289,7 @@
       "pts": 9.8,
       "proj": 11.97,
       "starter": false,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Kyle Monangai",
@@ -359,7 +359,7 @@
       "pts": 35.3,
       "proj": 18,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Rashee Rice",
@@ -419,7 +419,7 @@
       "pts": 14.2,
       "proj": 10.05,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Josh Downs",
@@ -459,7 +459,7 @@
       "pts": 6.5,
       "proj": 12.03,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jaxson Dart",
@@ -491,7 +491,7 @@
       "pts": 28.98,
       "proj": 18.22,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ashton Jeanty",
@@ -511,7 +511,7 @@
       "pts": 4.4,
       "proj": 14.2,
       "starter": true,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jaxon Smith-Njigba",
@@ -531,7 +531,7 @@
       "pts": 8.8,
       "proj": 10.01,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tucker Kraft",
@@ -541,7 +541,7 @@
       "pts": 3.5,
       "proj": 10.58,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Tony Pollard",
@@ -661,7 +661,7 @@
       "pts": 7.72,
       "proj": 19.42,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Omarion Hampton",
@@ -731,7 +731,7 @@
       "pts": 8.4,
       "proj": 12.99,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Eagles D/ST",
@@ -883,7 +883,7 @@
       "pts": 5,
       "proj": 13.21,
       "starter": true,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "49ers D/ST",
@@ -1043,7 +1043,7 @@
       "pts": 4.1,
       "proj": 10.58,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ravens D/ST",
@@ -1083,7 +1083,7 @@
       "pts": 6.4,
       "proj": 10.12,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Trevor Lawrence",
@@ -1093,7 +1093,7 @@
       "pts": 6.16,
       "proj": 15.91,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Caleb Douglas",
@@ -1103,7 +1103,7 @@
       "pts": 3.9,
       "proj": 9.4,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Michael Pittman Jr.",
@@ -1205,7 +1205,7 @@
       "pts": 9.5,
       "proj": 12.83,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rams D/ST",
@@ -1225,7 +1225,7 @@
       "pts": 20.5,
       "proj": 9.42,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Jayden Daniels",
@@ -1235,7 +1235,7 @@
       "pts": 14.74,
       "proj": 19.79,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "KC Concepcion",
@@ -1315,7 +1315,7 @@
       "pts": 15.7,
       "proj": 14.47,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Javonte Williams",
@@ -1325,7 +1325,7 @@
       "pts": 8,
       "proj": 16.7,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Ja'Marr Chase",
@@ -1395,7 +1395,7 @@
       "pts": 26.98,
       "proj": 18.21,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Stefon Diggs",
@@ -1435,7 +1435,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "RJ Harvey",
@@ -1487,7 +1487,7 @@
       "pts": 14.5,
       "proj": 12.32,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Luther Burden III",

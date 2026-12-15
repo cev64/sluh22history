@@ -17,7 +17,7 @@
       "pts": 6,
       "proj": 15.61,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Tony Pollard",
@@ -67,7 +67,7 @@
       "pts": 14.8,
       "proj": 12.15,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Rome Odunze",
@@ -87,7 +87,7 @@
       "pts": 5.3,
       "proj": 10.52,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Broncos D/ST",
@@ -137,7 +137,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Jakobi Meyers",
@@ -189,7 +189,7 @@
       "pts": 19.1,
       "proj": 7.81,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Saquon Barkley",
@@ -249,7 +249,7 @@
       "pts": 5.7,
       "proj": 11.98,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Vikings D/ST",
@@ -309,7 +309,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Omarion Hampton",
@@ -359,7 +359,7 @@
       "pts": 19,
       "proj": 16.28,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Jahmyr Gibbs",
@@ -369,7 +369,7 @@
       "pts": 17.3,
       "proj": 26,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Michael Wilson",
@@ -409,7 +409,7 @@
       "pts": 23.4,
       "proj": 13.24,
       "starter": true,
-      "injury": null
+      "injury": "OUT"
      },
      {
       "name": "Aaron Jones Sr.",
@@ -541,7 +541,7 @@
       "pts": 26.8,
       "proj": 14.19,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Luther Burden III",
@@ -681,7 +681,7 @@
       "pts": 21.5,
       "proj": 16.83,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Kyren Williams",
@@ -691,7 +691,7 @@
       "pts": 18.1,
       "proj": 19.68,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Ja'Marr Chase",
@@ -721,7 +721,7 @@
       "pts": 13.3,
       "proj": 18.46,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Jaylen Warren",
@@ -771,7 +771,7 @@
       "pts": 17.5,
       "proj": 18.58,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "RJ Harvey",
@@ -963,7 +963,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "De'Zhaun Stribling",
@@ -1023,7 +1023,7 @@
       "pts": 24.4,
       "proj": 18.53,
       "starter": true,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Christian Watson",
@@ -1113,7 +1113,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Deebo Samuel Sr.",
@@ -1123,7 +1123,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "DJ Moore",
@@ -1175,7 +1175,7 @@
       "pts": 17.3,
       "proj": 11.81,
       "starter": true,
-      "injury": "QUESTIONABLE"
+      "injury": "OUT"
      },
      {
       "name": "Zay Flowers",
@@ -1215,7 +1215,7 @@
       "pts": 22.5,
       "proj": 8.04,
       "starter": true,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Tyler Allgeier",
@@ -1245,7 +1245,7 @@
       "pts": 22.12,
       "proj": 17.59,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Dameon Pierce",
@@ -1455,7 +1455,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": "INJURY_RESERVE"
      },
      {
       "name": "Davante Adams",
@@ -1567,7 +1567,7 @@
       "pts": 4.3,
       "proj": 10.88,
       "starter": false,
-      "injury": "QUESTIONABLE"
+      "injury": null
      },
      {
       "name": "Lamar Jackson",
@@ -1597,7 +1597,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": null
+      "injury": "QUESTIONABLE"
      },
      {
       "name": "Brenton Strange",
@@ -1607,7 +1607,7 @@
       "pts": 0,
       "proj": 0,
       "starter": false,
-      "injury": "OUT"
+      "injury": null
      },
      {
       "name": "Rachaad White",
