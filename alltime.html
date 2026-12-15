@@ -1942,26 +1942,29 @@
               pf: team.pf,
               pa: team.pa,
               finalRank: team.finalRank,
-              live: Boolean(season.live)
+              // `live`: no finish yet. `partial`: the regular season is still
+              // being played, so its record and points are not a season's yet.
+              live: Boolean(season.live),
+              partial: Boolean(season.live && !season.regularDone)
             });
             if (ap[teamId]) profile.apLines.push(ap[teamId]);
             profile.wins += team.wins;
             profile.losses += team.losses;
             profile.pf += team.pf;
             profile.pa += team.pa;
-            if (season.live) return;
-            profile.finishes[season.year] = team.finalRank;
-
-            if (team.finalRank === 1) profile.championshipYears.push(season.year);
-            if (team.officialLastPlace || team.finalRank === Object.keys(season.teams).length) profile.lastPlaceYears.push(season.year);
-
-            if (!profile.bestSeason || team.pf > profile.bestSeason.points) {
+            // Points are a regular-season mark: final once its last week is in.
+            if (!(season.live && !season.regularDone) && (!profile.bestSeason || team.pf > profile.bestSeason.points)) {
               profile.bestSeason = {
                 year: season.year,
                 points: team.pf,
                 teamName: team.name
               };
             }
+            if (season.live) return;
+            profile.finishes[season.year] = team.finalRank;
+
+            if (team.finalRank === 1) profile.championshipYears.push(season.year);
+            if (team.officialLastPlace || team.finalRank === Object.keys(season.teams).length) profile.lastPlaceYears.push(season.year);
           });
 
           [...season.regularGames].sort((a, b) => a.week - b.week).forEach((game) => recordGame(season, game));
@@ -2046,7 +2049,12 @@
        is finished and added to league-data.js, this reads nothing. Only the
        regular season counts toward records: playoff games count there once the
        season is final. Its playoff and Toilet Bowl games do count in
-       head-to-head as soon as they are posted, as every bracket game does. */
+       head-to-head as soon as they are posted, as every bracket game does.
+
+       `regularDone` says every team has played its last regular-season week.
+       From then on the season's record and points are as final as any other
+       year's, so a profile's Best Season tile and its wins chart take it in.
+       Only its finish is still missing, which waits for the bracket. */
     function loadLiveSeason() {
       const menu = [...document.querySelectorAll("#pageSelect option")].map((o) => Number(o.value)).filter(Boolean);
       const year = Math.max(...menu);
@@ -2077,6 +2085,7 @@
           const bracketGames = [];
           Object.values(playoffResults).forEach((games) => (games || []).forEach(([a, aScore, b, bScore]) =>
             bracketGames.push({ a, aScore, b, bScore })));
+          const regularWeeks = Number((/const\s+REGULAR_WEEKS\s*=\s*(\d+)/.exec(html) || [])[1]) || 0;
           const standing = {};
           Object.entries(teams).forEach(([id, t]) => { standing[id] = { ...t, wins: 0, losses: 0, pf: 0, pa: 0 }; });
           regularGames.forEach((g) => {
@@ -2085,7 +2094,9 @@
             a.pf += g.aScore; a.pa += g.bScore; b.pf += g.bScore; b.pa += g.aScore;
             if (g.aScore > g.bScore) { a.wins++; b.losses++; } else if (g.bScore > g.aScore) { b.wins++; a.losses++; }
           });
-          return { year, live: true, throughWeek: Math.max(...regularGames.map((g) => g.week)),
+          const regularDone = regularWeeks > 0
+            && Object.values(standing).every((t) => t.wins + t.losses >= regularWeeks);
+          return { year, live: true, regularDone, throughWeek: Math.max(...regularGames.map((g) => g.week)),
             teams: standing, regularGames, postseasonGames: [], bracketGames };
         })
         .catch(() => null);
@@ -2192,8 +2203,9 @@
 
 
     function renderWinsChart(profile) {
-      // Finished seasons only: a season in progress would read as a slump.
-      const seasons = profile.seasons.filter((season) => !season.live);
+      // Whole regular seasons only: one in progress would read as a slump.
+      // The season being played joins once its last regular-season week is in.
+      const seasons = profile.seasons.filter((season) => !season.partial);
       const width = 620;
       const height = 220;
       const left = 54;
@@ -2333,7 +2345,7 @@
       const week = profile.highestWeek;
       const win = profile.biggestWin;
       const streak = profile.streak.best;
-      const best = profile.seasons.filter((season) => !season.live)
+      const best = profile.seasons.filter((season) => !season.partial)
         .reduce((top, season) => (!top || season.wins > top.wins || (season.wins === top.wins && season.pf > top.pf) ? season : top), null);
 
       return [
@@ -2360,7 +2372,7 @@
         return `<a class="schedule-row season-row season-link" href="${season.year}.html?team=${season.teamId}"
             aria-label="${season.teamName}, ${season.year}: open that season">
           <span class="schedule-week">${season.year}</span>
-          <span class="result-pill ${place}" ${season.live ? 'title="In progress"' : ""}>${season.live ? "" : season.finalRank}</span>
+          <span class="result-pill ${place}" ${season.live ? `title="${season.partial ? "In progress" : "Playoffs in progress"}"` : ""}>${season.live ? "" : season.finalRank}</span>
           <span class="schedule-opponent"><strong>${season.teamName}</strong></span>
           <span class="schedule-score"><strong>${season.wins}–${season.losses}</strong></span>
         </a>`;

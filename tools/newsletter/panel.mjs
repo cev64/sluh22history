@@ -81,10 +81,14 @@ export function talkShow(ctx) {
   const streakTable = H.streakRuns([...H.streakRows, ...live]);
 
   /* The best run by anyone else, or by this owner before the run now going —
-     the honest bar to measure a live streak against. */
+     the honest bar to measure a live streak against. A record is held by a
+     manager in the league the report is about: the two who left after 2021 are
+     kept off the record book's marks, so they hold none here either. */
+  const inLeagueNow = new Set(E.TEAM_IDS.map((id) => E.teams[id].owner));
   const streakRecord = (kind, exceptOwner) => {
     let best = null;
     for (const run of streakTable) {
+      if (!inLeagueNow.has(run.owner)) continue;
       if (run.kind !== kind || (run.owner === exceptOwner && run.current)) continue;
       if (!best || run.n > best.n) {
         const { from, to } = run;
