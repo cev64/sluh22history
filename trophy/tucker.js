@@ -21,12 +21,14 @@
    him watch you walk past and come apart into a wag when you pet him. */
 
 import * as THREE from "three";
-import { materials, roundedBox } from "./models.js";
+import { materials, teamLine } from "./models.js";
+import { circle, fuse, standing } from "./geometry.js";
 import {
-  TUCKER_COAT, affectionTexture, furTexture, nameplateTexture,
+  PALETTE, affectionTexture, furTexture, nameplateTexture,
   tuckerCollarTexture, tuckerFaceTexture, tuckerMuzzleTexture, tuckerTagTexture
 } from "./textures.js";
 import { contactShadow } from "./hall.js";
+import { UNREFLECTED } from "./mirror.js";
 
 const clamp = THREE.MathUtils.clamp;
 const damp = THREE.MathUtils.damp;
@@ -43,6 +45,7 @@ const DAIS_RADIUS = 0.80;
 // ear and brow seated below — is placed by direction on it. `yaw` is 0 dead
 // ahead and positive toward his left; `pitch` is +90 at the crown.
 const SKULL = { rx: 0.089, ry: 0.086, rz: 0.098 };
+const EYES = { yaw: 24, pitch: 3 };
 
 function seat(yaw, pitch, k = 1) {
   const a = rad(yaw);
@@ -95,11 +98,11 @@ function buildCoat(quality) {
     // Black fur is nearly black in albedo — the pale it reads at in a photo is
     // all specular. Give it the albedo of coal and let the room do the rest.
     black: pelt(0x0d0e12, { sheenColor: 0x44506a, sheen: 0.18, roughness: 0.88 }),
-    white: pelt(0xe9e3d6, { sheenColor: 0xffeed4, sheen: 0.3, roughness: 0.88 }),
+    white: pelt(0xbdb5a6, { sheenColor: 0xffeed4, sheen: 0.3, roughness: 0.88 }),
     // The head and muzzle carry their markings as a map, so they take the
     // painted colour rather than a flat one.
-    head: pelt(0xffffff, { map: face, sheenMap: face, sheenColor: 0xffeed4, sheen: 0.34, roughness: 0.86 }),
-    muzzle: pelt(0xffffff, { map: muzzle, sheenMap: muzzle, sheenColor: 0xffeed4, sheen: 0.32, roughness: 0.84, bump: 0.002 }),
+    head: pelt(0xcfccc6, { map: face, sheenMap: face, sheenColor: 0xffeed4, sheen: 0.34, roughness: 0.86 }),
+    muzzle: pelt(0xcfccc6, { map: muzzle, sheenMap: muzzle, sheenColor: 0xffeed4, sheen: 0.32, roughness: 0.84, bump: 0.002 }),
     // A wet nose and a wet eye are the two glossy things on a dog.
     nose: new THREE.MeshPhysicalMaterial({
       color: 0x100d12, roughness: 0.34, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.3,
@@ -133,7 +136,8 @@ function buildCoat(quality) {
 /* ------------------------------------------------------------------ helpers */
 
 const sphereCache = new Map();
-function ball(segments = 24) {
+function ball(across = 24) {
+  const segments = Math.max(9, Math.round(across * 0.7));
   const key = String(segments);
   if (!sphereCache.has(key)) sphereCache.set(key, new THREE.SphereGeometry(1, segments, Math.round(segments * 0.75)));
   return sphereCache.get(key);
@@ -170,13 +174,14 @@ function bone(material, from, to, r0, r1, segments = 12) {
    base of the neck with a scalloped edge, cut as one surface so it reads as a
    mass and not as a string of beads. */
 function ruffSkirt(material, { rTop, rBottom, top, bottom, scallops = 11, depth = 0.1 }) {
+  // Bottom to top, which is the way round that puts the outside outside.
   const geometry = new THREE.LatheGeometry([
-    new THREE.Vector2(rTop * 0.62, top + 0.02),
-    new THREE.Vector2(rTop, top),
-    new THREE.Vector2((rTop + rBottom) * 0.56, (top + bottom) / 2),
-    new THREE.Vector2(rBottom, bottom),
+    new THREE.Vector2(rBottom * 0.55, bottom - 0.02),
     new THREE.Vector2(rBottom * 0.9, bottom - 0.012),
-    new THREE.Vector2(rBottom * 0.55, bottom - 0.02)
+    new THREE.Vector2(rBottom, bottom),
+    new THREE.Vector2((rTop + rBottom) * 0.56, (top + bottom) / 2),
+    new THREE.Vector2(rTop, top),
+    new THREE.Vector2(rTop * 0.62, top + 0.02)
   ], 56);
 
   // Break the rim: without this it is a lampshade.
@@ -240,32 +245,6 @@ function feathering(group, material, { centre, radius, count, size, spread = 0.5
    welded on its own, because it has to keep turning. Anything wearing a
    texture is left alone too — merging geometry merges its UVs into nonsense,
    and his face is a texture. */
-function weldGeometries(list) {
-  let vertices = 0;
-  for (const geometry of list) vertices += geometry.attributes.position.count;
-  const position = new Float32Array(vertices * 3);
-  const normal = new Float32Array(vertices * 3);
-  const uv = new Float32Array(vertices * 2);
-  let at = 0;
-  for (const geometry of list) {
-    const p = geometry.attributes.position;
-    position.set(p.array.subarray(0, p.count * 3), at * 3);
-    if (geometry.attributes.normal) {
-      normal.set(geometry.attributes.normal.array.subarray(0, p.count * 3), at * 3);
-    }
-    if (geometry.attributes.uv) {
-      uv.set(geometry.attributes.uv.array.subarray(0, p.count * 2), at * 2);
-    }
-    at += p.count;
-    geometry.dispose();
-  }
-  const merged = new THREE.BufferGeometry();
-  merged.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  merged.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-  merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  return merged;
-}
-
 function weld(root) {
   const nested = [];
   const buckets = new Map();
@@ -278,10 +257,8 @@ function weld(root) {
       if (child.isMesh) {
         // A mapped material keeps its own mesh: its UVs mean something.
         if (child.material.map || Array.isArray(child.material)) continue;
-        const geometry = (child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone());
-        geometry.applyMatrix4(local);
         if (!buckets.has(child.material)) buckets.set(child.material, []);
-        buckets.get(child.material).push(geometry);
+        buckets.get(child.material).push([child.geometry, local]);
         node.remove(child);
       } else if (child.isGroup) {
         gather(child, local);
@@ -292,11 +269,90 @@ function weld(root) {
   gather(root, new THREE.Matrix4());
 
   for (const [material, list] of buckets) {
-    const mesh = new THREE.Mesh(weldGeometries(list), material);
+    const mesh = new THREE.Mesh(fuse(list), material);
     mesh.castShadow = true;
     root.add(mesh);
   }
   nested.forEach(weld);
+}
+
+/* ---------------------------------------------------------------------- fur */
+
+/* Hair, grown on whatever has just been welded: the same skin drawn again and
+   again, each time a little further out, with everything between the strands
+   thrown away. Every layer comes from one instanced draw, so a coat costs a
+   call for each part of him and not one for each layer.
+
+   The strands are found from where they are rooted rather than from a texture,
+   because half of him is spheres and a sphere's UVs meet at its poles. */
+const HAIR = { body: 0.0145, head: 0.0055, muzzle: 0.0035, pitch: 0.0038 };
+
+function growFur(dog, mat, layers) {
+  if (!layers) return;
+  const furred = [];
+  dog.traverse((node) => {
+    if (!node.isMesh || node.parent.userData.smooth) return;
+    if ([mat.black, mat.white, mat.muzzle].includes(node.material) || node.userData.skull) furred.push(node);
+  });
+  const coats = new Map();
+  furred.forEach((skin) => {
+    // A mapped part is still a unit sphere stretched to shape; a welded one is
+    // already the size it is.
+    const size = (skin.scale.x + skin.scale.y + skin.scale.z) / 3;
+    const key = `${skin.material.uuid}:${size.toFixed(3)}`;
+    if (!coats.has(key)) {
+      const hair = skin.material.clone();
+      const length = (skin.material === mat.muzzle ? HAIR.muzzle : skin.userData.skull ? HAIR.head : HAIR.body) / size;
+      // Trimmed short of the eyes, on the one part of him that has any.
+      const trim = skin.userData.skull ? 0.26 : 0;
+      hair.onBeforeCompile = (shader) => combThrough(shader, { layers, length, trim, density: size / HAIR.pitch });
+      hair.customProgramCacheKey = () => "fur";
+      coats.set(key, hair);
+    }
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = skin.geometry.index;
+    Object.entries(skin.geometry.attributes).forEach(([name, attribute]) => geometry.setAttribute(name, attribute));
+    geometry.instanceCount = layers;
+    const coat = new THREE.Mesh(geometry, coats.get(key));
+    coat.layers.set(UNREFLECTED);
+    skin.add(coat);
+  });
+}
+
+function combThrough(shader, { layers, length, density, trim }) {
+  shader.uniforms.furLayers = { value: layers };
+  shader.uniforms.furLength = { value: length };
+  shader.uniforms.furDensity = { value: density };
+  shader.uniforms.furTrim = { value: trim };
+  shader.uniforms.furEye = { value: seat(EYES.yaw, EYES.pitch).normalize() };
+  shader.vertexShader = shader.vertexShader
+    .replace("#include <common>", `#include <common>
+      uniform float furLayers;
+      uniform float furLength;
+      varying vec3 vRoot;
+      varying float vUp;`)
+    // Out along the skin, and falling a little further the longer it gets.
+    .replace("#include <begin_vertex>", `#include <begin_vertex>
+      vRoot = position;
+      vUp = ( float( gl_InstanceID ) + 1.0 ) / furLayers;
+      transformed += ( normalize( objectNormal ) - vec3( 0.0, 0.75 * vUp, 0.0 ) ) * furLength * vUp;`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace("#include <common>", `#include <common>
+      uniform float furDensity;
+      uniform float furTrim;
+      uniform vec3 furEye;
+      varying vec3 vRoot;
+      varying float vUp;`)
+    .replace("#include <map_fragment>", `#include <map_fragment>
+      vec3 strand = vRoot * furDensity;
+      vec3 seed = fract( floor( strand ) * vec3( 0.1031, 0.1130, 0.0973 ) );
+      seed += dot( seed, seed.yzx + 33.33 );
+      float reach = 0.3 + 0.7 * fract( ( seed.x + seed.y ) * seed.z );
+      vec3 brow = normalize( vRoot );
+      reach *= smoothstep( 0.55, 1.0, distance( vec3( abs( brow.x ), brow.yz ), furEye ) / max( furTrim, 1e-4 ) );
+      if ( vUp > reach || length( fract( strand ) - 0.5 ) > 0.66 - 0.42 * vUp / reach ) discard;
+      // Dark at the root, where the light does not get to.
+      diffuseColor.rgb = diffuseColor.rgb * ( 0.5 + 0.62 * vUp ) + 0.016 * vUp * reach;`);
 }
 
 /* ---------------------------------------------------------------------- ear */
@@ -357,6 +413,7 @@ function buildEar(side, mat) {
   // taken face on.
   const pivot = new THREE.Group();
   pivot.userData.pivot = true;
+  pivot.userData.smooth = true;
   pivot.position.copy(seat(side * 42, 58, 0.86));
   pivot.rotation.order = "YXZ";
   pivot.rotation.y = side * 0.60;
@@ -379,8 +436,8 @@ function buildEar(side, mat) {
 function buildEye(yaw, mat) {
   const group = new THREE.Group();
   group.userData.pivot = true;
-  const pitch = 3;
-  group.position.copy(seat(yaw, pitch, 0.86));
+  const { pitch } = EYES;
+  group.position.copy(seat(yaw, pitch, 0.9));
   group.rotation.order = "YXZ";
   group.rotation.y = rad(yaw);
   group.rotation.x = rad(-pitch);
@@ -422,6 +479,7 @@ function buildHead(mat) {
   const head = new THREE.Group();
 
   const skull = blob(mat.head, [0, 0, 0], [SKULL.rx, SKULL.ry, SKULL.rz], { segments: 40 });
+  skull.userData.skull = true;
   head.add(skull);
 
   // The occiput — the bump at the back of a collie's skull — and the cheeks.
@@ -481,8 +539,8 @@ function buildHead(mat) {
   head.add(jaw);
 
   /* --------------------------------------------------------------- the eyes */
-  const eyeLeft = buildEye(24, mat);
-  const eyeRight = buildEye(-24, mat);
+  const eyeLeft = buildEye(EYES.yaw, mat);
+  const eyeRight = buildEye(-EYES.yaw, mat);
   head.add(eyeLeft, eyeRight);
 
   /* --------------------------------------------------------------- the ears */
@@ -657,7 +715,7 @@ function buildDog(mat) {
 
   torso.add(blob(mat.black, [0, -0.010, 0.000], [0.152, 0.158, 0.158], { segments: 28 }));
   torso.add(blob(mat.black, [0, 0.170, 0.036], [0.150, 0.156, 0.150], { segments: 30 }));
-  torso.add(blob(mat.black, [0, 0.290, 0.030], [0.128, 0.078, 0.120], { segments: 24 }));
+  torso.add(blob(mat.black, [0, 0.290, 0.018], [0.126, 0.078, 0.108], { segments: 24 }));
   for (const side of [-1, 1]) {
     torso.add(blob(mat.black, [side * 0.104, 0.205, 0.046], [0.062, 0.090, 0.100], { segments: 20 }));
   }
@@ -682,7 +740,7 @@ function buildDog(mat) {
   neck.add(blob(mat.black, [0, 0.045, -0.042], [0.078, 0.090, 0.050], { segments: 20 }));
   // The ruff, which on a collie sits like a collar of its own under the real
   // one: a skirt of fur round the base of the neck, not a ring on the chest.
-  const skirt = ruffSkirt(mat.white, { rTop: 0.098, rBottom: 0.152, top: 0.030, bottom: -0.088, scallops: 13, depth: 0.085 });
+  const skirt = ruffSkirt(mat.white, { rTop: 0.098, rBottom: 0.120, top: 0.030, bottom: -0.110, scallops: 9, depth: 0.1 });
   skirt.position.set(0, 0, 0.004);
   skirt.rotation.x = -0.16;
   neck.add(skirt);
@@ -710,33 +768,32 @@ function buildDog(mat) {
 
 /* --------------------------------------------------------------------- dais */
 
-function buildDais(mat) {
+function buildDais() {
   const group = new THREE.Group();
   const shared = materials();
 
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(DAIS_RADIUS, DAIS_RADIUS + 0.05, DAIS_HEIGHT - 0.06, 48), shared.darkMarble);
-  drum.position.y = (DAIS_HEIGHT - 0.06) / 2;
-  drum.receiveShadow = true;
-
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(DAIS_RADIUS + 0.03, DAIS_RADIUS + 0.03, 0.06, 48), shared.marble);
-  top.position.y = DAIS_HEIGHT - 0.03;
-  top.receiveShadow = true;
-
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(DAIS_RADIUS + 0.032, 0.012, 8, 60), shared.brass);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = DAIS_HEIGHT - 0.062;
+  // Cut like the plinths: a drum of lacquer on a recessed foot, with one line of
+  // light let into it, and honed stone for him to sit on.
+  const foot = standing(circle(DAIS_RADIUS - 0.07, 72), 0.06, 0.002);
+  const drum = standing(circle(DAIS_RADIUS, 72), DAIS_HEIGHT - 0.05 - 0.075, 0.012).translate(0, 0.05, 0);
+  const body = new THREE.Mesh(fuse([[foot], [drum]]), shared.lacquer);
+  const line = new THREE.Mesh(standing(circle(DAIS_RADIUS - 0.004, 72), 0.012, 0.001), teamLine(PALETTE.cobaltBright));
+  line.position.y = DAIS_HEIGHT - 0.076;
+  const top = new THREE.Mesh(standing(circle(DAIS_RADIUS, 72), 0.065, 0.014), shared.stone);
+  top.position.y = DAIS_HEIGHT - 0.065;
+  [body, top].forEach((mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; });
 
   const plate = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.60, 0.15),
+    // Bent to the drum it is screwed to.
+    new THREE.CylinderGeometry(DAIS_RADIUS + 0.004, DAIS_RADIUS + 0.004, 0.17, 24, 1, true, -0.42, 0.84),
     new THREE.MeshStandardMaterial({
-      map: nameplateTexture({ title: "Tucker", sub: "League Mascot", accent: "#f2c14a" }),
-      metalness: 0.28, roughness: 0.32, envMap: shared.envMap, envMapIntensity: 1.1
+      map: nameplateTexture({ title: "Tucker", sub: "League Mascot" }),
+      metalness: 0.42, roughness: 0.36, envMap: shared.envMap, envMapIntensity: 0.9
     })
   );
-  plate.position.set(0, DAIS_HEIGHT - 0.20, DAIS_RADIUS + 0.035);
-  plate.rotation.x = -0.06;
+  plate.position.y = DAIS_HEIGHT - 0.215;
 
-  group.add(drum, top, rim, plate);
+  group.add(body, line, top, plate);
   return group;
 }
 
@@ -827,7 +884,7 @@ export function buildTucker({ x = 0, y = 0, z = 0, quality } = {}) {
   // floor is the floor; in the shaft his dais is a shelf like everything else's.
   group.position.set(x, y, z);
 
-  const dais = buildDais(mat);
+  const dais = buildDais();
   group.add(dais);
 
   const stage = new THREE.Group();
@@ -843,6 +900,8 @@ export function buildTucker({ x = 0, y = 0, z = 0, quality } = {}) {
   const bounds = new THREE.Box3().setFromObject(dog);
   const scale = STANDING_HEIGHT / Math.max(0.001, bounds.max.y);
   dog.scale.setScalar(scale);
+  dog.traverse((node) => { node.receiveShadow = true; });
+  growFur(dog, mat, quality ? quality.fur : 0);
 
   const body = new THREE.Group();
   body.add(dog);
@@ -853,7 +912,7 @@ export function buildTucker({ x = 0, y = 0, z = 0, quality } = {}) {
   stage.add(body);
 
   // The dark patch he presses into the top of the dais.
-  const shadow = contactShadow(0.5, 0.6);
+  const shadow = contactShadow(0.9, 0.7);
   stage.add(shadow);
 
   const toy = buildBall(mat);
@@ -863,7 +922,7 @@ export function buildTucker({ x = 0, y = 0, z = 0, quality } = {}) {
 
   // A warm lamp of his own, so he is never the one dim thing in the room. It
   // comes up as you approach and goes out again behind you.
-  const lamp = new THREE.PointLight(0xffd9a8, 0, 3.6, 2);
+  const lamp = new THREE.PointLight(0xffe2c0, 0, 1.9, 2);
   lamp.position.set(0.1, 1.35, 0.7);
   group.add(lamp);
 

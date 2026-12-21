@@ -24,6 +24,8 @@ Green (`--win*`) is only for a win or a positive number, amber (`--caution*`)
 only for a warning or a "not quite". Team colours belong to teams: their card
 headers, badges and chart marks, never the site's own chrome.
 
+In a team locker, brass also marks a division title and the scoring star.
+
 If something is brass and nobody won anything, it is wrong. The same goes for
 red and losing.
 
