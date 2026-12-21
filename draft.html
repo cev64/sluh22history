@@ -6,10 +6,7 @@
   <meta name="description" content="Who holds every pick in next year's draft, after every pick trade." />
   <title>League History · Draft</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <meta name="theme-color" content="#071827" />
+  <meta name="theme-color" content="#070c18" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,129 +16,39 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <script src="pwa.js" defer></script>
   <script src="chat.js" defer></script>
-  <script src="player-card.js?v=2" defer></script>
+  <script src="player-card.js?v=3" defer></script>
+  <link rel="stylesheet" href="theme.css" />
   <style>
     @view-transition { navigation: auto; }
 
-    :root {
-      --ink: #0b1726;
-      --muted: #637083;
-      --line: #dce3eb;
-      --surface: #ffffff;
-      --surface-2: #f5f7fa;
-      --navy: #071827;
-      --navy-2: #102b43;
-      --blue: #1769e0;
-      --blue-2: #0f56bd;
-      --red: #d71920;
-      --gold: #f6b73c;
-      --green: #16834a;
-      --out: #b42318;
-      --out-soft: #fef3f2;
-      --last: #a15c07;
-      --last-soft: #fffaeb;
-      --ok-soft: #ecfdf3;
-    }
-
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      background:
-        repeating-linear-gradient(90deg, transparent 0 149px, rgba(11,23,38,.045) 149px 150px),
-        repeating-linear-gradient(90deg, transparent 0 29px, rgba(11,23,38,.018) 29px 30px),
-        #f0f4f9;
-    }
+    body { margin: 0; min-height: 100vh; }
     button, select { font: inherit; }
     button { cursor: pointer; }
 
-    /* ---- Header: the same bar as the season pages ---- */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(7, 24, 39, .96);
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      color: #fff;
-    }
-    .topbar-inner {
-      width: min(1220px, calc(100% - 32px)); margin: 0 auto; min-height: 72px;
-      display: flex; align-items: center; justify-content: space-between; gap: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
-    .brand-mark { width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto; }
-    .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .brand-copy { min-width: 0; }
-    .brand-kicker {
-      display: block; font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
-      color: #9eb0c1; font-weight: 800; margin-bottom: 2px;
-    }
-    .brand-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; font-weight: 800; }
-    .year-control { display: flex; align-items: center; gap: 10px; color: #c9d5df; font-size: 13px; font-weight: 700; }
-    .year-control select {
-      appearance: none; color: #fff; background: #16324a;
-      border: 1px solid rgba(255,255,255,.16); border-radius: 10px;
-      padding: 10px 38px 10px 14px; font-weight: 800; outline: none;
-      background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%);
-      background-position: calc(100% - 16px) 16px, calc(100% - 11px) 16px;
-      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
-    }
-    .topbar-trophy {
-      margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
-      padding: 9px 13px; border: 1px solid rgba(246, 183, 60, .45); border-radius: 10px;
-      background: rgba(246, 183, 60, .12); color: #fff; font-size: 13px; font-weight: 800;
-      text-decoration: none; white-space: nowrap;
-    }
-    .topbar-trophy:hover { background: rgba(246, 183, 60, .22); border-color: rgba(246, 183, 60, .7); }
-    .topbar-trophy + .year-control { margin-left: 0; }
+    /* ---- The sidebar's contents: the counts, then the rules ---- */
+    .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px 32px; align-items: start; }
+    .hero-title { display: flex; flex-direction: column; gap: 10px; }
+    .hero-counts { display: flex; margin-top: 4px; border: 1px solid var(--lacquer-line); border-radius: var(--r-m); }
+    .hero-count { flex: 1 1 0; padding: 10px 14px; }
+    .hero-count + .hero-count { border-left: 1px solid var(--lacquer-line); }
+    .hero-count strong { display: block; font-family: var(--font-score); font-size: 28px; font-weight: 700; line-height: 1.05; }
+    .hero-count span { color: var(--on-lacquer-2); font-size: 12px; }
 
-    /* ---- Hero: the field, carrying the rules ---- */
-    .hero {
-      position: relative; overflow: hidden; color: #fff; border-bottom: 4px solid var(--red);
-      background:
-        repeating-linear-gradient(90deg, transparent 0 28px, rgba(255,255,255,.075) 28px 30px) 0 34% / 100% 7px no-repeat,
-        repeating-linear-gradient(90deg, transparent 0 28px, rgba(255,255,255,.075) 28px 30px) 0 68% / 100% 7px no-repeat,
-        repeating-linear-gradient(90deg, transparent 0 149px, rgba(255,255,255,.055) 149px 150px),
-        repeating-linear-gradient(90deg, transparent 0 29px, rgba(255,255,255,.022) 29px 30px),
-        rgba(7, 24, 39, .98);
-    }
-    .hero-inner {
-      position: relative; z-index: 1; width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 28px;
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px 32px; align-items: start;
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
-      padding: 5px 12px 5px 9px; border-radius: 999px;
-      background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22);
-      font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
-    }
-    .hero-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
-    .hero-title { display: flex; flex-direction: column; gap: 12px; }
-    .hero h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); }
-    .hero-title p { margin: 0; max-width: 40ch; color: rgba(255,255,255,.72); font-size: 14.5px; line-height: 1.45; }
-    .hero-counts { display: flex; gap: 10px; flex-wrap: wrap; }
-    .hero-count {
-      flex: 1 1 0; min-width: 120px; padding: 10px 14px; border-radius: 12px;
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-    }
-    .hero-count strong { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
-    .hero-count span { color: #aebdca; font-size: 12px; font-weight: 600; }
-
-    .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .rules { margin: 0; padding: 0; list-style: none; }
     .rules li {
-      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start;
-      padding: 12px 14px; border-radius: 12px;
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-      font-size: 13.5px; line-height: 1.45; color: rgba(255,255,255,.82);
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; padding: 13px 0;
+      border-top: 1px solid var(--lacquer-line); font-size: 13px; line-height: 1.45; color: var(--on-lacquer-2);
     }
-    .rules li strong { color: #fff; display: block; font-size: 14px; margin-bottom: 1px; }
+    .rules li strong { display: block; margin-bottom: 2px; color: var(--on-lacquer); font-size: 14px; font-weight: 600; }
     .rules .rule-mark {
-      width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
-      font-size: 13px; font-weight: 900; background: rgba(255,255,255,.12);
+      height: 26px; border-radius: var(--r-s); display: grid; place-items: center; white-space: nowrap;
+      font-family: var(--font-score); font-size: 15px; font-weight: 700; line-height: 1;
+      --mark: var(--on-lacquer); color: var(--mark); background: color-mix(in srgb, var(--mark) 14%, var(--lacquer));
     }
-    .rules .rule-out .rule-mark { background: rgba(240, 68, 56, .28); color: #ffd7d3; }
 
     /* ---- Toolbar ---- */
-    main { width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 60px; }
+    main { width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 0 0 60px; }   /* the nav's sentinel is the space above it */
     /* The capsule sits inside main, which already sets the page's width. */
     main .season-nav, main .sn-sentinel { width: 100%; }
     main .sn-sentinel:first-child { height: 0; }
@@ -149,17 +56,18 @@
 
     /* Phones: one team at a time, picked here. Wider screens show them all,
        so the picker and the hiding only exist inside the phone query. */
-    .kp-team-pick { display: none; }
+    .kp-team-pick { position: relative; display: none; }
     .kp-team-pick select {
-      width: 100%; appearance: none; -webkit-appearance: none;
-      padding: 11px 40px 11px 14px; border-radius: 12px;
-      border: 1px solid var(--line-2, #d5dae1); background-color: #fff; color: var(--ink);
-      font-size: 15px; font-weight: 700; box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
-      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%;
-      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+      width: 100%; min-height: 46px; appearance: none; -webkit-appearance: none; padding: 0 40px 0 14px;
+      border: 1px solid var(--line-2); border-radius: var(--r-m); color: var(--ink); box-shadow: var(--shadow-1);
+      background: var(--surface);
+      font-size: 16px; font-weight: 600; text-overflow: ellipsis;
     }
-    .kp-team-pick select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .kp-team-pick::after {
+      content: ""; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+      border: solid var(--ink-3); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); pointer-events: none;
+    }
+    .kp-team-pick select:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
     .kp-team-row { display: none; }
 
     /* The rules behind an "i" dot, in the popover the standings use. */
@@ -172,37 +80,33 @@
     }
     .kp-team-row .why-btn::after { content: ""; position: absolute; inset: -11px; }
     .why-pop {
-      position: fixed; z-index: 90; width: max-content; max-width: min(320px, calc(100vw - 24px));
-      background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
-      box-shadow: 0 18px 44px rgba(7, 24, 39, .24); padding: 13px 15px;
+      position: fixed; z-index: 90; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 13px 15px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--shadow-2);
     }
-    .why-head {
-      font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-      padding-bottom: 9px; margin-bottom: 11px; border-bottom: 1px solid var(--line);
-    }
+    .why-head { padding-bottom: 9px; margin-bottom: 11px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
     .why-entry + .why-entry { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
-    .why-pop h4 { margin: 0 0 4px; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--blue-2); }
-    .why-entry.out h4 { color: var(--out); }
-    .why-entry.last h4 { color: var(--last); }
-    .why-pop p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
-
-    /* ---- Rounds, by what a pick there means for keeping the player ---- */
-    .tier-keeper { --tier-soft: var(--last-soft); --tier-ink: var(--last); --tier-edge: #fedf89; }
-    .tier-early  { --tier-soft: var(--out-soft);  --tier-ink: var(--out);  --tier-edge: #fecdca; }
-    .tier-open   { --tier-soft: var(--ok-soft);   --tier-ink: var(--green); --tier-edge: #abefc6; }
-    .rules li[class*="tier-"] .rule-mark { width: auto; min-width: 28px; padding: 0 7px; background: var(--tier-soft); color: var(--tier-ink); }
-    .rules .rule-trade .rule-mark { background: rgba(23, 105, 224, .3); color: #d6e4ff; }
+    .why-pop h4 { margin: 0 0 3px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+    .why-entry.out h4 { color: var(--cellar-ink); }
+    .why-entry.last h4 { color: var(--ink-2); }
+    .why-pop p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 
     .team-badge {
-      width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 10px;
-      font-size: 18px; color: #fff; background: var(--team-color, var(--navy-2)); flex: 0 0 auto;
+      width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: var(--r-m);
+      font-size: 18px; color: var(--surface); background: var(--team-color, var(--lacquer-3)); flex: 0 0 auto;
     }
-    .team-badge:has(.team-logo) { background: #fff; box-shadow: inset 0 0 0 1.5px var(--team-color, #667); }
-    .team-badge .team-logo { width: 82%; height: 82%; object-fit: contain; }
+
+    /* ---- Rounds, by what a pick there means for keeping the player:
+       silver where the keepers sit, red for can't, green for can ---- */
+    .tier-keeper { --tier-soft: var(--surface-3); --tier-ink: var(--ink-2); --tier-edge: var(--line-2); }
+    .tier-early  { --tier-soft: var(--cellar-soft); --tier-ink: var(--cellar-ink); --tier-edge: var(--cellar-line); }
+    .tier-open   { --tier-soft: var(--win-soft); --tier-ink: var(--win); --tier-edge: var(--win-line); }
+    .rules .tier-early .rule-mark { --mark: var(--cellar-bright); }
+    .rules .tier-open .rule-mark { --mark: var(--win-bright); }
+    .rules .rule-trade .rule-mark { --mark: var(--cobalt-bright); }
 
     .dt-view[hidden] { display: none; }
-    .dt-status { padding: 40px 0; text-align: center; color: var(--muted); }
-    .dt-note { margin: 18px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; max-width: 80ch; }
+    .dt-status { padding: 40px 0; text-align: center; color: var(--ink-3); }
+    .dt-note { margin: 18px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.5; max-width: 80ch; }
 
     /* ---- The board: a column per team, a row per round, and in each cell
        the picks that team holds in that round. ---- */
@@ -210,36 +114,33 @@
     .db-grid { display: grid; grid-template-columns: 58px repeat(var(--cols, 10), minmax(0, 1fr)); }
     .db-corner {
       display: grid; place-items: end center; padding-bottom: 12px;
-      font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3, #8a94a6);
+      font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3);
     }
     .db-head {
       position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
-      padding: 15px 5px 12px; border: 0; border-left: 1px solid var(--line); background: #fff;
+      padding: 15px 5px 12px; border: 0; border-left: 1px solid var(--line); background: var(--surface);
       text-align: center; color: var(--ink); transition: background .2s ease;
     }
-    .db-head::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--team-color, var(--navy-2)); }
+    .db-head::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--team-color, var(--lacquer-3)); }
     @media (hover: hover) { .db-head:hover { background: var(--surface-2); } }
-    .db-head:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-    .db-head .team-badge { width: 40px; height: 40px; }
-    .db-head-init { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: .04em; }
-    .db-head-rec { margin-top: -3px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    :is(.db-head, .pk):focus-visible { outline: 2px solid var(--cobalt); outline-offset: -2px; }
+    .db-head-init { font-family: var(--font-score); font-weight: 700; font-size: 20px; line-height: 1; }
+    .db-head-rec { margin-top: -3px; font-size: 11px; color: var(--ink-3); }
 
     .db-tier {
-      grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 14px 7px;
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 9px 14px 8px;
       background: var(--surface-2); border-top: 1px solid var(--line);
-      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #8a94a6);
+      font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3);
     }
-    .db-tier::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--tier-ink); flex: 0 0 auto; }
-    .db-tier b { color: var(--tier-ink); font-weight: 800; }
-    .db-tier span:last-child { margin-left: auto; letter-spacing: .04em; }
+    .db-tier b, .tp-head b { color: var(--tier-ink); font-weight: 700; }
+    .db-tier span:last-child { margin-left: auto; }
 
     .db-round {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       border-top: 1px solid var(--tier-edge); background: var(--tier-soft); color: var(--tier-ink);
-      box-shadow: inset 3px 0 0 var(--tier-ink);
     }
-    .db-round strong { font-size: 17px; font-weight: 800; line-height: 1; }
-    .db-round small { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; opacity: .8; }
+    .db-round strong { font-family: var(--font-score); font-size: 19px; font-weight: 700; line-height: 1; }
+    .db-round small { font-size: 10px; font-weight: 600; line-height: 1; }
     .db-cell {
       min-width: 0; min-height: 48px; padding: 5px 4px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
       border-top: 1px solid var(--line); border-left: 1px solid var(--line); transition: background .2s ease, opacity .2s ease;
@@ -249,181 +150,150 @@
        team's picks sit plain; one that came in a trade is blue; a round a
        team has traded away leaves its cell empty, as on the sheet. */
     .pk {
-      min-width: 0; display: flex; align-items: center; gap: 5px; padding: 4px 5px; border-radius: 8px;
+      min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 5px; border-radius: var(--r-s);
       border: 1px solid transparent; background: none; color: var(--ink); font-size: 12px; font-weight: 600; text-align: left;
       transition: background .2s ease, border-color .2s ease, opacity .2s ease, transform .15s ease;
     }
     .pk:active { transform: scale(.96); }
-    .pk:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
     @media (hover: hover) { .pk.own:hover { background: var(--surface-2); border-color: var(--line); } }
     .pk-logo { width: 21px; height: 21px; object-fit: contain; flex: 0 0 auto; }
     .pk-emoji { width: 22px; flex: 0 0 auto; text-align: center; font-size: 15px; line-height: 22px; }
     .pk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .db-grid .pk-name { font-weight: 800; letter-spacing: .04em; }
     .pk-txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
-    .pk-no { font-size: 10px; font-weight: 700; letter-spacing: .02em; color: var(--ink-3, #8a94a6); }
-    .pk.via .pk-no { color: inherit; opacity: .75; }
-    .tr-gets .pk-no { margin-left: 4px; }
-    .pk.via { background: var(--accent-soft, #edf3ff); border-color: #c7d7fe; color: var(--accent-ink, #0f56bd); font-weight: 700; }
-    .pk-arrow { flex: 0 0 auto; font-size: 11px; }
+    .pk-no { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+    .pk.via { background: var(--cobalt-soft); border-color: var(--cobalt-line); color: var(--cobalt-ink); }
+    .pk.via .pk-no { color: inherit; }
+    .pk-arrow { flex: 0 0 auto; width: 24px; text-align: center; color: var(--cobalt-ink); font-size: 15px; }
 
     /* One team picked out: its column lit, every pick it holds or started
        with lit wherever it is, the rest faded back. */
     .db-grid.focused .db-cell .pk:not(.hl) { opacity: .32; }
     .db-grid.focused .db-head:not(.hl) { opacity: .5; }
-    .db-grid.focused .db-cell.hl { background: rgba(23, 105, 224, .045); }
-    .db-grid .db-head.hl { background: var(--accent-soft, #edf3ff); opacity: 1; }
+    .db-grid.focused .db-cell.hl { background: color-mix(in srgb, var(--cobalt) 5%, transparent); }
+    .db-grid .db-head.hl { background: var(--cobalt-soft); opacity: 1; }
 
     /* Phone-width boards: logos alone, centred, so ten columns still fit. */
     @container (max-width: 600px) {
       .db-grid .pk { justify-content: center; padding: 4px 2px; }
-      .db-grid .pk-name, .db-grid .pk-arrow { display: none; }
-      .db-grid .pk-no { display: none; }
+      .db-grid :is(.pk-name, .pk-no) { display: none; }
     }
 
     /* ---- Teams: each team's picks, round by round ---- */
     .dt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     .dt-team { overflow: hidden; }
-    .dt-team .card-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .dt-team .card-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
+    /* design.css lets a card head wrap on phones (and wins on specificity);
+       this one keeps the tally beside the name, which ellipses instead. */
     body:not(#_) .dt-team .card-head { flex-wrap: nowrap; }
     .dt-team .card-head > div { min-width: 0; flex: 1 1 auto; }
-    .dt-team .card-head h3 { margin: 0; font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dt-team .card-head .owner { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 3px; }
-    .dt-tally { margin-left: auto; text-align: right; flex: 0 0 auto; white-space: nowrap; font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.35; }
-    .dt-tally strong { color: var(--ink); font-size: 15px; }
+    body:not(#_) .dt-team .card-head h3 {
+      display: block; margin: 0; font-family: var(--font-score); font-size: 22px; font-weight: 700; letter-spacing: 0; line-height: 1.15;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dt-team .card-head .owner { display: block; margin-top: 1px; color: var(--ink-3); font-size: 12px; }
+    .dt-team .card-head .dt-tally { flex: 0 0 auto; margin-left: auto; text-align: right; white-space: nowrap; font-size: 12px; color: var(--ink-3); line-height: 1.35; }
+    .dt-team .dt-tally strong { color: var(--ink); font-family: var(--font-score); font-size: 18px; font-weight: 700; line-height: 1; }
     .tp-group { margin: 0; padding: 0; list-style: none; }
     .tp-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 16px 7px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 16px 8px;
       background: var(--surface-2); border-top: 1px solid var(--line);
-      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #8a94a6);
+      font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3);
     }
-    .tp-head b { color: var(--tier-ink); font-weight: 800; }
     .tp-row {
       display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: center;
       padding: 8px 16px; border-top: 1px solid var(--line);
     }
     .tp-rd {
-      padding: 3px 0; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .02em;
-      background: var(--tier-soft); color: var(--tier-ink); box-shadow: inset 0 0 0 1px var(--tier-edge);
+      padding: 3px 0; border-radius: var(--r-s); text-align: center; font-size: 11px; font-weight: 600;
+      background: var(--tier-soft); color: var(--tier-ink);
     }
     .tp-what { min-width: 0; display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
     .tp-what span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tp-what small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
-    .tp-row.via .tp-what { color: var(--accent-ink, #0f56bd); }
+    .tp-row.via .tp-what { color: var(--cobalt-ink); }
     .tp-tag {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
-      background: var(--surface-2); color: var(--ink-2, #475467); border: 1px solid var(--line);
+      padding: 3px 9px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; white-space: nowrap;
+      background: var(--surface-3); color: var(--ink-2);
     }
-    .tp-row.via .tp-tag { background: var(--accent-soft, #edf3ff); color: var(--accent-ink, #0f56bd); border-color: #c7d7fe; }
+    .tp-row.via .tp-tag { background: var(--cobalt-soft); color: var(--cobalt-ink); }
 
     /* ---- Trades ---- */
     .tr-list { display: grid; gap: 16px; }
     .tr-card { overflow: hidden; }
     .tr-card .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; }
-    .tr-card .card-head h3 { margin: 0; font-size: 20px; }
-    .tr-date { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-    .tr-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--line); }
-    .tr-side { padding: 12px 16px 14px; border-left: 1px solid var(--line); margin-left: -1px; }
-    .tr-who { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .tr-who .team-badge { width: 32px; height: 32px; font-size: 15px; border-radius: 9px; }
-    .tr-who strong { display: block; font-size: 14px; }
-    .tr-who small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .tr-card .card-head h3 { margin: 0; }
+    .tr-date { white-space: nowrap; }
+    .tr-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .tr-side { padding: 14px 16px; border-left: 1px solid var(--line); margin-left: -1px; }
+    .tr-who { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+    .tr-who .team-badge { width: 32px; height: 32px; font-size: 15px; }
+    .tr-who strong { display: block; font-size: 14px; font-weight: 600; }
+    .tr-who small { display: block; font-size: 12px; color: var(--ink-3); }
     .tr-gets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tr-gets .pk { cursor: default; }
-    .tr-gets .pk b { font-weight: 800; margin-right: 1px; }
-    .tr-note { margin: 0; padding: 11px 16px 13px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2, #475467); background: var(--surface-2); }
+    .tr-gets .pk { cursor: default; padding-right: 8px; }
+    .tr-gets .pk b { font-weight: 700; }
+    .tr-gets .pk-no { margin-left: 2px; }
+    .tr-note { margin: 0; padding: 11px 16px 13px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); background: var(--surface-2); }
     .tr-empty { padding: 34px 20px; text-align: center; }
     .tr-empty-mark {
-      width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 14px; display: grid; place-items: center;
-      background: var(--accent-soft, #edf3ff); color: var(--accent-ink, #0f56bd); font-size: 22px; font-weight: 800;
+      width: 46px; height: 46px; margin: 0 auto 12px; border-radius: var(--r-m); display: grid; place-items: center;
+      background: var(--lacquer); color: var(--on-lacquer); font-size: 22px;
     }
-    .tr-empty h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 22px; text-transform: uppercase; letter-spacing: .03em; }
-    .tr-empty p { margin: 0 auto; max-width: 44ch; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .tr-empty h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; font-weight: 750; letter-spacing: -.015em; }
+    .tr-empty p { margin: 0 auto; max-width: 44ch; color: var(--ink-3); font-size: 13.5px; line-height: 1.5; }
 
     /* The pick popover reuses the rules' box. */
-    .why-pop .pp-row { display: flex; align-items: center; gap: 9px; margin-top: 8px; font-size: 13px; }
-    .why-pop .pp-row:first-of-type { margin-top: 0; }
+    .why-pop .pp-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; font-size: 13px; }
     .why-pop .pp-row .pk-logo, .why-pop .pp-row .pk-emoji { width: 24px; height: 24px; }
-    .why-pop .pp-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-    .why-pop .pp-tier { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--tier-ink); font-weight: 600; }
+    .why-pop .pp-row small { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .why-pop .pp-tier { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; color: var(--tier-ink); }
 
     @media (max-width: 1100px) { .dt-grid { grid-template-columns: minmax(0, 1fr); } }
-
-    @media (max-width: 860px) {
-      .hero-inner { grid-template-columns: minmax(0, 1fr); }
+    /* a small tablet's column has just room for a logo and the initials */
+    @media (min-width: 701px) and (max-width: 860px) {
+      .db-grid .pk { gap: 3px; padding-left: 3px; padding-right: 2px; }
+      .db-grid .pk-logo { width: 17px; height: 17px; }
     }
+    @media (max-width: 860px) { .hero-inner { grid-template-columns: minmax(0, 1fr); } }
 
     @media (max-width: 700px) {
-      .topbar-inner, .hero-inner { width: min(100% - 24px, 1220px); }
-      main { width: min(100% - 32px, 1220px); }
-      .topbar-inner { min-height: 56px; gap: 8px; }
-      .brand-mark { width: 36px; height: 36px; }
-      .brand-kicker { display: none; }
-      .year-control > span { display: none; }
-      .year-control select { padding: 7px 27px 7px 9px; font-size: 12px; background-position: calc(100% - 14px) 12px, calc(100% - 9px) 12px; }
-      .topbar-trophy { padding: 6px 9px; gap: 5px; font-size: 11.5px; border-radius: 9px; }
-      .hero { display: none; }
       main { padding-top: 16px; }
-      .kp-team-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 0; }
+      .kp-team-row { display: flex; align-items: center; gap: 10px; width: 100%; }
       #dtNav { margin-bottom: 12px; }
       .kp-team-pick { display: block; flex: 1 1 auto; min-width: 0; }
       .dt-team.kp-off { display: none; }
 
       /* The whole board on one screen: logos only, a sliver for the round. */
       .db-grid { grid-template-columns: 26px repeat(var(--cols, 10), minmax(0, 1fr)); }
-      .db-corner { padding-bottom: 8px; font-size: 8.5px; letter-spacing: .04em; }
+      .db-corner { padding-bottom: 8px; font-size: 9.5px; letter-spacing: 0; }
       .db-head { padding: 9px 0 7px; gap: 0; }
-      .db-head .team-badge { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
+      .db-head .team-badge { width: 28px; height: 28px; font-size: 14px; }
       .db-head-init, .db-head-rec { display: none; }
-      .db-tier { padding: 6px 8px 5px; font-size: 10px; letter-spacing: .05em; }
-      .db-round strong { font-size: 13px; }
+      .db-tier { padding: 8px 10px 7px; }
+      .db-round strong { font-size: 15px; }
       .db-round small { display: none; }
-      .db-cell { min-height: 38px; padding: 4px 1px; gap: 3px; align-items: center; }
-      .db-grid .pk { padding: 3px; border-radius: 7px; }
-      .db-grid .pk-logo { width: 21px; height: 21px; }
+      .db-cell { min-height: 40px; padding: 4px 1px; gap: 3px; align-items: center; }
+      .db-grid .pk { position: relative; padding: 3px; }
+      .db-grid .pk::after { content: ""; position: absolute; inset: -2px -4px; }   /* the whole cell takes the tap */
 
       .dt-team .card-head { padding: 12px; }
-      body:not(#_) .dt-team .card-head h3 { font-size: 18px; }
+      body:not(#_) .dt-team .card-head h3 { font-size: 20px; }
       .tp-head { padding-left: 12px; padding-right: 12px; }
-      .tp-row { padding: 8px 12px; gap: 10px; grid-template-columns: 42px minmax(0, 1fr) auto; }
-      .tr-side { padding: 12px; }
+      .tp-row { padding: 9px 12px; gap: 10px; grid-template-columns: 42px minmax(0, 1fr) auto; }
+      .tr-side { padding: 13px 12px; }
     }
     @media (max-width: 374px) {
-      .topbar-trophy { font-size: 0; gap: 0; padding: 6px 8px; }
-      .topbar-trophy span { font-size: 14px; }
       .db-grid { grid-template-columns: 22px repeat(var(--cols, 10), minmax(0, 1fr)); }
-      .db-head .team-badge, .db-grid .pk-logo { width: 24px; height: 24px; }
+      .db-head .team-badge { width: 24px; height: 24px; }
       .db-grid .pk-logo { width: 20px; height: 20px; }
     }
 
-    /* ---- Desktop: the header and hero become the navy sidebar ---- */
+    /* the hero is the sidebar here (design.css) */
     @media (min-width: 1200px) {
-      :root { --side: 340px; --topbar-h: 124px; }
-      body { padding-left: var(--side); }
-      .topbar { position: fixed; top: 0; left: 0; width: var(--side); border-right: 4px solid var(--red); }
-      .topbar-inner {
-        width: auto; min-height: var(--topbar-h); padding: 14px 18px 14px 20px;
-        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; row-gap: 12px; column-gap: 10px;
-      }
-      .topbar .brand { grid-column: 1; grid-row: 1; }
-      .topbar .year-control { grid-column: 2; grid-row: 1; }
-      .topbar .year-control > span { display: none; }
-      .topbar .brand-title { font-size: 17px; }
-      .topbar .brand-kicker { white-space: nowrap; letter-spacing: .16em; }
-      .topbar-trophy { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: center; }
-      .hero {
-        position: fixed; top: var(--topbar-h); bottom: 0; left: 0; z-index: 30;
-        width: var(--side); overflow-y: auto; overscroll-behavior: contain;
-        border-bottom: 0; border-right: 4px solid var(--red); scrollbar-width: none;
-      }
-      .hero::-webkit-scrollbar { display: none; }
-      .hero-inner { width: auto; margin: 0; padding: 26px 20px 28px; grid-template-columns: minmax(0, 1fr); }
-      .hero h1 { font-size: 38px; }
-      main { width: min(1220px, calc(100% - 48px)); padding-top: 26px; }
+      main { width: min(1220px, calc(100% - 48px)); }
     }
   </style>
-  <link rel="stylesheet" href="ui.css?v=2" />
-  <link rel="stylesheet" href="design.css?v=2" />
+  <link rel="stylesheet" href="ui.css?v=3" />
+  <link rel="stylesheet" href="design.css?v=3" />
   <link rel="stylesheet" href="chat.css" />
   <script src="ui.js"></script>
   <script src="team-logos.js"></script>
@@ -457,7 +327,7 @@
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero live-hero">
     <div class="hero-inner">
       <div class="hero-title">
         <span class="hero-badge" id="heroBadge">Pick board</span>

@@ -65,7 +65,7 @@
      names, and measured against the top of its own table body, so a
      panel that grows or shrinks above it doesn't count as a move.
      --------------------------------------------------------------- */
-  const UP = "22,131,74", DOWN = "215,25,32";
+  const UP = "--win", DOWN = "--cellar";
   function rowMap(root) {
     const m = new Map();
     root.querySelectorAll("tbody").forEach((tb, ti) => {
@@ -83,11 +83,11 @@
     const m = rowMap(root);
     return m.size ? m : null;
   }
-  function tint(el, rgb) {
+  function tint(el, tone) {
     // fade back to the row's own fill rather than to transparent, so a
     // shaded row (a playoff seed, the champion) doesn't flash at the end
     const rest = getComputedStyle(el).backgroundColor;
-    el.animate([{ backgroundColor: `rgba(${rgb},.16)` }, { backgroundColor: rest }], { duration: 1400, easing: "ease-out" });
+    el.animate([{ backgroundColor: `color-mix(in srgb, var(${tone}) 16%, transparent)` }, { backgroundColor: rest }], { duration: 1400, easing: "ease-out" });
   }
   function shuffleRows(root, before, { wash = true } = {}) {
     if (!before || !root) return false;

@@ -1,0 +1,104 @@
+/* The league's materials. Every page links this, the trophy room included,
+   and every colour, radius, shadow and typeface on the site comes from here.
+
+   The palette is the real trophy: a black lacquer base, cobalt columns, a
+   silver cup and a brass plate. Each material has one job (see DESIGN.md):
+
+     lacquer   the frame: header, sidebar, dark buttons, the hall itself
+     silver    the page, the cards and the hairlines between them
+     cobalt    anything you can press, and the side that won
+     brass     a championship, and nothing else
+     cellar    last place, a loss, an error
+
+   Need a colour that isn't here? Use color-mix() on one that is. */
+
+@font-face { font-family: "League Text"; src: url("fonts/league-text.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "League Condensed"; src: url("fonts/league-condensed.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "League Wide"; src: url("fonts/league-wide.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* The trophy, the medals and the other marks the pages print as emoji, drawn
+   as one set of icons. They take the colour of the text around them (the
+   medals keep their own metal). Only for emoji that stand in for an icon:
+   never on a team's name or on something a person typed. */
+@font-face { font-family: "League Icons"; src: url("fonts/league-icons.woff2") format("woff2"); font-display: block; unicode-range: U+2694, U+2696, U+2B50, U+FE0F, U+1F3AF, U+1F3C5-1F3C6, U+1F4A5, U+1F4A9, U+1F4AF, U+1F4C5, U+1F4C8, U+1F501, U+1F525, U+1F91D, U+1F947-1F949, U+1F9CA, U+1F9F9; }
+
+:root {
+  /* type: one family cut at three widths */
+  --font-body: "League Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "League Wide", "League Text", "Segoe UI", Arial, sans-serif;  /* names a page or a card */
+  --font-score: "League Condensed", "Arial Narrow", sans-serif;                 /* scores, years, big numbers, long team names */
+  --font-icon: "League Icons", var(--font-body);
+
+  /* lacquer */
+  --lacquer: #070c18;
+  --lacquer-2: #0e1628;
+  --lacquer-3: #18233c;
+  --on-lacquer: #eef1f7;
+  --on-lacquer-2: #a3aec4;
+  --on-lacquer-3: #76829b;
+  --lacquer-line: rgba(196, 210, 240, .14);
+  --lacquer-line-2: rgba(196, 210, 240, .28);
+
+  /* silver */
+  --page: #eceef3;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --surface-3: #eceef3;
+  --line: #e0e3ea;
+  --line-2: #cbd0db;
+  --ink: #0b1120;
+  --ink-2: #434c60;
+  --ink-3: #616a7e;
+
+  /* cobalt */
+  --cobalt: #2a4fdc;
+  --cobalt-ink: #2040bd;
+  --cobalt-soft: #eef2fe;
+  --cobalt-line: #c9d4fb;
+  --cobalt-bright: #7f9bff;   /* cobalt on lacquer */
+
+  /* brass */
+  --brass: #c99b3f;
+  --brass-ink: #74520f;
+  --brass-soft: #fbf5e6;
+  --brass-line: #ead7a8;
+  --brass-bright: #efcb78;    /* brass on lacquer */
+
+  /* cellar, and the other signals */
+  --cellar: #c2322c;
+  --cellar-ink: #a32621;
+  --cellar-soft: #fcf0ef;
+  --cellar-line: #f1cdca;
+  --cellar-bright: #ff8a80;
+  --win: #157a3c;
+  --win-soft: #ebf6ef;
+  --win-line: #c3e4cf;
+  --win-bright: #5fd38c;
+  --loss: var(--cellar);
+  --caution: #96590a;
+  --caution-soft: #fdf4e3;
+  --caution-line: #f0d9ae;
+
+  /* shape */
+  --r-s: 6px;       /* tags, small buttons, logos in a row */
+  --r-m: 10px;      /* controls, tiles, games in a bracket */
+  --r-l: 14px;      /* cards and sheets */
+  --r-pill: 999px;
+
+  /* depth */
+  --shadow-1: 0 1px 2px rgba(11, 17, 32, .05);
+  --shadow-2: 0 10px 28px -10px rgba(11, 17, 32, .22), 0 2px 6px rgba(11, 17, 32, .06);
+  --shadow-3: 0 32px 80px -24px rgba(7, 12, 24, .55), 0 10px 28px -12px rgba(7, 12, 24, .28);
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--cobalt);
+
+  /* The crest's engraving: the fine rays that fan out behind the fleur-de-lis.
+     It belongs to the lacquer frame only, behind the cup. */
+  --crest-rays: repeating-conic-gradient(from 0deg at 50% 100%, rgba(127, 155, 255, .10) 0 .35deg, transparent .35deg 6deg);
+  --crest-fade: radial-gradient(90% 90% at 50% 100%, #000 10%, transparent 80%);
+
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* The crest's engraving, for anything that isn't the header or hero */
+.crest-rays { background: var(--crest-rays); -webkit-mask-image: var(--crest-fade); mask-image: var(--crest-fade); }
