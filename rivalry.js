@@ -716,7 +716,7 @@ function rivalryHTML(r) {
     <div class="rv-tiles">${tiles.map((t, i) => `<div class="rv-tile${i === tiles.length - 1 && tiles.length % 2 ? " rv-wide" : ""}"><small>${t.label}</small><strong>${t.value}</strong>${t.meta ? `<span>${t.meta}</span>` : ""}</div>`).join("")}</div>`
     : `<p class="rv-empty">These two managers have never met. Here is how each has fared against the league.</p>`;
 
-  // Tale of the tape: the careers side by side, the better one in blue.
+  // Tale of the tape: the careers side by side, the better one in cobalt.
   const tape = (label, x, y, better) => {
     const cmp = better ? better() : 0;
     return `<div class="rv-tape-row"><b class="${cmp > 0 ? "rv-better" : ""}">${x}</b><small>${label}</small><b class="${cmp < 0 ? "rv-better" : ""}">${y}</b></div>`;
@@ -742,14 +742,14 @@ function rivalryHTML(r) {
      box score (openBox, that season's ids); openRivalry greys out the
      ones without one. */
   const yrTeam = (year, id) => { const s = rivalryModel().season(year); return s && s.teams[id] ? s.teams[id] : null; };
-  const yrBadge = (t) => (t ? `<span class="mini-badge" style="--team-color:${t.color || "#304f91"}">${teamMark(t)}</span>` : '<span class="mini-badge"></span>');
+  const yrBadge = (t) => (t ? `<span class="mini-badge" style="--team-color:${t.color || "var(--lacquer-3)"}">${teamMark(t)}</span>` : '<span class="mini-badge"></span>');
   const meetRow = (m) => {
     const side = (k) => `<span class="rv-mt-side${m.winner === k ? " rv-mt-win" : ""}">
         ${yrBadge(yrTeam(m.year, k === "a" ? m.teamIdA : m.teamIdB))}<span class="rv-mt-name">${rvEsc(k === "a" ? m.teamA : m.teamB)}</span><b>${k === "a" ? m.aText : m.bText}</b>
       </span>`;
     const round = m.kind === "regular" ? `Week ${m.week}` : m.label;
     const when = m.kind === "regular" ? `<span class="rv-mt-when">${round}</span>`
-      : `<span class="rv-mt-when rv-mt-${m.kind === "playoffs" ? "po" : "con"}">${rvEsc(round)}</span>`;
+      : `<span class="rv-mt-when rv-mt-${m.label === "Championship" ? "po rv-mt-title" : m.kind === "playoffs" ? "po" : "con"}">${rvEsc(round)}</span>`;
     // Read winner first, as the app does.
     const [first, second] = m.winner === "b" ? [[m.teamB, m.bText], [m.teamA, m.aText]] : [[m.teamA, m.aText], [m.teamB, m.bText]];
     const said = `${m.year} ${round}: ${first[0]} ${first[1]}, ${second[0]} ${second[1]}${m.winner ? "" : ", a tie"}${m.current ? ". This game" : ""}. Box score`;

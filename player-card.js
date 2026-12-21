@@ -30,36 +30,28 @@
   const CSS = `
   .pc-backdrop {
     position: fixed; inset: 0; z-index: 200;
-    background: rgba(7, 24, 39, .3);
-    opacity: 0; pointer-events: none; transition: opacity .35s cubic-bezier(.22, 1, .36, 1);
-    -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35);
+    background: color-mix(in srgb, var(--lacquer) 55%, transparent);
+    opacity: 0; pointer-events: none; transition: opacity .35s var(--ease);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
   .pc-backdrop.open { opacity: 1; pointer-events: auto; }
 
   .pc {
-    --pc-ink: #0b1726; --pc-muted: #637083; --pc-line: #e3e8ee; --pc-soft: #f5f7fa;
     position: fixed; z-index: 201; left: 50%; top: 50%;
     width: min(900px, calc(100vw - 32px)); max-height: 92vh;
     transform: translate(-50%, -48%) scale(.98); opacity: 0; pointer-events: none;
-    transition: opacity .18s ease, transform .18s ease;
     display: flex; flex-direction: column;
-    /* frosted glass (tokens from ui.css), with a hairline of light on its edge */
-    background: var(--glass-sheet, rgba(240, 244, 249, .76)); border-radius: 24px; overflow: hidden;
-    -webkit-backdrop-filter: blur(34px) saturate(1.9); backdrop-filter: blur(34px) saturate(1.9);
-    box-shadow: var(--sheet-shadow, 0 30px 80px rgba(7, 18, 30, .35));
-    color: var(--pc-ink); font-size: 12px; line-height: 1.35;
+    background: var(--page); border-radius: var(--r-l); overflow: hidden;
+    box-shadow: var(--shadow-3);
+    color: var(--ink); font-size: 13px; line-height: 1.35;
     -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   }
   .pc.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
-  .pc::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 7;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .45);
-  }
   /* Desktop: opens generously with a little spring, closes quickly. (Phones
      keep the sheet curve further down.) */
   @media (min-width: 761px) {
-    .pc { transition: opacity .2s cubic-bezier(.22, 1, .36, 1), transform .25s cubic-bezier(.22, 1, .36, 1); }
-    .pc.open { transition: opacity .3s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.34, 1.4, .64, 1); }
+    .pc { transition: opacity .2s var(--ease), transform .25s var(--ease); }
+    .pc.open { transition: opacity .3s var(--ease), transform .5s var(--spring); }
   }
   .pc *, .pc *::before, .pc *::after { box-sizing: border-box; }
   .pc-scroll { overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
@@ -77,17 +69,16 @@
      way only transforms and opacity change, so nothing is laid out or
      repainted as it goes: the header keeps its full height, its background
      slides up (.pc-hero-bg, clipped by the scroller) with its lower edge
-     travelling exactly with the content while the glass inside it slides
+     travelling exactly with the content while the colour inside it slides
      back down to stay put, and the photo, name and close button glide to
-     their places in the bar as the tags fade. The colour thins towards
-     tinted glass on the way, so the stats show through it. A scroll that
-     comes to rest partway settles to the nearer end (see foldHeader). */
+     their places in the bar as the tags fade. A scroll that comes to rest
+     partway settles to the nearer end (see foldHeader). */
   .pc-hero {
     --p: 0;
     position: sticky; top: 0; z-index: 5;
     display: flex; align-items: center; gap: 16px;
-    padding: 20px 60px 20px 22px;
-    color: #fff;
+    padding: 20px 64px 20px 22px;
+    color: var(--on-lacquer);
     pointer-events: none;   /* the part below the bar lets taps through to the content */
   }
   .pc-hero .pc-close, .pc-hero .pc-back { pointer-events: auto; }
@@ -97,33 +88,17 @@
   }
   .pc-hero-bg { overflow: hidden; }
   /* the shadow the folded bar casts on the stats */
-  .pc-hero-shade { box-shadow: 0 8px 20px -12px rgba(7, 24, 39, .5); opacity: var(--p); }
-  .pc-hero-bg::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-    background: rgba(255, 255, 255, .12);
-  }
+  .pc-hero-shade { box-shadow: var(--shadow-2); opacity: var(--p); }
+  /* The club's colour as enamel over the lacquer. Three quarters is the
+     most of it that still carries white text on the lightest clubs. */
   .pc-hero-glass {
-    position: absolute; inset: 0; overflow: hidden;
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg,
+      color-mix(in srgb, var(--pc-color) 76%, var(--lacquer)) 0%,
+      color-mix(in srgb, var(--pc-color) 60%, var(--lacquer)) 45%,
+      color-mix(in srgb, var(--pc-color) 24%, var(--lacquer)) 100%);
     transform: translate3d(0, calc(var(--hd, 0px) * var(--p)), 0); will-change: transform;
-    -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
   }
-  /* the club's colour, lit from the top left */
-  .pc-hero-glass::before {
-    content: ""; position: absolute; inset: 0;
-    background:
-      radial-gradient(120% 160% at 0% 0%, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 55%),
-      linear-gradient(120deg,
-        color-mix(in srgb, var(--pc-color) 88%, #fff) 0%,
-        var(--pc-color) 40%,
-        color-mix(in srgb, var(--pc-color) 55%, #071827) 100%);
-    opacity: calc(1 - var(--p) * .09);
-  }
-  .pc-hero-glass::after {
-    content: ""; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px;
-    border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 68%);
-    animation: pcDrift 14s ease-in-out infinite alternate;
-  }
-  @keyframes pcDrift { from { transform: none; } to { transform: translate(-40px, 26px) scale(1.18); } }
   /* each moving part: from where it sits in the full header (--dx, --dy,
      --k measured against where it sits in the slim one) */
   .pc-hero [data-fold] {
@@ -135,7 +110,7 @@
   /* The same fold as a scroll-driven animation: the same values, keyed to
      the first --hd of the card's scroll instead of to --p. */
   @supports (animation-timeline: scroll()) {
-    .pc-hero-bg, .pc-hero-shade, .pc-hero-glass, .pc-hero-glass::before,
+    .pc-hero-bg, .pc-hero-shade, .pc-hero-glass,
     .pc-hero [data-fold], .pc-hero .pc-tags, .pc-hero .pc-champ, .pc-hero .pc-photo .pc-club {
       animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
       animation-timeline: scroll(nearest block); animation-range: 0px var(--hd, 0px);
@@ -143,7 +118,6 @@
     .pc-hero-bg { animation-name: pcFoldUp; }
     .pc-hero-shade { animation-name: pcFoldUp, pcFoldIn; }
     .pc-hero-glass { animation-name: pcFoldDown; }
-    .pc-hero-glass::before { animation-name: pcFoldThin; }
     .pc-hero [data-fold] { animation-name: pcFoldPart; }
     .pc-hero .pc-tags[data-fold], .pc-hero .pc-champ[data-fold] { animation-name: pcFoldPart, pcFoldFade; }
     .pc-hero .pc-photo .pc-club { animation-name: pcFoldFadeLate; }
@@ -152,7 +126,6 @@
   @keyframes pcFoldUp { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(var(--hd, 0px) * -1), 0); } }
   @keyframes pcFoldDown { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--hd, 0px), 0); } }
   @keyframes pcFoldIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes pcFoldThin { from { opacity: 1; } to { opacity: .91; } }
   @keyframes pcFoldPart {
     from { transform: translate(0px, 0px) scale(1); }
     to { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--k, 1)); }
@@ -161,7 +134,7 @@
   @keyframes pcFoldFadeLate { from { opacity: 1; } 62% { opacity: 0; } to { opacity: 0; } }
   .pc-photo {
     position: relative; flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%;
-    background: rgba(255,255,255,.95); box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 14px 30px -10px rgba(0, 0, 0, .5);
+    background: var(--surface); box-shadow: 0 0 0 3px var(--lacquer-line-2);
     display: grid; place-items: center;
   }
   .pc-photo > img.pc-face { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .3s ease; }
@@ -169,72 +142,63 @@
   .pc-photo > img.pc-club-big { width: 70%; height: 70%; object-fit: contain; }
   .pc-photo .pc-club {
     position: absolute; right: -5px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%;
-    background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow-2);
   }
   .pc-photo .pc-club img { width: 25px; height: 19px; object-fit: contain; }
   .pc-id { position: relative; z-index: 1; min-width: 0; }
-  .pc-id h2 { margin: 0; font-size: 26px; line-height: 1.05; letter-spacing: -.02em; }
-  .pc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pc-id h2 { margin: 0; font-family: var(--font-score); font-size: 34px; font-weight: 750; line-height: 1.05; letter-spacing: -.005em; }
+  .pc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 60px; overflow: hidden; }
   .pc-tag {
-    padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.18);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
-    font-size: 10.5px; font-weight: 800; letter-spacing: .03em;
+    padding: 3px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--lacquer) 45%, transparent);
+    font-size: 11px; font-weight: 600; line-height: 1.35;
   }
   /* Keeper status (keepers.js), for anyone on a roster now: solid, so it
-     reads on any club's colour, with a hairline of light to lift it off. */
-  .pc-tag.pc-keep { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+     reads on any club's colour. */
   .pc-tag.pc-keep[hidden] { display: none; }
-  .pc-keep.in { background: #17b26a; color: #fff; }
-  .pc-keep.last { background: #fdb022; color: #3b2a06; }
-  .pc-keep.out { background: #f04438; color: #fff; }
-  /* A champion's name sits on gold, with the winning years above it. */
+  .pc-keep.in { background: var(--win); }
+  .pc-keep.last { background: var(--caution); }
+  .pc-keep.out { background: var(--cellar); }
+  /* A champion's name sits on a brass plate, with the winning years above it. */
   .pc-id h2.pc-gold {
-    display: inline-block; max-width: 100%; padding: 2px 10px 3px; border-radius: 10px;
-    background: linear-gradient(135deg, #fbe08a, #e0a82e); color: #2a2112;
-    box-shadow: 0 2px 10px rgba(224, 168, 46, .35), inset 0 0 0 1px rgba(255,255,255,.35);
+    display: inline-block; max-width: 100%; padding: 3px 11px 4px; border-radius: var(--r-s);
+    background: linear-gradient(170deg, var(--brass-bright), var(--brass)); color: var(--lacquer);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 35%, transparent);
   }
   .pc-champ {
-    margin-bottom: 5px; color: #fbe08a; font-size: 10.5px; font-weight: 900;
-    letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    max-height: 20px;
+    width: fit-content; max-width: 100%; max-height: 24px; margin-bottom: 6px; padding: 2px 8px; border-radius: var(--r-s);
+    background: color-mix(in srgb, var(--lacquer) 70%, transparent); color: var(--brass-bright);
+    font-family: var(--font-icon); font-size: 11px; font-weight: 600; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .pc-close {
-    position: absolute; z-index: 2; top: 14px; right: 14px; width: 34px; height: 34px;
-    display: grid; place-items: center; padding: 0;
-    border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: rgba(255,255,255,.16);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 12px -4px rgba(0, 0, 0, .3);
-    color: #fff; font-size: 21px; line-height: 1; cursor: pointer;
+  /* Close, and at the left of the header, when the card was opened from a
+     window it now covers (a box score, a team's panel), back: back closes
+     the card alone and so shows that window again, while close closes
+     both. The same buttons as every other sheet's. */
+  .pc-close, .pc-back {
+    display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    border: 1px solid var(--lacquer-line-2); border-radius: 50%;
+    background: color-mix(in srgb, var(--lacquer) 45%, transparent); color: var(--on-lacquer);
+    cursor: pointer; transition: background-color .2s var(--ease);
   }
-  .pc-close:hover { background: rgba(255,255,255,.28); }
-  /* The back button, at the left of the header, when the card was opened
-     from a window it now covers (a box score, a team's panel): it closes the
-     card alone and so shows that window again, while the close button
-     closes both. The same glass as the close button, a little smaller. */
-  .pc-back {
-    flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; margin-right: -4px;
-    border: 1px solid rgba(255,255,255,.26); border-radius: 50%; background: rgba(255,255,255,.16); color: #fff;
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 12px -4px rgba(0, 0, 0, .3);
-    cursor: pointer; transition: background-color .2s ease;
-  }
+  .pc-close::after, .pc-back::after { content: ""; position: absolute; inset: -6px; }   /* a finger-sized target */
+  .pc-close { position: absolute; z-index: 2; top: 14px; right: 14px; font-size: 21px; line-height: 1; }
+  .pc-back { position: relative; flex: 0 0 auto; margin-right: -4px; }
   .pc-back[hidden] { display: none; }
   .pc-back svg { width: 18px; height: 18px; margin-left: -2px; }
-  .pc-back:hover { background: rgba(255,255,255,.28); }
+  @media (hover: hover) { :is(.pc-close, .pc-back):hover { background: color-mix(in srgb, var(--lacquer) 75%, transparent); } }
   .pc-back:active { transform: scale(.9); }
-  .pc-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  /* with no header (the card could not load a player) it sits in the corner */
+  :is(.pc-close, .pc-back):focus-visible { outline: 2px solid var(--on-lacquer); outline-offset: 2px; }
+  /* with no header (the card could not load a player) they sit in the corners */
+  .pc > :is(.pc-close, .pc-back) { background: var(--lacquer); }
   .pc > .pc-back { position: absolute; z-index: 2; top: 14px; left: 14px; margin: 0; }
-  .pc-tags { max-height: 60px; overflow: hidden; }
   /* The slim bar's layout. It is never shown as such: foldHeader lays the
      header out this way for a moment, unseen, to measure where each part
      goes, and the fold glides them there. */
   .pc.pc-small, .pc.pc-small * { transition: none !important; animation: none !important; }
   .pc.pc-small .pc-hero { padding-top: 8px; padding-bottom: 8px; }
   .pc.pc-small .pc-photo { width: 40px; height: 40px; }
-  .pc.pc-small .pc-champ { max-height: 0; margin-bottom: 0; }
+  .pc.pc-small .pc-champ { max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
   .pc.pc-small .pc-tags { max-height: 0; margin-top: 0; }
-  .pc.pc-small .pc-id h2 { font-size: 18px; }
+  .pc.pc-small .pc-id h2 { font-size: 22px; }
   /* centred by its offset, not a transform, so the measurement sees it */
   .pc.pc-small .pc-close { top: calc(50% - 17px); }
 
@@ -243,49 +207,47 @@
   .pc.docked {
     left: auto; right: 16px; top: 16px; bottom: 16px; max-height: none;
     transform: translateX(-56px); opacity: 0;
-    transition: opacity .3s ease, transform .45s cubic-bezier(.2,.8,.2,1);
+    transition: opacity .3s ease, transform .45s var(--ease);
   }
   .pc.docked.from-panel { transform: translateX(calc(-1 * var(--pc-slide, 420px))); }
   .pc.docked.open { transform: none; opacity: 1; }
   .pc-backdrop.docked { display: none; }
   .bx-modal {
-    transition: opacity .2s cubic-bezier(.22, 1, .36, 1), transform .25s cubic-bezier(.22, 1, .36, 1),
-      left .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1);
+    transition: opacity .2s var(--ease), transform .25s var(--ease), left .45s var(--ease), width .45s var(--ease);
   }
   @media (min-width: 761px) {
     .bx-modal.open {
-      transition: opacity .3s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.34, 1.4, .64, 1),
-        left .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1);
+      transition: opacity .3s var(--ease), transform .5s var(--spring), left .45s var(--ease), width .45s var(--ease);
     }
   }
   .bx-modal.bx-docked { left: calc(16px + var(--bx-dw) / 2); width: var(--bx-dw); }
-  #teamDrawer, #profilePanel { transition: transform .3s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1); }
+  #teamDrawer, #profilePanel { transition: transform .3s var(--ease), width .45s var(--ease); }
   @media (min-width: 761px) {
-    #teamDrawer.open, #profilePanel.open { transition: transform .5s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1); }
+    #teamDrawer.open, #profilePanel.open { transition: transform .5s var(--ease), width .45s var(--ease); }
   }
 
   .pc-body { padding: 14px; display: grid; gap: 12px; }
 
   .pc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  /* tiles and cards are printed on the glass: near-white, edged with light */
-  .pc-tile {
-    background: var(--glass-tile, #fff); border: 1px solid var(--glass-edge, var(--pc-line)); border-radius: 16px;
-    box-shadow: var(--tile-shadow, none); padding: 10px 12px; min-width: 0;
+  .pc-tile, .pc-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--shadow-1); }
+  .pc-tile { padding: 11px 13px; min-width: 0; }
+  .pc-tile small, .pc-mgr-nums small, .pc-log-row.head {
+    color: var(--ink-3); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
   }
-  .pc-tile small { display: block; color: var(--pc-muted); font-size: 8.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-  .pc-tile strong { display: block; margin-top: 4px; font-size: 21px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .pc-tile span { display: block; margin-top: 2px; color: var(--pc-muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-tile small { display: block; }
+  .pc-tile strong { display: block; margin-top: 3px; font-family: var(--font-score); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pc-tile span { display: block; margin-top: 3px; color: var(--ink-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .pc-card {
-    background: var(--glass-tile, #fff); border: 1px solid var(--glass-edge, var(--pc-line)); border-radius: 18px;
-    box-shadow: var(--tile-shadow, none); overflow: hidden;
-  }
+  .pc-card { overflow: hidden; }
   .pc-card-head {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 14px; border-bottom: 1px solid rgba(7, 24, 39, .07);
+    padding: 11px 14px; border-bottom: 1px solid var(--line);
   }
-  .pc-card-head h3 { margin: 0; font-size: 13.5px; display: flex; align-items: center; gap: 7px; }
-  .pc-card-head > span { color: var(--pc-muted); font-size: 10px; }
+  .pc-card-head h3 {
+    margin: 0; display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-display); font-size: 14px; font-weight: 750; letter-spacing: -.015em; line-height: 1.2;
+  }
+  .pc-card-head > span { color: var(--ink-3); font-size: 11.5px; }
 
   .pc-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 12px; align-items: start; }
 
@@ -293,146 +255,147 @@
      whichever team had him that week, and that team's logo at the end. */
   .pc-tl-row {
     display: grid; grid-template-columns: 38px minmax(0, 1fr) 72px; gap: 10px; align-items: center;
-    padding: 7px 14px; border-top: 1px solid rgba(7, 24, 39, .06);
+    padding: 7px 14px; border-top: 1px solid var(--line);
   }
   .pc-tl-row:first-child { border-top: 0; }
-  .pc-tl-year { font-weight: 900; font-size: 12px; }
-  .pc-tl-row.pc-tl-head { padding-top: 6px; padding-bottom: 2px; }
-  .pc-wk-label { text-align: center; color: #8793a0; font-size: 8.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pc-tl-year { font-family: var(--font-score); font-weight: 700; font-size: 15px; }
+  .pc-tl-row.pc-tl-head { padding-top: 7px; padding-bottom: 3px; }
+  .pc-tl-head + .pc-tl-row { border-top: 0; }
+  .pc-wk-label { text-align: center; color: var(--ink-3); font-family: var(--font-score); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
   /* The playoff weeks stand apart by a spacer column of their own; a margin on
      the first playoff cell would narrow that one week. */
   .pc-tl-strip { display: grid; grid-template-columns: repeat(var(--reg), minmax(0, 1fr)) 3px repeat(var(--po), minmax(0, 1fr)); gap: 2px; }
   .pc-gap { width: 0; }
-  .pc-wk { height: 16px; border-radius: 3px; background: #f1f4f7; }
+  .pc-wk { height: 16px; border-radius: 3px; background: var(--surface-3); }
   .pc-wk.start { background: var(--c); }
-  .pc-wk.bench { background: #fff; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .pc-wk.bench { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c); }
   .pc-wk.none { background: transparent; }
-  .pc-wk.future { background: transparent; box-shadow: inset 0 0 0 1px #e3e8ee; }
-  .pc-more { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border-radius: 6px; background: #eef1f4; color: var(--pc-muted); font-size: 9px; font-weight: 900; }
+  .pc-wk.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+  .pc-more { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border-radius: var(--r-s); background: var(--surface-3); color: var(--ink-2); font-size: 10px; font-weight: 600; }
   /* A fixed column, three logos wide, so every season's strip is the same
      width and the weeks line up from row to row. */
   .pc-tl-who { display: flex; justify-content: flex-start; gap: 3px; }
-  .pc-tl-who .pc-mark { width: 22px; height: 22px; border-radius: 6px; }
-  .pc-tl-key { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 14px; border-top: 1px solid #eef1f4; color: var(--pc-muted); font-size: 10px; }
+  .pc-tl-who .pc-mark { width: 22px; height: 22px; }
+  .pc-tl-key { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 9px 14px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 11px; }
   .pc-tl-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
 
   .pc-mark {
-    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; overflow: hidden;
-    display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 900; font-size: 11px;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: var(--r-s); overflow: hidden;
+    display: grid; place-items: center; background: var(--c); color: var(--surface); font-weight: 700; font-size: 11px;
   }
-  .pc-mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .pc-mark:has(img) { background: none; }
+  .pc-mark img { width: 100%; height: 100%; object-fit: contain; }
 
   .pc-mgr {
     display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center;
-    padding: 9px 14px; border-top: 1px solid rgba(7, 24, 39, .06);
+    padding: 10px 14px; border-top: 1px solid var(--line);
   }
   .pc-mgr:first-child { border-top: 0; }
   .pc-mgr-name { min-width: 0; }
-  .pc-mgr-name strong { display: block; font-size: 12.5px; }
-  .pc-mgr-name span { display: block; color: var(--pc-muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Fixed-width columns, so GS, points and record line up down the list. */
+  .pc-mgr-name strong { display: block; font-size: 13.5px; font-weight: 600; }
+  .pc-mgr-name span { display: block; color: var(--ink-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Each column is as wide as its longest value (--gs/--pts/--rec, in
-     characters), so a long record like 13–10 still fits on a phone. */
+     characters), so the numbers line up down the list and a long record
+     like 13–10 still fits on a phone. */
   .pc-mgr-nums {
-    display: grid; gap: 8px; text-align: right; font-variant-numeric: tabular-nums;
-    font-size: 13px; font-weight: 700;
-    grid-template-columns: max(30px, calc(var(--gs, 2) * 1ch + 2px)) max(50px, calc(var(--pts, 5) * 1ch + 2px)) max(44px, calc(var(--rec, 4) * 1ch + 2px));
+    display: grid; gap: 10px; text-align: right; font-variant-numeric: tabular-nums;
+    font-family: var(--font-score); font-size: 16px; font-weight: 700; line-height: 1.15;
+    grid-template-columns: max(26px, calc(var(--gs, 2) * 1ch + 2px)) max(44px, calc(var(--pts, 5) * 1ch + 2px)) max(38px, calc(var(--rec, 4) * 1ch + 2px));
   }
-  .pc-mgr-nums b { display: block; font-size: inherit; white-space: nowrap; }
-  .pc-mgr-nums small { display: block; color: var(--pc-muted); font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
-  .pc-bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: #eef1f4; overflow: hidden; margin-top: -4px; }
+  .pc-mgr-nums b { display: block; font-size: inherit; font-weight: inherit; white-space: nowrap; }
+  .pc-mgr-nums small { display: block; font-family: var(--font-body); font-size: 10px; }
+  .pc-bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: -3px; }
   .pc-bar i { display: block; height: 100%; background: var(--c); }
 
-  /* Top three, as medals. */
-  .pc-top { display: grid; gap: 8px; padding: 12px; }
+  /* Top three: a struck medal in front of each, the row itself plain. */
+  .pc-top { display: grid; }
   .pc-medal {
-    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center;
-    padding: 10px 12px; border-radius: 12px; color: #2a2112;
-    background: linear-gradient(135deg, var(--m1), var(--m2));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.08);
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 11px; align-items: center;
+    padding: 11px 14px; border-top: 1px solid var(--line);
   }
-  .pc-medal.gold { --m1: #fbe08a; --m2: #e0a82e; }
-  .pc-medal.silver { --m1: #f1f3f5; --m2: #b5bec8; color: #1f2933; }
-  .pc-medal.bronze { --m1: #f2c29b; --m2: #b8733f; color: #2b1809; }
+  .pc-medal:first-child { border-top: 0; }
+  .pc-medal.gold { --m1: var(--brass-bright); --m2: var(--brass); }
+  .pc-medal.silver { --m1: var(--surface-3); --m2: color-mix(in srgb, var(--line-2) 70%, var(--ink-3)); }
+  .pc-medal.bronze { --m1: color-mix(in srgb, var(--brass-line) 45%, var(--m2)); --m2: color-mix(in srgb, var(--brass) 62%, var(--cellar)); }
   .pc-medal-rank {
-    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-    background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 2px rgba(0,0,0,.08);
-    font-size: 15px; font-weight: 900;
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--m1), var(--m2)); color: var(--lacquer);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 40%, transparent), 0 0 0 1px var(--m2);
+    font-family: var(--font-score); font-size: 17px; font-weight: 750;
   }
   .pc-medal-info { min-width: 0; }
-  .pc-medal-info strong { display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pc-medal-info span { display: block; font-size: 10px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pc-medal b { font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pc-medal-info strong { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-medal-info span { display: block; color: var(--ink-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-medal b { font-family: var(--font-score); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* Game log */
   .pc-log-tools { display: flex; align-items: center; gap: 8px; }
   .pc-tabs {
     display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end;
-    padding: 2px; border-radius: 999px; background: rgba(12, 28, 45, .06);
+    padding: 3px; border-radius: var(--r-m); background: var(--surface-3);
   }
   .pc-tabs button {
-    border: 0; background: transparent; color: var(--pc-muted);
-    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
-    transition: background-color .25s cubic-bezier(.22, 1, .36, 1), color .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s, transform .18s;
+    border: 0; background: transparent; color: var(--ink-2);
+    border-radius: var(--r-s); padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background-color .25s var(--ease), color .25s var(--ease), box-shadow .25s, transform .18s;
   }
-  @media (hover: hover) { .pc-tabs button:not(.active):hover { color: var(--pc-ink); } }
+  @media (hover: hover) { .pc-tabs button:not(.active):hover { color: var(--ink); } }
   .pc-tabs button:active { transform: scale(.94); }
-  .pc-tabs button.active { background: #fff; color: var(--pc-ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .14), 0 1px 1px rgba(16, 24, 40, .05); }
+  .pc-tabs button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
   .pc-year {
-    display: none; border: 1px solid var(--pc-line); border-radius: 8px; background: #fff; color: var(--pc-ink);
-    font: inherit; font-size: 12px; font-weight: 800; padding: 4px 6px;
+    display: none; appearance: none; -webkit-appearance: none; min-height: 36px; padding: 6px 30px 6px 11px;
+    border: 1px solid var(--line-2); border-radius: var(--r-m); color: var(--ink);
+    background: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%) calc(100% - 17px) 50% / 5px 5px no-repeat,
+      linear-gradient(135deg, var(--ink-3) 50%, transparent 50%) calc(100% - 12px) 50% / 5px 5px no-repeat, var(--surface);
+    font: inherit; font-size: 13px; font-weight: 600;
   }
+  .pc :is(.pc-tabs button, .pc-year, .pc-info):focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
 
   .pc-info {
-    width: 17px; height: 17px; border-radius: 50%; padding: 0;
-    border: 1px solid var(--pc-line); background: var(--pc-soft); color: var(--pc-muted);
-    font: italic 900 10px/1 Georgia, serif; display: inline-grid; place-items: center; cursor: pointer;
+    position: relative; width: 17px; height: 17px; border-radius: 50%; padding: 0;
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-3);
+    font: italic 700 10px/1 Georgia, "Times New Roman", serif; display: inline-grid; place-items: center; cursor: pointer;
   }
-  .pc-info:hover, .pc-info[aria-expanded="true"] { background: #1769e0; border-color: #1769e0; color: #fff; }
-  .pc-help { padding: 10px 14px; border-bottom: 1px solid var(--pc-line); background: #fafbfc; font-size: 11px; }
+  .pc-info::after { content: ""; position: absolute; inset: -13px; }
+  .pc-info:hover, .pc-info[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .pc-help { padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); font-size: 12px; }
   .pc-help[hidden] { display: none; }
-  .pc-help ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .pc-help li { display: flex; align-items: center; gap: 8px; }
-  .pc-help .pc-pts { min-width: 44px; padding: 2px 6px; font-size: 10px; }
+  .pc-help ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .pc-help li { display: flex; align-items: center; gap: 10px; }
+  .pc-help .pc-pts { flex: 0 0 auto; }
+  .pc-help .pc-help-wk { min-width: 50px; font-weight: 600; text-align: center; }
 
   /* The log is rows of a grid, not a <table>: the season pages give every
      table a phone min-width, which would push the points off the card. */
   .pc-log { font-variant-numeric: tabular-nums; }
   .pc-log-row {
     display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: center;
-    padding: 5px 14px; border-top: 1px solid rgba(7, 24, 39, .06); font-size: 11.5px;
-    transition: background-color .2s cubic-bezier(.22, 1, .36, 1);
+    padding: 6px 14px; border-top: 1px solid var(--line); font-size: 13px;
+    transition: background-color .2s var(--ease);
   }
-  @media (hover: hover) { .pc-log-row:not(.head):hover { background: rgba(255, 255, 255, .9); } }
-  .pc-log-row.head {
-    padding-top: 6px; padding-bottom: 6px; border-top: 0; background: rgba(236, 241, 246, .75); color: #788696;
-    font-size: 8.5px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase;
-  }
+  @media (hover: hover) { :is(.pc-log-row:not(.head), .pc-mgr):hover { background: var(--surface-2); } }
+  .pc-log-row.head { padding-top: 7px; padding-bottom: 7px; border-top: 0; background: var(--surface-2); }
   .pc-log.all .pc-log-row { grid-template-columns: 78px minmax(0, 1fr) auto; }
-  .pc-log .wk { white-space: nowrap; color: var(--pc-muted); font-weight: 800; }
-  .pc-log .wk sup { color: #b8733f; font-size: 8px; margin-left: 1px; }
+  .pc-log .wk { white-space: nowrap; color: var(--ink-3); font-weight: 600; }
+  .pc :is(.wk, .pc-help-wk) sup { color: var(--ink-3); font-size: 9px; margin-left: 1px; }
   .pc-log .num { text-align: right; }
-  .pc-log-row.gap .pc-team span { color: var(--pc-muted); font-weight: 600; font-style: italic; }
+  .pc-log-row.gap .pc-team span { color: var(--ink-3); font-weight: 400; }
   .pc-log-row.gap .pc-mark { opacity: .45; }
-  .pc-mark-off { background: transparent; box-shadow: inset 0 0 0 1.5px #d3dae2; border: 0; }
-  .pc-pts.off { background: #f1f4f7; color: #9aa6b2; font-weight: 700; text-align: center; }
+  .pc-mark-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); }
   .pc-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .pc-team .pc-mark { width: 20px; height: 20px; border-radius: 6px; font-size: 8px; }
-  .pc-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .pc-team .pc-mark { width: 20px; height: 20px; font-size: 9px; }
+  .pc-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .pc-pts {
-    display: inline-block; min-width: 58px; padding: 3px 8px; border-radius: 6px;
-    text-align: right; font-weight: 900; font-size: 11.5px;
+    display: inline-block; min-width: 58px; padding: 2px 8px; border-radius: var(--r-s);
+    text-align: right; font-family: var(--font-score); font-weight: 700; font-size: 15px; line-height: 1.35;
   }
-  .pc-pts.start { background: color-mix(in srgb, var(--c) calc(var(--fill) * 100%), #fff); color: var(--pi); }
-  .pc-pts.bench { background: #fff; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, #fff); color: var(--pc-muted); font-weight: 700; }
+  .pc-pts.start { background: color-mix(in srgb, var(--c) calc(var(--fill) * 100%), var(--surface)); color: var(--pi); }
+  .pc-pts.bench { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, var(--surface)); color: var(--ink-2); font-weight: 600; }
+  .pc-pts.off { background: var(--surface-3); color: var(--ink-2); font-weight: 600; text-align: center; }
 
-  .pc-chip { display: inline-block; padding: 1px 4px; border-radius: 4px; background: #e7ebef; color: #4b5866; font-size: 8px; font-weight: 900; }
-  .pc-empty { padding: 36px; text-align: center; color: var(--pc-muted); }
+  .pc-chip { display: inline-block; padding: 1px 4px; border-radius: var(--r-s); background: var(--surface-3); color: var(--ink-2); font-size: 10px; font-weight: 600; }
+  .pc-empty { padding: 36px 60px; text-align: center; color: var(--ink-3); font-size: 13px; }
 
-  /* Player names that open the card read as links everywhere: a dotted
-     underline at rest (the only cue a phone gets), blue with a solid line on
-     hover, and a tint while tapped. */
   [data-player] { cursor: pointer; }
   html.pc-lock, html.pc-lock body { overflow: hidden; }
 
@@ -453,7 +416,7 @@
       .pc-close, .bx-close, .drawer-close, .close-profile, .trophy-room-link):active {
       transform: scale(.97); transition-duration: .06s;
     }
-    :where(.game-side, .season-link, .schedule-opponent):active { background-color: rgba(23, 105, 224, .07); transition-duration: .06s; }
+    :where(.game-side, .season-link, .schedule-opponent):active { background-color: var(--cobalt-soft); transition-duration: .06s; }
   }
 
   /* Every sheet on a phone rises and settles on the same iOS curve. (The
@@ -468,7 +431,7 @@
 
   /* A panel whose content just changed (a new week or tab) eases in. */
   @keyframes pcPanelIn { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .panel-in { animation: pcPanelIn .24s cubic-bezier(.2, .8, .2, 1); }
+  .panel-in { animation: pcPanelIn .24s var(--ease); }
 
   /* Reduce motion, if the phone or computer asks for it. */
   @media (prefers-reduced-motion: reduce) {
@@ -477,100 +440,62 @@
       transition-duration: .01ms !important; animation-duration: .01ms !important;
     }
   }
-  .bx-name[data-player], .roster-name[data-player] strong, .starters-name[data-player] strong {
-    text-decoration-line: underline;
-    text-decoration-style: dotted;
-    text-decoration-thickness: 1.5px;
-    text-decoration-color: rgba(23, 105, 224, .55);
-    text-underline-offset: 3px;
-    transition: color .12s ease, text-decoration-color .12s ease;
-  }
+  /* A name that opens a card is plain ink, cobalt under the pointer or a tap. */
+  :is(.bx-name[data-player], .roster-name[data-player] strong, .starters-name[data-player] strong) { transition: color .12s ease; }
   @media (hover: hover) {
-    .bx-name[data-player]:hover, .roster-name[data-player]:hover strong, .starters-name[data-player]:hover strong {
-      color: #1769e0; text-decoration-style: solid; text-decoration-color: #1769e0;
-    }
+    :is(.bx-name[data-player]:hover, .roster-name[data-player]:hover strong, .starters-name[data-player]:hover strong) { color: var(--cobalt-ink); }
   }
-  .bx-name[data-player]:active, .roster-name[data-player]:active strong, .starters-name[data-player]:active strong {
-    color: #1769e0; text-decoration-style: solid; text-decoration-color: #1769e0;
-  }
-  .bx-name[data-player]:focus-visible, .roster-name[data-player]:focus-visible, .starters-name[data-player]:focus-visible {
-    outline: 2px solid #1769e0; outline-offset: 2px; border-radius: 3px;
-  }
+  :is(.bx-name[data-player]:active, .roster-name[data-player]:active strong, .starters-name[data-player]:active strong) { color: var(--cobalt-ink); }
+  :is(.bx-name, .roster-name, .starters-name)[data-player]:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 3px; }
 
   /* Phones: a bottom sheet, sized to match the rest of the site's compact
      mobile type rather than the desktop card scaled down. */
   @media (max-width: 760px) {
     .pc {
       left: 0; top: auto; bottom: 0; width: 100%; max-height: 92dvh;
-      border-radius: 24px 24px 0 0; transform: translateY(24px); font-size: 11px;
+      border-radius: var(--r-l) var(--r-l) 0 0; transform: translateY(24px);
     }
     /* the grabber the swipe-down has always answered to */
     .pc::before {
-      content: ""; position: absolute; z-index: 8; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
-      border-radius: 3px; background: rgba(255, 255, 255, .55); pointer-events: none;
+      content: ""; position: absolute; z-index: 8; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+      border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-lacquer) 50%, transparent); pointer-events: none;
     }
     .pc.open { transform: none; }
-    .pc-hero { padding: 18px 50px 14px 12px; gap: 12px; }
-    .pc-photo { width: 56px; height: 56px; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+    .pc-hero { padding: 20px 56px 14px 12px; gap: 12px; }
+    .pc-photo { width: 60px; height: 60px; }
     .pc-photo .pc-club { width: 24px; height: 24px; right: -4px; }
     .pc-photo .pc-club img { width: 18px; height: 14px; }
-    .pc-id h2 { font-size: 18px; }
+    .pc-id h2 { font-size: 28px; }
     .pc-tags { margin-top: 6px; gap: 4px; }
-    .pc-tag { font-size: 9px; padding: 2px 7px; }
-    .pc-champ { font-size: 9px; margin-bottom: 4px; }
-    .pc-id h2.pc-gold { padding: 1px 8px 2px; border-radius: 8px; }
-    .pc-close { top: 10px; right: 10px; width: 30px; height: 30px; font-size: 18px; border-radius: 50%; }
-    .pc-back { width: 30px; height: 30px; margin-right: -2px; }
-    .pc-back svg { width: 16px; height: 16px; }
-    .pc > .pc-back { top: 10px; left: 10px; }
+    .pc-champ { margin-bottom: 4px; }
+    .pc-id h2.pc-gold { padding: 1px 9px 2px; }
+    .pc-close { top: 12px; right: 12px; }
+    .pc.pc-small .pc-hero { padding-top: 12px; padding-bottom: 8px; }
     .pc.pc-small .pc-photo { width: 34px; height: 34px; }
-    .pc.pc-small .pc-id h2 { font-size: 16px; }
-    .pc.pc-small .pc-close { top: calc(50% - 15px); }
-    .pc-body { padding: 8px; gap: 8px; }
-    .pc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .pc-tile { padding: 8px 10px; border-radius: 14px; }
-    .pc-tile small { font-size: 7.5px; }
-    .pc-tile strong { font-size: 17px; margin-top: 2px; }
-    .pc-tile span { font-size: 9px; }
-    .pc-card { border-radius: 16px; }
-    .pc-card-head { padding: 8px 10px; }
-    .pc-card-head h3 { font-size: 12px; }
-    .pc-card-head > span { font-size: 9px; }
-    .pc-cols { grid-template-columns: 1fr; gap: 8px; }
-    .pc-tl-row { grid-template-columns: 30px minmax(0, 1fr) 52px; gap: 6px; padding: 6px 10px; }
-    .pc-tl-year { font-size: 10.5px; }
-    .pc-wk-label { font-size: 6.5px; letter-spacing: -.03em; }
+    .pc.pc-small .pc-id h2 { font-size: 20px; }
+    .pc-body { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+    .pc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pc-tile { padding: 10px 12px; }
+    .pc-tile strong { font-size: 24px; }
+    .pc-card-head { padding: 10px 12px; }
+    .pc-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .pc-tl-row { grid-template-columns: 30px minmax(0, 1fr) 52px; gap: 6px; padding: 6px 12px; }
+    .pc-tl-year { font-size: 14px; }
+    .pc-wk-label { font-size: 9.5px; }
     .pc-tl-who { gap: 2px; }
-    .pc-tl-who .pc-mark { width: 16px; height: 16px; border-radius: 4px; }
-    .pc-more { min-width: 16px; height: 16px; border-radius: 4px; font-size: 8px; }
+    .pc-tl-who .pc-mark { width: 16px; height: 16px; }
+    .pc-more { min-width: 16px; height: 16px; font-size: 9px; }
     .pc-wk { height: 13px; border-radius: 2px; }
-    .pc-tl-strip { gap: 1px; }
-    .pc-tl-strip { grid-template-columns: repeat(var(--reg), minmax(0, 1fr)) 1px repeat(var(--po), minmax(0, 1fr)); }
-    .pc-tl-key { padding: 7px 10px; font-size: 9px; gap: 3px 10px; }
-    .pc-mgr { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; padding: 7px 10px; }
-    .pc-mark { width: 24px; height: 24px; border-radius: 6px; }
-    .pc-mgr-name strong { font-size: 11.5px; }
-    .pc-mgr-name span { font-size: 9px; }
-    .pc-mgr-nums {
-      gap: 6px; font-size: 12px;
-      grid-template-columns: max(22px, calc(var(--gs, 2) * 1ch + 2px)) max(40px, calc(var(--pts, 5) * 1ch + 2px)) max(34px, calc(var(--rec, 4) * 1ch + 2px));
-    }
-    .pc-mgr-nums small { font-size: 7.5px; }
-    .pc-top { padding: 8px; gap: 6px; }
-    .pc-medal { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; border-radius: 10px; }
-    .pc-medal-rank { width: 28px; height: 28px; font-size: 13px; }
-    .pc-medal-info strong { font-size: 10.5px; }
-    .pc-medal-info span { font-size: 9px; }
-    .pc-medal b { font-size: 18px; }
+    .pc-tl-strip { gap: 1px; grid-template-columns: repeat(var(--reg), minmax(0, 1fr)) 1px repeat(var(--po), minmax(0, 1fr)); }
+    .pc-tl-key { padding: 8px 12px; gap: 3px 12px; }
+    .pc-mgr { padding: 9px 12px; }
+    .pc-medal { padding: 10px 12px; }
     .pc-tabs { display: none; }
-    .pc-year { display: block; }
-    .pc-help { padding: 8px 10px; font-size: 10px; }
-    .pc-log-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 7px; padding: 4px 10px; font-size: 10.5px; }
-    .pc-log.all .pc-log-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
-    .pc-log-row.head { font-size: 7.5px; padding-top: 5px; padding-bottom: 5px; }
-    .pc-team { gap: 6px; }
-    .pc-team .pc-mark { width: 18px; height: 18px; border-radius: 5px; }
-    .pc-pts { min-width: 50px; font-size: 10.5px; padding: 2px 7px; }
+    .pc-year { display: block; min-height: 44px; font-size: 16px; }
+    .pc-help { padding: 10px 12px; }
+    .pc-log-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 5px 12px; }
+    .pc-log.all .pc-log-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
+    .pc-pts { min-width: 54px; }
   }`;
 
   // Added at load, not on first open: the link styling on player names has to
@@ -677,7 +602,7 @@
 
   function teamOf(season, id) {
     const t = data.teams[season] && data.teams[season][id];
-    return t ? { id, name: t[0], ownerId: t[1], owner: t[2], color: t[3] } : { id, name: id, ownerId: id, owner: "", color: "#8693a1" };
+    return t ? { id, name: t[0], ownerId: t[1], owner: t[2], color: t[3] } : { id, name: id, ownerId: id, owner: "", color: "#687186" };
   }
 
   function ensureShell() {
@@ -756,7 +681,7 @@
 
   function dock(target) {
     const { card, backdrop } = els;
-    const vw = window.innerWidth;
+    const vw = document.documentElement.clientWidth;
     const cardW = Math.min(780, Math.round(vw * 0.5));
     if (target.kind === "box") {
       const boxW = Math.min(880, vw - cardW - 48);
@@ -838,7 +763,7 @@
     const { card } = ensureShell();
     const p = data && data.byName.get(name);
     if (!p) {
-      card.style.setProperty("--pc-color", "#304f91");
+      card.style.setProperty("--pc-color", "var(--lacquer-3)");
       card.innerHTML = `${backButton().replace(" data-fold", "")}<button class="pc-close" aria-label="Close">&times;</button><div class="pc-empty">${data ? `No league history for ${esc(name)}.` : "Player history could not be loaded."}</div>`;
       wireButtons(card);
       return;
@@ -934,8 +859,8 @@
 
     const latest = s.seasons[s.seasons.length - 1];
     // The header wears his current NFL club's colour; a free agent keeps the
-    // site's navy.
-    card.style.setProperty("--pc-color", NFL_COLORS[s.lastClub] || "#304f91");
+    // site's lacquer.
+    card.style.setProperty("--pc-color", NFL_COLORS[s.lastClub] || "var(--lacquer-3)");
     card.innerHTML = `
       <div class="pc-scroll">
         <header class="pc-hero">
@@ -966,10 +891,10 @@
             <div class="pc-card-head"><h3>Ownership timeline</h3><span>One cell per week</span></div>
             ${weekLabels}${timeline}
             <div class="pc-tl-key">
-              <span><i style="background:${lead ? lead.color : "#304f91"}"></i>Started, in that team's colour</span>
-              <span><i style="box-shadow: inset 0 0 0 1.5px ${lead ? lead.color : "#304f91"}"></i>Bench</span>
-              <span><i style="background:#f1f4f7"></i>Not on a roster</span>
-              <span><i style="box-shadow: inset 0 0 0 1px #d3dae2"></i>Not played yet</span>
+              <span><i style="background:${lead ? lead.color : "var(--cobalt)"}"></i>Started, in that team's colour</span>
+              <span><i style="box-shadow: inset 0 0 0 1.5px ${lead ? lead.color : "var(--cobalt)"}"></i>Bench</span>
+              <span><i style="background:var(--surface-3)"></i>Not on a roster</span>
+              <span><i style="box-shadow: inset 0 0 0 1px var(--line-2)"></i>Not played yet</span>
             </div>
           </section>
 
@@ -996,13 +921,13 @@
                   `<option value="${y}">${y}</option>`).join("")}<option value="all">All seasons</option></select>
               </div>
             </div>
-            <div class="pc-help" hidden style="--c:${lead ? lead.color : "#304f91"}">
+            <div class="pc-help" hidden style="--c:${lead ? lead.color : "var(--cobalt)"}">
               <ul>
-                <li><span class="pc-pts start" style="--fill:.85;--pi:#fff">24.00</span>Started: filled in his team's colour, darker for a bigger score.</li>
-                <li><span class="pc-pts start" style="--fill:.3;--pi:#0b1726">6.00</span>A lighter fill is a quieter game.</li>
+                <li><span class="pc-pts start" style="--fill:.85;--pi:var(--surface)">24.00</span>Started: filled in his team's colour, darker for a bigger score.</li>
+                <li><span class="pc-pts start" style="--fill:.3;--pi:var(--ink)">6.00</span>A lighter fill is a quieter game.</li>
                 <li><span class="pc-pts bench">12.00</span>Outlined: on the bench or IR, so the points did not count.</li>
                 <li><span class="pc-pts off">—</span>Not on a roster that week, or his team had no game (a bye or knocked out).</li>
-                <li><span class="pc-pts" style="min-width:0;padding:0;color:#b8733f;font-size:10px">15<sup>P</sup></span>A P marks a playoff week.</li>
+                <li><span class="pc-help-wk">15<sup>P</sup></span>A P marks a playoff week.</li>
               </ul>
             </div>
             <div class="pc-log-wrap"></div>
@@ -1021,12 +946,16 @@
       face.outerHTML = NFL_LOGOS.has(s.lastClub) ? `<img class="pc-club-big" src="nfl-logos/${s.lastClub}.png" alt="">` : "";
     });
 
-    // The shading is on the player's own scale: his best start is the darkest.
+    // The shading is on the player's own scale: his best start is the
+    // darkest. The number is printed in whichever ink stands out more on it.
     const inkOn = (hex, fill) => {
       const n = parseInt(hex.slice(1), 16);
-      const mix = (c) => fill * c + (1 - fill) * 255;
-      const lum = (0.299 * mix((n >> 16) & 255) + 0.587 * mix((n >> 8) & 255) + 0.114 * mix(n & 255)) / 255;
-      return lum < 0.6 ? "#fff" : "#0b1726";
+      const light = (c) => {
+        const v = (fill * c + (1 - fill) * 255) / 255;
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+      };
+      const lum = .2126 * light((n >> 16) & 255) + .7152 * light((n >> 8) & 255) + .0722 * light(n & 255);
+      return 1.05 / (lum + .05) >= (lum + .05) / .056 ? "var(--surface)" : "var(--ink)";
     };
     const logWrap = card.querySelector(".pc-log-wrap");
     const select = card.querySelector(".pc-year");

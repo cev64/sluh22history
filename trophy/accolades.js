@@ -19,7 +19,7 @@ const LOST_SEASON = {
   note: "The 2020 season was lost when the old league site went dark. The title stands; the box scores do not."
 };
 
-const fmt = (value, digits = 2) =>
+export const fmt = (value, digits = 2) =>
   Number(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 const ordinal = (n) => {
@@ -1152,7 +1152,7 @@ export function buildHall(data) {
       id: "champions",
       name: "Champions",
       kicker: "The Cup Room",
-      accent: "#f2c14a",
+      accent: "#efcb78",
       blurb: "Every title the league has handed out.",
       items: championExhibits(data, careers)
     },
@@ -1160,7 +1160,7 @@ export function buildHall(data) {
       id: "hall",
       name: "Hall of Fame",
       kicker: "The Managers",
-      accent: "#8fb6ff",
+      accent: "#7f9bff",
       blurb: "One pillar per manager, career carved into it.",
       items: hallOfFameExhibits(careers)
     },
@@ -1168,7 +1168,7 @@ export function buildHall(data) {
       id: "records",
       name: "Record Wall",
       kicker: "The Marks",
-      accent: "#7fe0c0",
+      accent: "#d5dcea",
       blurb: "The numbers nobody has beaten yet.",
       items: recordExhibits(data, careers)
     },
@@ -1176,7 +1176,7 @@ export function buildHall(data) {
       id: "lowlights",
       name: "Lowlight Wall",
       kicker: "The Other Marks",
-      accent: "#7f93b8",
+      accent: "#a3aec4",
       blurb: "The same numbers, read from the wrong end.",
       items: lowlightExhibits(data, careers)
     },
@@ -1184,7 +1184,7 @@ export function buildHall(data) {
       id: "cellar",
       name: "The Cellar",
       kicker: "Wall of Shame",
-      accent: "#d0705a",
+      accent: "#ff8a80",
       blurb: "Somebody has to finish last.",
       items: cellarExhibits(data)
     }

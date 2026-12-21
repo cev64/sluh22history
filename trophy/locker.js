@@ -6,83 +6,74 @@
    it, and nothing on the wall is a lowlight. It reads as a wall rather than an
    aisle: you see the whole thing on arrival, then zoom into any piece of it.
 
-   Rows run down the wall in the order a trophy case fills up:
+   The wall is walnut and the case is cut into it. On a wide screen it is two
+   bays side by side, who they are and then what they did:
 
-     flag        the team's colours, across the top
+     flag        the team's colours, over the shelf
+     shelf       a league trophy per title, a bowl per podium
      pennants    one per playoff berth, hung point-down from a rail, with that
                  season's star and ribbon pinned to its two posts
-     shelf       a league trophy per title, a silver bowl per title game
      plaques     personal bests, mounted in a row
 
-   A row centres itself and wraps when it runs long, so a manager with one
-   berth and a manager with five both get a composed wall. The whole thing is
-   built when a locker is opened and thrown away when it closes: ten lockers of
-   canvas textures resident at once is not worth the memory.
+   The bays are cut to fit whatever a manager has, so one berth and five both
+   get a composed case. The team's colour is in the flag and the lines
+   of light: the wood, the metals and the plates are the same in every room. The
+   whole thing is built when a locker is opened and thrown away when it closes:
+   ten lockers of canvas textures resident at once is not worth the memory.
 
-   On a phone the same wall is folded narrower — fewer to a row, a shorter shelf,
-   a smaller flag. A portrait screen has width to spare in exactly the direction
-   a wall does not need it, so the fold trades the empty sides for a wall the
-   thumb scrolls down and pieces roughly twice the size. */
+   On a screen held upright the same case is one tall bay, with the flag across
+   the top and a column for each kind of thing under it. */
 
 import * as THREE from "three";
+import { fmt } from "./accolades.js";
 import {
   buildLeagueTrophy, buildPennant, buildPlaque, buildPodiumBowl, buildScoringStar,
-  buildTeamFlag, buildWinsRibbon, materials, roundedBox, teamMetal
+  HONOUR, buildTeamFlag, buildWinsRibbon, isShared, materials, teamLine
 } from "./models.js";
-import { mix, radialTexture } from "./textures.js";
+import { block } from "./geometry.js";
+import { buildMirror } from "./mirror.js";
+import { PALETTE, captionTexture, mix, nicheLightTexture, walnutTextures } from "./textures.js";
 
 /* Where the room sits. Far enough from the hall that neither is ever in the
    other's frustum, so the two can simply be shown and hidden. */
 const LOCKER_ORIGIN = new THREE.Vector3(0, 0, -220);
 
 /* Rows stack from the top down rather than sitting at fixed heights, because
-   most managers are missing at least one of them. A fixed layout left a hole
-   where the trophy shelf would have been for anyone who has never reached a
-   final; stacking closes the gap and every wall comes out composed. */
-const WALL_TOP = 6.3;
-const ROW_GAP = 0.34;
-const CAPTION_DROP = 0.28;
+   what a manager has decides how much room each of them needs. */
+const ROW_GAP = 0.3;
+const CAPTION_DROP = 0.26;
 
 const SIZE = {
+  flag: 0.94,
   flagHalf: 0.80,
-  pennant: 0.62,
-  trophy: 0.90,
-  bowl: 0.46,
-  plaqueHalf: 0.43,
-  trophyScale: 0.44,
-  bowlScale: 1.1,
-  plaqueScale: 0.66
+  flagWidth: 3.35,    // rod and all, before any scaling
+  pennant: 1.72,
+  pennantDrop: 1.22,
+  trophy: 1.02,       // how much height a row of them is given
+  bowl: 0.5,
+  trophyScale: 0.5,
+  bowlScale: 1.2,
+  plaque: 0.8,
+  plaqueDrop: 1.08
 };
+
+/* The case. How deep the bays are cut, how high off the floor they start, and
+   the air left round what is in them. */
+const CASE = { depth: 0.8, foot: 0.62, side: 0.38, head: 0.34, sill: 0.3, between: 0.22 };
 
 const WALL_Z = -0.55;
 
-/* How far the panelling reaches above the floor line in each shape, and how far
-   it drops below it so the room has no seam at the skirting. Both carry a
-   couple of rows of headroom over the fullest wall in the league today, because
-   a manager who reaches the bracket once more gains a whole row of pennants in
-   a single season and the panel is not rebuilt for it. */
-const PANEL = { wide: 10.5, narrow: 14.5, below: 1 };
-
 /* Pennant cloth. Every berth flies the same blue so a wall reads at a glance
    as "five Januaries in the bracket"; a division crown flies gold. */
-const PENNANT_BLUE = "#2a5fcc";
-const PENNANT_GOLD = "#7a5205";
+const PENNANT_BLUE = PALETTE.cobalt;
+const PENNANT_GOLD = "#8a5f12";
 
-/* The wash on each honour's year plate: gold under a star, red under a ribbon,
-   so the plate belongs to the badge above it rather than to the team. */
-const STAR_PLATE = "#e0aa2c";
-const RIBBON_PLATE = "#c8102e";
+/* How wide the boards lining a case are. */
+const LINING = 0.13;
 
-/* How wide each row of the unfolded wall is allowed to run, and how wide its
-   fittings are cut. The folded wall is not a narrower version of this — it is
-   laid out in columns instead of rows, and takes its measurements from COLUMN
-   below. All the two share is the pool of light on the floor in front. */
-const ROWS = { pennants: 6, trophies: 5, plaques: 6, shelf: 4.6, flag: 1 };
-const POOL = { wide: 7, narrow: 4.6 };
-
-/* How wide the team flag is at full size, rod and all — the number the folded
-   wall divides by to cut one down to its grid. */
-const FLAG_WIDTH = 3.35;
+/* How many of a thing go to a row before it wraps, and how far apart they are.
+   A full row of berths shares its spacing with the bests under it. */
+const ROWS = { trophies: 5, shelfGap: 0.67, honours: 6, honourGap: 0.94, pinnedGap: 1.34 };
 
 /* One cell of the folded wall's grid, and how far each kind of piece is scaled
    down to sit inside one.
@@ -97,29 +88,20 @@ const COLUMN = {
   drop: 1.16,    // down, from one cell to the next
   pennant: 1.3,  // before the cell takes it in — a berth is read before anything
   trophy: 0.9,   // on top of whatever the shelf scale already is
-  plaque: 0.82
+  plaque: 0.82,
+  caption: 0.3
 };
 
 /* The air around a piece inside its cell. Without it two neighbours can be
    exactly the height of the gap between them and still read as touching. */
 const CELL_PAD = 0.14;
 
-/* How much bigger a berth's pennant is than it used to be on an unfolded wall,
-   now that the two honour rows have folded onto its corners and left the room. */
-const PENNANT_BIG = 1.45;
-
 /* A star or a ribbon pinned to a pennant's post: how wide it is against the
-   pennant, how far in from the pennant's edge the pin sits and how far down from
-   its top, all as fractions of the pennant as built — so one set of numbers does
-   for a pennant at full size on a desktop wall and one cut to a cell on a
-   phone. */
-const BADGE = { span: 0.52, post: 0.62, drop: 0.15, out: 0.12 };
-
-/* The top of the room's wainscot rail, and the line the wall's contents stop
-   at. Rows stack downward, so a manager with all five of them reaches furthest
-   down — far enough that the brass rail cut through the bottom row of plaques. */
-const TRIM_TOP = 0.39;
-const WALL_FLOOR = TRIM_TOP + 0.24;
+   pennant, how far out from the pennant's middle it sits and how far down from
+   its top, all as fractions of the pennant as built, so one set of numbers does
+   for a desktop wall and for a cell on a phone. Both are placed by the middle of
+   the star or the rosette, so the two are always level. */
+const BADGE = { span: 0.62, post: 0.62, drop: 0.17, out: 0.14 };
 
 const ordinal = (n) => {
   const suffix = { 1: "st", 2: "nd", 3: "rd" }[n] || "th";
@@ -129,151 +111,107 @@ const ordinal = (n) => {
 /* Lays out n items across a row, wrapping at `perRow`, and returns a position
    for each. Rows centre themselves, so one item sits in the middle rather than
    at the left edge. */
-function spread(count, { perRow, gap, top, rowGap }) {
+function spread(count, { perRow, gap, top, rowGap, middle = 0 }) {
   const spots = [];
-  const rows = Math.ceil(count / perRow);
   for (let index = 0; index < count; index += 1) {
     const row = Math.floor(index / perRow);
     const inRow = Math.min(perRow, count - row * perRow);
     const column = index - row * perRow;
     spots.push({
-      x: (column - (inRow - 1) / 2) * gap,
-      y: top - row * rowGap,
-      row,
-      rows
+      x: middle + (column - (inRow - 1) / 2) * gap,
+      y: top - row * rowGap
     });
   }
   return spots;
 }
 
-/* The room the wall stands in: a back wall, a floor, and enough side wall to
-   stop the frame falling off into black. */
+/* The room, less the wall: a polished floor, the light, and the walnut the wall
+   is made of. The wall itself is cut to fit whoever it is for. */
 export function buildLockerRoom(scene) {
   const mat = materials();
+  const { quality } = mat;
   const room = new THREE.Group();
   room.position.copy(LOCKER_ORIGIN);
   room.visible = false;
 
-  const panelling = mat.textures.darkMarble.clone();
-  panelling.needsUpdate = true;
-
-  // Tall enough for the fullest wall in the league. The composition stacks
-  // downward and is then lifted clear of the wainscot, so every row a manager
-  // has pushes their flag higher — and a nine-metre panel left the flag of a
-  // manager with all five rows hanging in the black above the panelling. A
-  // folded wall is taller again, so the panel is cut to whichever shape the
-  // room is currently showing.
-  const back = new THREE.Mesh(
-    new THREE.PlaneGeometry(13, 1),
-    new THREE.MeshStandardMaterial({
-      map: panelling, color: 0x6a7d96, metalness: 0.3, roughness: 0.55,
-      envMap: mat.envMap, envMapIntensity: 0.7
-    })
-  );
-  back.userData.part = "panel";
-  room.add(back);
-
-  // A wainscot and a rail, so the wall has a floor line to sit on.
-  const wainscotTexture = mat.textures.walnut.clone();
-  wainscotTexture.needsUpdate = true;
-  wainscotTexture.repeat.set(6, 1);
-  const wainscot = new THREE.Mesh(
-    new THREE.BoxGeometry(13, 0.34, 0.22),
-    new THREE.MeshStandardMaterial({
-      map: wainscotTexture, color: 0x6d5539, metalness: 0.15, roughness: 0.64,
-      envMap: mat.envMap, envMapIntensity: 0.4
-    })
-  );
-  wainscot.position.set(0, 0.17, WALL_Z + 0.06);
-  wainscot.userData.part = "wainscot";
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(13, 0.06, 0.3), mat.brass);
-  rail.position.set(0, 0.36, WALL_Z + 0.1);
-  rail.userData.part = "rail";
-  room.add(wainscot, rail);
-
-  const floorTexture = mat.textures.darkMarble.clone();
-  floorTexture.needsUpdate = true;
-  floorTexture.repeat.set(5, 3);
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(13, 8),
-    new THREE.MeshStandardMaterial({
-      map: floorTexture, color: 0x8ea4bd, metalness: 0.75, roughness: 0.18,
-      envMap: mat.envMap, envMapIntensity: 2.0
-    })
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0, WALL_Z + 3.9);
-  room.add(floor);
-
-  // A ceiling cove and two wall washes: broad even light, because a wall is
-  // read all at once rather than one plinth at a time.
-  // Kept well above the top of anything on the wall: at head height it showed
-  // through the frame as a bright bar behind the header text.
-  const cove = new THREE.Mesh(
-    new THREE.PlaneGeometry(11, 0.16),
-    new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
-  );
-  room.add(cove);
-
-  const washes = [];
-  for (const x of [-3.4, 3.4]) {
-    const wash = new THREE.SpotLight(0xfff0d4, 58, 26, 1.0, 0.85, 1.2);
-    wash.position.set(x, 6.2, WALL_Z + 4.6);
-    wash.target.position.set(x * 0.5, 2.6, WALL_Z);
-    room.add(wash, wash.target);
-    washes.push(wash);
-  }
-  const front = new THREE.PointLight(0xffe9c8, 26, 22, 1.5);
-  front.position.set(0, 3.0, WALL_Z + 5.4);
-  room.add(front);
-  const ambient = new THREE.HemisphereLight(0xbcd4ff, 0x2a1a10, 0.95);
-  room.add(ambient);
-
-  /* Cuts the room to the shape of wall about to stand against it. A folded wall
-     runs half as tall again as an unfolded one, and the panelling, the cove and
-     the two washes all have to reach that far. Called before a wall is built
-     rather than every frame — the shapes only swap when the viewport crosses
-     the breakpoint. */
-  const setNarrow = (narrow) => {
-    const height = narrow ? PANEL.narrow : PANEL.wide;
-    back.geometry.dispose();
-    back.geometry = new THREE.PlaneGeometry(13, height + PANEL.below);
-    back.position.set(0, (height - PANEL.below) / 2, WALL_Z - 0.1);
-    panelling.repeat.set(4, (height + PANEL.below) * 0.27);
-    // The cove is a bright bar, not a light. It only has to stay above
-    // everything on the wall, or it reads as a strip light behind the flag.
-    cove.position.set(0, height + 0.6, WALL_Z + 0.6);
-
-    /* A folded wall is read a screenful at a time on the way down it, so the
-       light has to cover all of it evenly. Two spots aimed at the middle of a
-       thirteen-metre wall only burn a hole in it: the hot spot blew a gold star
-       out to white while the flag four metres above it sat in the dark. Wide
-       open, further back, much weaker, and most of the work handed to the
-       ambient instead. */
-    washes.forEach((wash, index) => {
-      const x = index === 0 ? -3.4 : 3.4;
-      wash.position.set(narrow ? x * 0.7 : x, narrow ? 7.0 : 6.2, WALL_Z + (narrow ? 7.5 : 4.6));
-      wash.target.position.set(x * (narrow ? 0.25 : 0.5), narrow ? 6.5 : 2.6, WALL_Z);
-      wash.target.updateMatrixWorld();
-      wash.angle = narrow ? 1.35 : 1.0;
-      wash.penumbra = narrow ? 1 : 0.85;
-      wash.distance = narrow ? 48 : 26;
-      wash.intensity = narrow ? 30 : 58;
-    });
-    front.position.set(0, narrow ? 6.5 : 3.0, WALL_Z + (narrow ? 8 : 5.4));
-    front.distance = narrow ? 48 : 22;
-    front.intensity = narrow ? 22 : 26;
-    ambient.intensity = narrow ? 2.1 : 0.95;
+  const light = nicheLightTexture();
+  light.channel = 1;
+  const walnut = walnutTextures();
+  // The board that lines a case is a narrow one, lit from the strip over it. The
+  // ones the wall is made of are four times as wide and kept in the dark.
+  const lining = new THREE.MeshStandardMaterial({
+    ...walnut, color: 0xdcd2ca, lightMap: light, lightMapIntensity: 5, metalness: 0, roughness: 0.5,
+    envMap: mat.envMap, envMapIntensity: 0.5, dithering: true
+  });
+  const boards = (texture) => {
+    const copy = texture.clone();
+    copy.repeat.multiplyScalar(1 / (LINING * 32));
+    copy.repeat.y = 1 / 3;
+    return copy;
   };
-  setNarrow(false);
+  const panelling = new THREE.MeshPhysicalMaterial({
+    map: boards(walnut.map), normalMap: boards(walnut.normalMap), color: 0x8a7a70, metalness: 0, roughness: 0.6,
+    specularIntensity: 0.25, envMap: mat.envMap, envMapIntensity: 0.6, dithering: true
+  });
 
+  const front = WALL_Z - 0.1 + CASE.depth;
+  const stone = new THREE.MeshStandardMaterial({
+    map: mat.textures.stone, color: 0x10141f, metalness: 0.1, roughness: quality.lockerMirror ? 0.34 : 0.24,
+    envMap: mat.envMap, envMapIntensity: quality.lockerMirror ? 0.12 : 0.6, dithering: true
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), stone);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, front + 6.9);
+  floor.receiveShadow = true;
+
+  // The line of light the hall has along the foot of its wall, in their colour.
+  const skirting = new THREE.Mesh(new THREE.BoxGeometry(26, 0.016, 0.02), new THREE.MeshBasicMaterial());
+  skirting.position.set(0, 0.012, front + 0.014);
+  room.add(floor, skirting);
+
+  /* One hard key over the viewer's left shoulder, so everything in the case
+     throws a shadow down it and to the right, and a soft light with none to
+     open the shadows up. A wall is read all at once rather than one plinth at a
+     time, so the key has to cover all of it. */
+  const key = new THREE.SpotLight(0xfff6ea, 1, 0, 0.5, 0.8, 2);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(quality.shadowMap);
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.015;
+  key.shadow.radius = quality.light ? 2 : 3.5;
+  const fill = new THREE.HemisphereLight(0xdfe7ff, 0x1a2036, 0.55);
+  room.add(key, key.target, fill);
   scene.add(room);
-  return { room, lights: [...washes, front, ambient], setNarrow };
+
+  return {
+    room,
+    floor,
+    lining,
+    panelling,
+    mirror: quality.lockerMirror ? buildMirror(stone, { scale: quality.lockerMirror }) : null,
+
+    /* Points the key at the wall that has just gone up, and opens it to cover
+       that wall and no more. */
+    light({ centre, size }) {
+      const at = centre.clone().sub(room.position);
+      key.position.set(at.x - 4.4, at.y + 4.4, at.z + 12);
+      key.target.position.copy(at);
+      const away = key.position.distanceTo(at);
+      key.angle = Math.atan((Math.hypot(size.x, size.y) / 2 + 0.7) / away);
+      key.intensity = 6 * away * away;
+      key.shadow.camera.near = away - 6;
+      key.shadow.camera.far = away + 6;
+    },
+
+    setColour(colour) {
+      skirting.material.color.set(mix(colour, "#ffffff", 0.3)).multiplyScalar(1.5);
+    }
+  };
 }
 
 /* Builds one manager's wall into `room`, and hands back the pieces the camera
    and the pointer need: what can be clicked, and how big the wall came out. */
-export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } = {}) {
+export function buildLockerWall({ room, lining, panelling }, locker, { narrow = false } = {}) {
   const mat = materials();
   const wall = new THREE.Group();
   const items = [];
@@ -282,13 +220,9 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
   // Anything cut for this one manager is thrown away when they close.
   const track = (node) => {
     node.traverse((child) => {
-      if (child.isMesh || child.isSprite) {
-        perishable.push(child.geometry);
-        (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => {
-          perishable.push(material);
-          if (material.map) perishable.push(material.map);
-        });
-      }
+      if (!child.isMesh) return;
+      const { geometry, material } = child;
+      perishable.push(...[geometry, material, !isShared(material) && material.map].filter((part) => part && !isShared(part)));
     });
     return node;
   };
@@ -360,18 +294,13 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
     items.push(holder);
     return holder;
   };
-  // Captions take a lifted version of the team's colour: the raw one is too
-  // close to the wall behind it for the darker teams.
-  const captionInk = mix(accent, "#ffffff", 0.55);
-  const label = (text, x, y, width = 2.0) => {
+  const label = (text, x, y) => {
+    const width = narrow ? 3.3 : 2.9;
     const plate = new THREE.Mesh(
       new THREE.PlaneGeometry(width, width * 0.09),
-      new THREE.MeshBasicMaterial({
-        map: sectionLabelTexture(text, captionInk), transparent: true, depthWrite: false
-      })
+      new THREE.MeshBasicMaterial({ map: captionTexture(text), transparent: true, depthWrite: false })
     );
     plate.position.set(x, y, WALL_Z + 0.06);
-    plate.userData.part = `caption:${text}`;
     wall.add(track(plate));
   };
 
@@ -391,8 +320,8 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
     hangs: true,
     build: (scale) => {
       const badge = honour.kind === "star"
-        ? buildScoringStar({ year: honour.year, accent: STAR_PLATE }, { compact })
-        : buildWinsRibbon({ year: honour.year, accent: RIBBON_PLATE }, { compact });
+        ? buildScoringStar({ year: honour.year }, { compact })
+        : buildWinsRibbon({ year: honour.year }, { compact });
       badge.scale.setScalar(scale);
       return badge;
     },
@@ -445,7 +374,7 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
         : `${locker.name} reached the ${berth.year} bracket with ${berth.team.name}, ${berth.team.wins}–${berth.team.losses} in the regular season.`,
       stats: [
         { label: berth.live && !berth.final ? `Record, Week ${berth.throughWeek}` : "Record", value: `${berth.team.wins}–${berth.team.losses}` },
-        { label: "Points For", value: berth.team.pf.toFixed(2) },
+        { label: "Points For", value: fmt(berth.team.pf) },
         // A season still being played has no finish and no round reached yet.
         ...(berth.live ? [] : [
           { label: "Finish", value: `${berth.team.finalRank}` },
@@ -476,7 +405,7 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
         });
         object.scale.setScalar(SIZE.trophyScale * scale);
       } else {
-        object = buildPodiumBowl({ year: entry.year, metal: entry.metal, accent });
+        object = buildPodiumBowl({ year: entry.year, metal: entry.metal });
         object.scale.setScalar(SIZE.bowlScale * scale);
       }
       return object;
@@ -491,8 +420,8 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
         : `${locker.name} finished ${ordinal(entry.place)} of ${entry.size} in ${entry.year} at ${entry.team.wins}–${entry.team.losses}.`,
       stats: entry.lost ? [] : [
         { label: "Record", value: `${entry.team.wins}–${entry.team.losses}` },
-        { label: "Points For", value: entry.team.pf.toFixed(2) },
-        { label: "Points Against", value: entry.team.pa.toFixed(2) }
+        { label: "Points For", value: fmt(entry.team.pf) },
+        { label: "Points Against", value: fmt(entry.team.pa) }
       ],
       links: [{ label: `${entry.year} Season`, href: `${entry.year}.html` }]
     }
@@ -511,7 +440,7 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
         icon: locker.icon,
         ownerId: locker.ownerId
       }, { mounted: true });
-      plaque.scale.setScalar(SIZE.plaqueScale * scale);
+      plaque.scale.setScalar(scale);
       return plaque;
     },
     meta: {
@@ -536,7 +465,7 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
       caption: "PLAYOFF BERTHS",
       pieces: [...locker.berths.map(pennantPiece), ...locker.looseHonours.map((honour) => honourPiece(honour))]
     },
-    { id: "trophies", caption: "TROPHIES", pieces: locker.trophies.map(trophyPiece), always: true },
+    { id: "trophies", caption: "TROPHIES", pieces: locker.trophies.map(trophyPiece) },
     { id: "plaques", caption: "PERSONAL BESTS", pieces: locker.plaques.map(plaquePiece) }
   ];
   const sectionOf = (id) => sections.find((section) => section.id === id);
@@ -544,32 +473,15 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
   /* A shelf, with its top surface at `topY` — which is the line whatever stands
      on it is seated on. A long one down a wall carries a case of trophies; a
      short one carries exactly one, which is what a column of them is made of. */
-  const hangShelf = (centreX, width, topY, { depth = 0.62, thickness = 0.11 } = {}) => {
-    const geometry = roundedBox(width, thickness, depth, Math.min(0.03, thickness / 3));
-    geometry.computeBoundingBox();
-    const lift = geometry.boundingBox.max.y;
-    const shelf = new THREE.Mesh(geometry, mat.darkMarble);
-    shelf.position.set(centreX, topY - lift, WALL_Z + 0.32);
-    const long = width > 1.4;
-    const edge = new THREE.Mesh(
-      roundedBox(width + 0.04, long ? 0.022 : 0.012, depth + 0.04, 0.008),
-      long ? teamMetal(accent, { emissive: 0.5 }) : mat.brass
-    );
-    edge.position.set(centreX, topY - lift - thickness * 0.56, WALL_Z + 0.32);
-    shelf.userData.part = "shelf";
-    edge.userData.part = "shelfEdge";
-    wall.add(track(shelf), track(edge));
-
-    /* Three brackets under a long shelf and none under a short one. A single
-       bracket under a shelf the width of one trophy reads as a post holding the
-       trophy up rather than as a bracket holding the shelf. */
-    if (!long) return;
-    for (const x of [-(width / 2 - 0.2), 0, width / 2 - 0.2]) {
-      const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 10), mat.brass);
-      bracket.position.set(centreX + x, topY - lift - thickness * 0.5 - 0.1, WALL_Z + 0.14);
-      bracket.userData.part = "bracket";
-      wall.add(track(bracket));
-    }
+  const hangShelf = (centreX, width, topY, { depth = 0.62, thickness = 0.09 } = {}) => {
+    const shelf = new THREE.Mesh(block(width, thickness, depth, 0.012, 0.006), mat.lacquer);
+    shelf.position.set(centreX, topY - thickness, WALL_Z - 0.09 + depth / 2);
+    shelf.castShadow = true;
+    shelf.receiveShadow = true;
+    // The light under its front edge, in the team's colour.
+    const line = new THREE.Mesh(new THREE.BoxGeometry(width - 0.03, 0.01, 0.012), teamLine(accent));
+    line.position.set(centreX, topY - thickness - 0.004, WALL_Z - 0.09 + depth - 0.02);
+    wall.add(track(shelf), track(line));
   };
 
   /* Hangs one piece, then pins whatever belongs to it on its own top corners.
@@ -600,33 +512,22 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
     const holder = mount(object, x - centre.x, y - centre.y, z, piece.meta);
 
     (piece.badges || []).forEach(({ side, piece: badge }) => {
-      const pin = badge.build(1);
-      const natural = measure(pin);
-      pin.scale.multiplyScalar((size.x * BADGE.span) / Math.max(0.001, natural.size.x));
-      const pinned = measure(pin);
-      mount(
-        pin,
-        x + side * size.x * BADGE.post - pinned.centre.x,
-        y + size.y * (0.5 - BADGE.drop) - pinned.centre.y,
-        z + BADGE.out,
-        badge.meta
-      );
+      const pin = badge.build((size.x * BADGE.span) / (HONOUR.radius * 2));
+      mount(pin, x + side * size.x * BADGE.post, y + size.y * (0.5 - BADGE.drop), z + BADGE.out, badge.meta);
     });
     return holder;
   };
 
-  /* ------------------------------------------------------------------ flag */
-  let cursor = WALL_TOP;
+  // Everything is hung downward from here, and the finished case is then lifted
+  // to stand where it should off the floor.
+  let cursor = 0;
+  const bays = [];
 
-  /* The team's colours across the top, at whatever size the wall below it came
-     out. On an unfolded wall that is full size; on a folded one it is cut to the
-     width of the grid, because a flag wider than everything it introduces reads
-     as the wall's frame rather than as the first thing on it. */
-  const hangFlag = (scale) => {
+  const hangFlag = (scale, x) => {
     const flag = buildTeamFlag(locker);
     flag.scale.setScalar(scale);
     const half = SIZE.flagHalf * scale;
-    mount(flag, 0, cursor - half - 0.12, WALL_Z + 0.14, {
+    mount(flag, x, cursor - half - 0.06, WALL_Z + 0.14, {
       id: "flag",
       kind: "flag",
       title: locker.team,
@@ -635,89 +536,90 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
       stats: locker.stats,
       links: [{ label: "Full Profile", href: `alltime.html#owner=${locker.ownerId}` }]
     });
-    cursor -= half * 2 + 0.12 + (narrow ? 0.22 : ROW_GAP);
+    cursor -= half * 2 + 0.06;
   };
 
-  if (narrow) layoutColumns(); else layoutRows();
+  if (narrow) layoutColumns(); else layoutBays();
 
-  /* ------------------------------------------------------------------ rows */
+  /* ------------------------------------------------------------------ bays */
 
-  /* The unfolded wall: one band per kind of thing, stacked in the order a
-     trophy case fills up, each band with its own heading. */
-  function layoutRows() {
-    hangFlag(ROWS.flag);
+  /* Two bays: the flag over the trophy shelf in one, the berths over the bests
+     in the other, both cut to the height of the taller. */
+  function layoutBays() {
+    const pennants = sectionOf("pennants").pieces;
+    const plaques = sectionOf("plaques").pieces;
+    const longest = Math.max(4, Math.min(ROWS.honours, Math.max(pennants.length, plaques.length)));
+    // The berths spread along the row they are given, and further if one's
+    // ribbon would otherwise be pinned over the next one's star.
+    const pinned = (piece, side) => (piece.badges || []).some((badge) => badge.side === side);
+    const crowded = pennants.some((piece, i) => i > 0 && pinned(pennants[i - 1], 1) && pinned(piece, -1));
+    const abreast = Math.min(ROWS.honours, pennants.length);
+    const berthGap = crowded ? ROWS.pinnedGap
+      : Math.min(ROWS.pinnedGap, ((longest - 1) * ROWS.honourGap) / Math.max(1, abreast - 1));
+    const left = SIZE.flagWidth * SIZE.flag + CASE.side + 0.1;
+    const right = Math.max((longest - 1) * ROWS.honourGap, (abreast - 1) * berthGap) + 0.86 + CASE.side * 2;
+    const total = left + CASE.between + right;
+    const flagX = -total / 2 + left / 2;
+    const honoursX = total / 2 - right / 2;
+
+    // Each bay's own height, and then the one they are both cut to.
+    const tallest = locker.trophies.some((entry) => entry.place === 1) ? SIZE.trophy : SIZE.bowl;
+    const shelves = Math.max(1, Math.ceil(locker.trophies.length / ROWS.trophies));
+    const shelfGap = tallest + 0.28;
+    const deepLeft = SIZE.flagHalf * 2 * SIZE.flag + 0.78 + tallest + (shelves - 1) * shelfGap;
+    const bands = [
+      { pieces: pennants, gap: berthGap, drop: SIZE.pennantDrop, caption: "PLAYOFF BERTHS", z: 0.2, scale: SIZE.pennant },
+      { pieces: plaques, gap: ROWS.honourGap, drop: SIZE.plaqueDrop, caption: "PERSONAL BESTS", z: 0.14, scale: SIZE.plaque }
+    ].filter((band) => band.pieces.length);
+    const deepRight = bands.reduce((sum, { pieces, drop }) => (
+      sum + CAPTION_DROP + Math.ceil(pieces.length / ROWS.honours) * (drop + 0.2) - 0.2 + ROW_GAP), -ROW_GAP);
+    const foot = -Math.max(deepLeft, deepRight + CASE.sill);
+
+    hangFlag(SIZE.flag, flagX);
+
+    /* The shelf is always here, stocked or bare. A manager with nothing on it
+       should see the space their trophies are going to occupy, and a manager
+       with more than one shelf's worth gets a second shelf rather than a second
+       row of trophies standing in mid-air on top of the first. */
+    const trophies = sectionOf("trophies").pieces;
+    const lowest = foot + 0.3;
+    const firstY = lowest + (shelves - 1) * shelfGap;
+    label("TROPHIES", flagX, (cursor + firstY + tallest) / 2);
+    for (let row = 0; row < shelves; row += 1) hangShelf(flagX, left, firstY - row * shelfGap);
+    const spots = spread(trophies.length, {
+      perRow: ROWS.trophies, gap: ROWS.shelfGap, top: firstY, rowGap: shelfGap, middle: flagX
+    });
+    trophies.forEach((piece, index) => {
+      mount(piece.build(1), spots[index].x, spots[index].y, WALL_Z + 0.34, piece.meta, { standsOn: spots[index].y });
+    });
 
     /* One band of one kind of thing. `drop` is how much height a row of them
-       takes, and everything is hung by its middle inside that band — `mount`
-       centres a piece on the point it is given, so hanging a pennant from the
-       top of its band put half a pennant's worth of it back up through the
-       heading above. */
-    const hangRow = (pieces, { perRow, gap, drop, rowGap, caption, gapAfter = ROW_GAP, z = 0.2, scale = 1 }) => {
-      if (!pieces.length) return;
-      if (caption) label(caption, 0, cursor, 1.9);
-      const top = caption ? cursor - CAPTION_DROP : cursor;
-      const spots = spread(pieces.length, { perRow, gap, top, rowGap: drop + rowGap });
+       takes, and everything is hung by its middle inside that band. */
+    cursor = -Math.max(0, (-foot - CASE.sill - deepRight) / 2);
+    bands.forEach(({ pieces, gap, drop, caption, z, scale }) => {
+      label(caption, honoursX, cursor);
+      const top = cursor - CAPTION_DROP;
+      const spots = spread(pieces.length, {
+        perRow: ROWS.honours, gap, top, rowGap: drop + 0.2, middle: honoursX
+      });
       pieces.forEach((piece, index) => {
         hangPiece(piece, piece.build(scale), spots[index].x, spots[index].y - drop / 2, WALL_Z + z);
       });
-      const rows = Math.ceil(pieces.length / perRow);
-      cursor = top - rows * drop - (rows - 1) * rowGap - gapAfter;
-    };
-
-    /* The berths run bigger than they used to. They are the row a wall is read
-       by — one a January — and with the two honour rows folded onto their
-       corners there is the height to give them. */
-    hangRow(sectionOf("pennants").pieces, {
-      perRow: ROWS.pennants, gap: 0.88, drop: SIZE.pennant * PENNANT_BIG + 0.16, rowGap: 0.24,
-      caption: "PLAYOFF BERTHS", scale: PENNANT_BIG
+      cursor = top - Math.ceil(pieces.length / ROWS.honours) * (drop + 0.2) + 0.2 - ROW_GAP;
     });
 
-    /* The shelf is always here, stocked or bare. A manager with nothing on it
-       should see the space their trophies are going to occupy — and a manager
-       with more than one shelf's worth gets a second shelf rather than a second
-       row of trophies standing in mid-air on top of the first. */
-    {
-      const trophies = sectionOf("trophies").pieces;
-      label("TROPHIES", 0, cursor, 1.9);
-      const hasTitle = locker.trophies.some((entry) => entry.place === 1);
-      const tallest = hasTitle ? SIZE.trophy : SIZE.bowl;
-      const rowGap = tallest + 0.28;
-      const rows = Math.max(1, Math.ceil(trophies.length / ROWS.trophies));
-      const firstY = cursor - CAPTION_DROP - tallest;
-
-      for (let row = 0; row < rows; row += 1) hangShelf(0, ROWS.shelf, firstY - row * rowGap);
-
-      const spots = spread(trophies.length, {
-        perRow: ROWS.trophies, gap: hasTitle ? 0.92 : 0.74, top: firstY, rowGap
-      });
-      trophies.forEach((piece, index) => {
-        mount(piece.build(1), spots[index].x, spots[index].y, WALL_Z + 0.34, piece.meta, {
-          standsOn: spots[index].y
-        });
-      });
-
-      cursor = firstY - (rows - 1) * rowGap - 0.16 - ROW_GAP;
-    }
-
-    hangRow(sectionOf("plaques").pieces, {
-      perRow: ROWS.plaques, gap: 0.90, drop: SIZE.plaqueHalf * 2, rowGap: 0.2,
-      caption: "PERSONAL BESTS", z: 0.14
-    });
+    bays.push(
+      { x: flagX, width: left, top: CASE.head, foot },
+      { x: honoursX, width: right, top: CASE.head, foot }
+    );
   }
 
   /* --------------------------------------------------------------- columns */
 
-  /* The folded wall: three columns and, above them, the season's honours in
-     rows.
-
-     One column per kind of thing — berths, trophies, personal bests — reading
-     down, so a glance across the wall is a glance at what sort of career this
-     is. One piece to a cell and never two in one, whatever a manager has.
-
-     The stars and the ribbons go across the top instead of down a column of
-     their own, three to a row on the columns' own centre lines and a new row
-     when there are more than three, because they are the one thing a manager
-     collects a few of rather than one a season.
+  /* The folded wall: one column per kind of thing — berths, trophies, personal
+     bests — reading down, so a glance across the wall is a glance at what sort of
+     career this is. One piece to a cell and never two in one, whatever a manager
+     has.
 
      Everything is on the screen at once. That is the point of folding it — a
      phone that has to be scrolled to find out whether a manager has a trophy is
@@ -726,24 +628,18 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
      out about a third of what it is on a desktop wall. Reading a plaque means
      tapping it, which is what tapping it has always been for. */
   function layoutColumns() {
-    const lanes = [
-      sectionOf("pennants").pieces,
-      sectionOf("trophies").pieces,
-      sectionOf("plaques").pieces
-    ].filter((lane) => lane.length);
-
-    if (!lanes.length) {
-      hangFlag(0.7);
-      return;
-    }
+    const lanes = sections.filter((section) => section.pieces.length);
 
     const across = Math.max(1, lanes.length);
-    const laneX = (index) => (index - (across - 1) / 2) * COLUMN.pitch;
+    // Two columns stand further apart than three do, to fill the same screen.
+    const pitch = across < 3 ? COLUMN.pitch * 1.22 : COLUMN.pitch;
+    const laneX = (index) => (index - (across - 1) / 2) * pitch;
 
     // The flag is cut to the width of the columns under it and held to one row's
     // worth of height, so it introduces the case rather than crowding it.
-    const width = across * COLUMN.pitch;
-    hangFlag(Math.min(COLUMN.drop * 1.02 / (SIZE.flagHalf * 2), (width * 0.66) / FLAG_WIDTH));
+    const width = across * pitch;
+    hangFlag(Math.min(COLUMN.drop * 1.02 / (SIZE.flagHalf * 2), (width * 0.78) / SIZE.flagWidth), 0);
+    cursor -= 0.3;
 
     /* Nothing may grow out of its cell. The pieces are modelled at whatever size
        suited a wall with room to spread — a pennant is nearly twice a plaque's
@@ -754,7 +650,7 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
       object.updateMatrixWorld(true);
       const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
       const room = Math.min(
-        (COLUMN.pitch - CELL_PAD * 2) / Math.max(0.001, size.x),
+        (pitch - CELL_PAD * 2) / Math.max(0.001, size.x),
         (height - CELL_PAD) / Math.max(0.001, size.y),
         1
       );
@@ -786,36 +682,53 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
     };
 
     /* ------------------------------------------------------------- columns */
-    const top = cursor;
+    const top = cursor - COLUMN.caption / 2;
     let deepest = 0;
-    lanes.forEach((lane, index) => {
-      lane.forEach((piece, row) => hangInCell(piece, laneX(index), top - row * COLUMN.drop));
-      deepest = Math.max(deepest, lane.length);
+    lanes.forEach(({ caption, pieces }, index) => {
+      label(caption, laneX(index), cursor);
+      pieces.forEach((piece, row) => hangInCell(piece, laneX(index), top - row * COLUMN.drop));
+      deepest = Math.max(deepest, pieces.length);
     });
 
-    cursor = top - deepest * COLUMN.drop;
+    bays.push({ x: 0, width: Math.max(2.3, width) + 0.12, top: CASE.head, foot: top - deepest * COLUMN.drop - 0.12 });
   }
 
-  /* Nothing on the wall may come down into the wainscot. Lift the whole
-     composition to the floor line rather than moving the trim, which is what
-     gives the room its floor to stand on. */
-  wall.updateMatrixWorld(true);
-  const reach = new THREE.Box3();
-  items.forEach((holder) => reach.expandByObject(holder));
-  const floorLift = Math.max(0, WALL_FLOOR - reach.min.y);
-  wall.position.y = floorLift;
+  /* ------------------------------------------------------------------ case */
 
-  // A pool of the team's colour on the floor in front of the wall.
-  const pool = new THREE.Mesh(
-    new THREE.PlaneGeometry(narrow ? POOL.narrow : POOL.wide, 3.4),
-    new THREE.MeshBasicMaterial({
-      map: radialTexture(), color: new THREE.Color(accent),
-      transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false
-    })
-  );
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.set(0, 0.02 - floorLift, WALL_Z + 1.6);
-  wall.add(track(pool));
+  const lift = CASE.foot - bays[0].foot;
+  wall.position.y = lift;
+
+  /* The wall in one piece, with the bays cut out of it, and behind each bay its
+     lining and the strip of light hidden at its head. */
+  const back = WALL_Z - 0.1;
+  const face = new THREE.Shape();
+  const corners = (path, x0, y0, x1, y1) => path.moveTo(x0, y0).lineTo(x1, y0).lineTo(x1, y1).lineTo(x0, y1).closePath();
+  corners(face, -13, -lift, 13, 14);
+  bays.forEach(({ x, width, top, foot }) => {
+    const opening = new THREE.Path();
+    corners(opening, x - width / 2, foot, x + width / 2, top);
+    face.holes.push(opening);
+
+    const lined = new THREE.PlaneGeometry(width + 0.04, top - foot + 0.04);
+    lined.setAttribute("uv1", lined.attributes.uv.clone());
+    for (let i = 0; i < lined.attributes.uv.count; i += 1) lined.attributes.uv.setX(i, lined.attributes.uv.getX(i) * Math.round(width / LINING) / 8);
+    const panel = new THREE.Mesh(lined, lining);
+    panel.position.set(x, (top + foot) / 2, back);
+    panel.receiveShadow = true;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(width - 0.1, 0.018, 0.04), teamLine(accent));
+    strip.position.set(x, top - 0.012, back + CASE.depth - 0.12);
+    wall.add(panel, strip);
+    perishable.push(lined, strip.geometry);
+  });
+  const cut = new THREE.ExtrudeGeometry(face, {
+    depth: CASE.depth - 0.024, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 2
+  });
+  const cased = new THREE.Mesh(cut, [panelling, mat.wall]);
+  cased.position.z = back + 0.012;
+  cased.castShadow = true;
+  cased.receiveShadow = true;
+  wall.add(cased);
+  perishable.push(cut);
 
   room.add(wall);
   wall.updateMatrixWorld(true);
@@ -831,13 +744,11 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
     };
   });
 
-  // What the camera has to hold: the pieces themselves. Measuring the whole
-  // wall would include the pool of light lying across the floor, which is
-  // three metres deep and would push the camera back into the next room.
-  const bounds = new THREE.Box3();
-  items.forEach((holder) => bounds.expandByObject(holder));
-  const size = bounds.getSize(new THREE.Vector3());
-  const centre = bounds.getCenter(new THREE.Vector3());
+  // What the camera has to hold: the bays, edge to edge.
+  const edges = bays.flatMap(({ x, width }) => [x - width / 2, x + width / 2]);
+  const { top, foot } = bays[0];
+  const size = new THREE.Vector3(Math.max(...edges) - Math.min(...edges), top - foot, 1);
+  const centre = new THREE.Vector3(0, lift + (top + foot) / 2, WALL_Z + 0.2).add(room.position);
 
   return {
     wall,
@@ -850,26 +761,4 @@ export function buildLockerWall(room, locker, { narrow = false, aspect = 1.2 } =
       perishable.forEach((resource) => resource.dispose?.());
     }
   };
-}
-
-/* The small caption over each row. Drawn rather than modelled: it is a label,
-   not an object, and it should not be clickable. */
-function sectionLabelTexture(text, accent) {
-  const element = document.createElement("canvas");
-  element.width = 1024;
-  element.height = 92;
-  const ctx = element.getContext("2d");
-  ctx.clearRect(0, 0, 1024, 92);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = '700 46px "Barlow Condensed", Inter, system-ui, sans-serif';
-  ctx.letterSpacing = "14px";
-  ctx.fillStyle = "rgba(0,0,0,.6)";
-  ctx.fillText(text, 512, 50);
-  ctx.fillStyle = accent;
-  ctx.fillText(text, 512, 46);
-
-  const texture = new THREE.CanvasTexture(element);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
 }

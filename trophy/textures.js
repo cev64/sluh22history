@@ -1,7 +1,7 @@
-/* Everything in the hall is drawn at runtime. Marble, walnut, brushed brass and
-   the engraved nameplates are all painted onto 2D canvases and handed to
-   three.js as textures, which keeps the whole room to one 340KB library and
-   nothing else to download.
+/* Everything in the hall that is drawn rather than cut. Engraved plates, team
+   crests, flags, the light on the walls and the lettering between the wings are
+   all painted onto 2D canvases and handed to three.js as textures, which leaves
+   nothing to download.
 
    The one exception is the team logos, which are real artwork rather than
    something a canvas can invent. They arrive as data URIs (see team-logos.js)
@@ -9,14 +9,39 @@
 
 import * as THREE from "three";
 
-const DISPLAY_FONT = '"Barlow Condensed", Inter, system-ui, sans-serif';
-const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+/* The league's materials, the same ones theme.css names. */
+export const PALETTE = {
+  lacquer: "#070c18",
+  silver: "#d5dcea",
+  cobalt: "#2a4fdc",
+  cobaltBright: "#7f9bff",
+  brass: "#c99b3f",
+  brassBright: "#efcb78",
+  cellar: "#c2322c"
+};
 
-/* Team logos, decoded up front. Every texture here is painted synchronously, so
-   an image has to be ready before a single canvas is drawn — a logo that is
-   still loading would silently paint nothing and bake an empty crest into a
-   texture that is never regenerated. `loadTeamLogos` is awaited before the hall
-   is built; anything missing falls back to the owner's emoji. */
+// The three widths, each for the job DESIGN.md gives it: wide names a thing,
+// condensed is for years, numbers and long team names, text labels them.
+const WIDE = '"League Wide", "Segoe UI", Arial, sans-serif';
+const CONDENSED = '"League Condensed", "Arial Narrow", sans-serif';
+const TEXT = '"League Text", "Segoe UI", Arial, sans-serif';
+const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+
+/* Every texture here is painted once, synchronously, so the fonts have to be in
+   before the first canvas is: a face that turns up later is too late. Asking
+   for the exact weights is what makes the browser fetch them, since nothing on
+   the page may have used them yet. */
+export async function waitForFonts() {
+  if (!document.fonts) return;
+  const faces = [`750 60px ${WIDE}`, `700 60px ${CONDENSED}`, `600 60px ${TEXT}`];
+  // A missing webfont costs the plates some character, not their legibility.
+  await Promise.allSettled(faces.map((face) => document.fonts.load(face, "Champions 2026")));
+}
+
+/* Team logos, decoded up front. A logo that is still loading would silently
+   paint nothing and bake an empty crest into a texture that is never
+   regenerated. `loadTeamLogos` is awaited before the hall is built; anything
+   missing falls back to the owner's emoji. */
 const logos = new Map();
 
 export function loadTeamLogos(sources) {
@@ -29,12 +54,12 @@ export function loadTeamLogos(sources) {
   })));
 }
 
-export function teamLogo(ownerId) {
+function teamLogo(ownerId) {
   return (ownerId && logos.get(ownerId)) || null;
 }
 
 /* Draws a logo to fit a box, centred, keeping its aspect. The files are not all
-   square — they come in at 72×72, 73×72 and 64.8×64.8 — so nothing may assume
+   square: they come in at 72×72, 73×72 and 64.8×64.8, so nothing may assume
    one, and an SVG sized only by its viewBox reports that size here. */
 function drawLogo(ctx, image, cx, cy, box) {
   const w = image.naturalWidth || image.width || 1;
@@ -43,17 +68,42 @@ function drawLogo(ctx, image, cx, cy, box) {
   ctx.drawImage(image, cx - (w * scale) / 2, cy - (h * scale) / 2, w * scale, h * scale);
 }
 
-let anisotropy = 4;
+/* A team's mark: the logo, or the emoji of an owner who never had one. */
+function drawMark(ctx, { ownerId, icon }, cx, cy, box) {
+  const logo = teamLogo(ownerId);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.45)";
+  ctx.shadowBlur = box * 0.06 * detail;
+  ctx.shadowOffsetY = box * 0.02 * detail;
+  if (logo) drawLogo(ctx, logo, cx, cy, box);
+  else {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `${box * 0.86}px ${EMOJI}`;
+    ctx.fillText(icon || "🏈", cx, cy);
+  }
+  ctx.restore();
+}
 
-export function setAnisotropy(value) {
-  anisotropy = value;
+/* ------------------------------------------------------------------ canvases */
+
+let anisotropy = 4;
+// How many real pixels a canvas gets for each one it is drawn in. A small
+// phone has neither the memory for full plates nor the screen to show them.
+let detail = 1;
+
+export function setTextureQuality(quality) {
+  anisotropy = quality.anisotropy;
+  detail = quality.textureDetail;
 }
 
 function canvas(width, height) {
   const element = document.createElement("canvas");
-  element.width = width;
-  element.height = height;
-  return { element, ctx: element.getContext("2d") };
+  element.width = Math.round(width * detail);
+  element.height = Math.round(height * detail);
+  const ctx = element.getContext("2d");
+  ctx.scale(detail, detail);
+  return { element, ctx };
 }
 
 function finish(element, { repeat, srgb = true } = {}) {
@@ -68,45 +118,8 @@ function finish(element, { repeat, srgb = true } = {}) {
   return texture;
 }
 
-/* Fits a line to a width by stepping the size down rather than clipping, so a
-   long team name still reads on a nameplate cut for a short one.
-
-   The letter spacing has to be set here, not after: it is part of the measured
-   width, and `ctx.letterSpacing` persists between draws — measuring at one
-   spacing and drawing at a wider one is how a long manager's name ended up
-   running off the end of their own flag. */
-function fitText(ctx, text, maxWidth, startSize, weight = 800, font = DISPLAY_FONT, spacing = "0px") {
-  ctx.letterSpacing = spacing;
-  let size = startSize;
-  do {
-    ctx.font = `${weight} ${size}px ${font}`;
-    if (ctx.measureText(text).width <= maxWidth) break;
-    size -= 1;
-  } while (size > 8);
-  return size;
-}
-
-/* Cut into metal: a bright lip below the stroke and a dark fill above it reads
-   as an incision under the hall's overhead light. */
-const PLATE_INK = {
-  brass: { ink: "#2a2013", lip: "rgba(255,244,214,.6)" },
-  pewter: { ink: "#1d2228", lip: "rgba(240,246,251,.6)" }
-};
-
-function engrave(ctx, text, x, y, { size, weight = 800, align = "center", ink = "#2a2013", lip = "rgba(255,244,214,.6)", font = DISPLAY_FONT, letterSpacing = "0px" }) {
-  ctx.save();
-  ctx.textAlign = align;
-  ctx.textBaseline = "middle";
-  ctx.letterSpacing = letterSpacing;
-  ctx.font = `${weight} ${size}px ${font}`;
-  ctx.fillStyle = lip;
-  ctx.fillText(text, x, y + Math.max(1.5, size * 0.045));
-  ctx.fillStyle = ink;
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
-
-function noise(ctx, width, height, amount, alpha) {
+function noise(ctx, amount) {
+  const { width, height } = ctx.canvas;
   const image = ctx.getImageData(0, 0, width, height);
   const data = image.data;
   for (let i = 0; i < data.length; i += 4) {
@@ -114,518 +127,251 @@ function noise(ctx, width, height, amount, alpha) {
     data[i] += grain;
     data[i + 1] += grain;
     data[i + 2] += grain;
-    data[i + 3] = Math.min(255, data[i + 3] * alpha + 255 * (1 - alpha));
   }
   ctx.putImageData(image, 0, 0);
 }
 
-export function marbleTexture({ base = "#141d2c", vein = "#33455f", glow = "#1d2a3e", size = 512, veins = 26 } = {}) {
-  const { element, ctx } = canvas(size, size);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, size, size);
-
-  // Broad tonal drifts first, then the fine veining on top.
-  for (let i = 0; i < 12; i += 1) {
-    const gradient = ctx.createRadialGradient(
-      Math.random() * size, Math.random() * size, 0,
-      Math.random() * size, Math.random() * size, size * (0.2 + Math.random() * 0.4)
-    );
-    gradient.addColorStop(0, glow);
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
-  }
-  ctx.globalAlpha = 1;
-
-  for (let i = 0; i < veins; i += 1) {
-    ctx.beginPath();
-    let x = Math.random() * size;
-    let y = -20;
-    ctx.moveTo(x, y);
-    while (y < size + 20) {
-      x += (Math.random() - 0.5) * size * 0.22;
-      y += size * (0.05 + Math.random() * 0.09);
-      ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = vein;
-    ctx.globalAlpha = 0.08 + Math.random() * 0.18;
-    ctx.lineWidth = 0.6 + Math.random() * 2.4;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  noise(ctx, size, size, 14, 1);
-  return element;
+export function mix(colorA, colorB, amount) {
+  return `#${new THREE.Color(colorA).lerp(new THREE.Color(colorB), amount).getHexString()}`;
 }
 
-export function woodTexture({ base = "#2b1c12", grain = "#160d07", highlight = "#4a3320", size = 512 } = {}) {
-  const { element, ctx } = canvas(size, size);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 190; i += 1) {
-    const y = Math.random() * size;
-    ctx.beginPath();
-    ctx.moveTo(-10, y);
-    for (let x = -10; x < size + 10; x += 16) {
-      ctx.lineTo(x, y + Math.sin(x * 0.03 + i) * 3 + (Math.random() - 0.5) * 2);
-    }
-    ctx.strokeStyle = Math.random() > 0.72 ? highlight : grain;
-    ctx.globalAlpha = 0.06 + Math.random() * 0.16;
-    ctx.lineWidth = 0.5 + Math.random() * 2;
-    ctx.stroke();
+/* ----------------------------------------------------------------- lettering */
+
+/* Sets the largest size at which a line still fits, and leaves the context set
+   to it. The letter spacing goes on first: it is part of the measured width,
+   and `ctx.letterSpacing` persists between draws. */
+function fit(ctx, text, maxWidth, size, weight, font, tracking = 0) {
+  for (let s = size; ; s -= 1) {
+    ctx.font = `${weight} ${s}px ${font}`;
+    ctx.letterSpacing = `${tracking * s}px`;
+    if (s <= 8 || ctx.measureText(text).width <= maxWidth) return s;
   }
-  ctx.globalAlpha = 1;
-  noise(ctx, size, size, 10, 1);
-  return element;
 }
 
-/* Brushed metal: a vertical gradient scratched horizontally, the ground under
-   every engraved plate in the hall. Brass for the marks worth having; a cold
-   tarnished pewter for the ones on the lowlight wall. */
-const PLATE_METAL = {
-  brass: {
-    stops: ["#e8cd8f", "#c9a55f", "#e2c384", "#b48f4c", "#d8b871"],
-    scratch: ["#fff3d2", "#7d5f2a"]
-  },
-  pewter: {
-    stops: ["#a5acb5", "#767e88", "#959da6", "#5e666f", "#888f98"],
-    scratch: ["#dfe4ea", "#3c434a"]
+/* A line of type centred on a point, `ink` over an optional `lip`: a pale edge
+   just below a dark stroke reads as a cut in metal lit from above. */
+function line(ctx, text, x, y, { width, size, weight = 700, font = CONDENSED, tracking = 0, ink, lip, align = "center" }) {
+  const set = fit(ctx, text, width, size, weight, font, tracking);
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  // Tracking is added after every letter, the last one included.
+  const nudge = align === "center" ? (tracking * set) / 2 : 0;
+  if (lip) {
+    ctx.fillStyle = lip;
+    ctx.fillText(text, x + nudge, y + Math.max(1.5, set * 0.035));
   }
+  ctx.fillStyle = ink;
+  ctx.fillText(text, x + nudge, y);
+  return set;
+}
+
+/* ------------------------------------------------------------------- metal */
+
+/* The ground under every engraved plate. Brass is a championship's, silver a
+   record's or a manager's, and gunmetal is for the marks nobody wanted. */
+const PLATE = {
+  brass: { stops: ["#eed9a4", "#cfae68", "#bd9546"], ink: "#1d1405", soft: "rgba(45,31,6,.86)", lip: "rgba(255,244,212,.7)", rule: "rgba(72,50,12,.55)" },
+  silver: { stops: ["#f2f5fa", "#ccd4e2", "#b7c0d1"], ink: "#0b1120", soft: "#1d2947", lip: "rgba(255,255,255,.85)", rule: "rgba(38,52,86,.4)" },
+  gunmetal: { stops: ["#8d96a6", "#6d7788", "#596273"], ink: "#080b12", soft: "rgba(12,16,26,.86)", lip: "rgba(214,224,240,.4)", rule: "rgba(14,20,32,.5)" }
 };
 
-function brushedMetal(ctx, width, height, kind = "brass") {
-  const metal = PLATE_METAL[kind] || PLATE_METAL.brass;
-  const gradient = ctx.createLinearGradient(0, 0, 0, height);
-  [0, 0.22, 0.5, 0.78, 1].forEach((offset, index) => {
-    gradient.addColorStop(offset, metal.stops[index]);
-  });
-  ctx.fillStyle = gradient;
+function brushed(ctx, width, height, plate) {
+  const sweep = ctx.createLinearGradient(0, 0, width * 0.35, height);
+  plate.stops.forEach((stop, i) => sweep.addColorStop(i / (plate.stops.length - 1), stop));
+  ctx.fillStyle = sweep;
   ctx.fillRect(0, 0, width, height);
-
-  for (let i = 0; i < height * 1.5; i += 1) {
-    const y = Math.random() * height;
-    ctx.globalAlpha = 0.02 + Math.random() * 0.05;
-    ctx.strokeStyle = Math.random() > 0.5 ? metal.scratch[0] : metal.scratch[1];
+  ctx.lineWidth = 1;
+  for (let y = 0; y < height; y += 1.5) {
+    ctx.strokeStyle = Math.random() > 0.5 ? "#ffffff" : "#000000";
+    ctx.globalAlpha = Math.random() * 0.045;
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(width, y + (Math.random() - 0.5) * 2);
-    ctx.lineWidth = 0.6 + Math.random();
+    ctx.lineTo(width, y + (Math.random() - 0.5));
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }
 
-function plateFrame(ctx, width, height, accent) {
-  ctx.save();
-  ctx.strokeStyle = "rgba(66,46,16,.55)";
-  ctx.lineWidth = Math.max(2, height * 0.018);
-  ctx.strokeRect(width * 0.035, height * 0.09, width * 0.93, height * 0.82);
-  ctx.strokeStyle = accent ? `${accent}` : "rgba(255,240,200,.5)";
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = Math.max(1, height * 0.008);
-  ctx.strokeRect(width * 0.05, height * 0.12, width * 0.9, height * 0.76);
-  ctx.restore();
+function keyline(ctx, width, height, inset, color, weight) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = weight;
+  ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
 }
 
-/* The small engraved plate on the front of a plinth. */
-export function nameplateTexture({ title, sub, accent, metal = "brass" }) {
+/* The engraved plate on the front of a plinth: what it is, and whose. */
+export function nameplateTexture({ title, sub, metal = "silver" }) {
   const width = 1024;
   const height = 256;
   const { element, ctx } = canvas(width, height);
-  const tone = PLATE_INK[metal] || PLATE_INK.brass;
-  brushedMetal(ctx, width, height, metal);
-  plateFrame(ctx, width, height, accent);
-
-  const titleSize = fitText(ctx, title, width * 0.8, sub ? 86 : 104, 800, DISPLAY_FONT, "2px");
-  engrave(ctx, title, width / 2, sub ? height * 0.4 : height * 0.5, {
-    size: titleSize, letterSpacing: "2px", ...tone
-  });
-
-  if (sub) {
-    const subSize = fitText(ctx, sub, width * 0.78, 46, 600, DISPLAY_FONT, "6px");
-    engrave(ctx, sub.toUpperCase(), width / 2, height * 0.68, {
-      size: subSize,
-      weight: 600,
-      ink: metal === "pewter" ? "rgba(40,48,56,.9)" : "rgba(52,38,14,.9)",
-      lip: tone.lip,
-      letterSpacing: "6px"
-    });
-  }
+  const plate = PLATE[metal];
+  brushed(ctx, width, height, plate);
+  keyline(ctx, width, height, 16, plate.rule, 3);
+  line(ctx, title, width / 2, sub ? 104 : 134, { width: 900, size: sub ? 112 : 136, weight: 750, ink: plate.ink, lip: plate.lip });
+  if (sub) line(ctx, sub, width / 2, 196, { width: 880, size: 58, weight: 600, ink: plate.soft, lip: plate.lip });
   return finish(element);
 }
 
-/* A team crest: the emoji the league already uses for that manager, set in a
-   coloured roundel with a brass rim. This is the closest thing the league has
-   to a logo, so the hall treats it as one. */
-export function crestTexture({ icon, color, label, ownerId, size = 512 }) {
-  const { element, ctx } = canvas(size, size);
-  const half = size / 2;
-
-  ctx.clearRect(0, 0, size, size);
-
-  /* With a real logo the crest is left bare: no coloured field, no rays, no
-     painted ring. The canvas stays transparent around the mark so the gold (or
-     pewter) of the medallion itself shows through and the logo reads as struck
-     into the metal rather than printed on a badge. */
-  const logo = teamLogo(ownerId);
-  if (logo) {
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.5)";
-    ctx.shadowBlur = size * 0.035;
-    ctx.shadowOffsetY = size * 0.012;
-    drawLogo(ctx, logo, half, half * (label ? 0.9 : 1), size * (label ? 0.6 : 0.74));
-    ctx.restore();
-    if (label) crestLabel(ctx, label, size);
-    return finish(element);
-  }
-
-  const field = ctx.createRadialGradient(half, half * 0.75, size * 0.05, half, half, half);
-  field.addColorStop(0, mix(color, "#ffffff", 0.14));
-  field.addColorStop(0.55, color);
-  field.addColorStop(1, mix(color, "#000000", 0.55));
-  ctx.beginPath();
-  ctx.arc(half, half, half * 0.97, 0, Math.PI * 2);
-  ctx.fillStyle = field;
-  ctx.fill();
-
-  // Rays, so the crest catches the eye as it turns under the lights.
-  ctx.save();
-  ctx.globalAlpha = 0.07;
-  ctx.translate(half, half);
-  for (let i = 0; i < 24; i += 1) {
-    ctx.rotate((Math.PI * 2) / 24);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, half * 0.95, 0, Math.PI / 24);
-    ctx.closePath();
-    ctx.fillStyle = i % 2 ? "#ffffff" : "#000000";
-    ctx.fill();
-  }
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.arc(half, half, half * 0.9, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(236,206,150,.75)";
-  ctx.lineWidth = size * 0.035;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(half, half, half * 0.79, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(20,14,6,.35)";
-  ctx.lineWidth = size * 0.012;
-  ctx.stroke();
-
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `${size * 0.56}px ${EMOJI_FONT}`;
-  ctx.shadowColor = "rgba(0,0,0,.45)";
-  ctx.shadowBlur = size * 0.04;
-  ctx.shadowOffsetY = size * 0.012;
-  ctx.fillText(icon || "🏈", half, half * (label ? 0.92 : 1));
-  ctx.restore();
-
-  if (label) crestLabel(ctx, label, size);
-
-  return finish(element);
-}
-
-function crestLabel(ctx, label, size) {
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const labelSize = fitText(ctx, label.toUpperCase(), size * 0.68, size * 0.075, 800, DISPLAY_FONT, "3px");
-  ctx.font = `800 ${labelSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "3px";
-  ctx.fillStyle = "rgba(0,0,0,.4)";
-  ctx.fillText(label.toUpperCase(), size / 2, size * 0.795 + 2);
-  ctx.fillStyle = "rgba(255,246,226,.95)";
-  ctx.fillText(label.toUpperCase(), size / 2, size * 0.795);
-  ctx.restore();
-}
-
-/* The face of a record plaque: the number first, then what it is and who owns it. */
-export function recordFaceTexture({ value, label, holder, meta, accent, metal = "brass" }) {
+/* The face of a record plaque: the number first, then what it is and who owns
+   it. */
+export function recordFaceTexture({ value, label, holder, meta, accent, metal = "silver" }) {
   const width = 1024;
   const height = 768;
   const { element, ctx } = canvas(width, height);
-  const tone = PLATE_INK[metal] || PLATE_INK.brass;
-  brushedMetal(ctx, width, height, metal);
-
-  ctx.save();
-  ctx.globalAlpha = 0.1;
+  const plate = PLATE[metal];
+  brushed(ctx, width, height, plate);
+  keyline(ctx, width, height, 26, plate.rule, 4);
+  // A personal best is its own holder, so the words round the number get the
+  // room a name would have had.
+  const alone = !holder || holder === value;
+  line(ctx, label.toUpperCase(), width / 2, 142, {
+    width: 880, size: alone ? 76 : 66, weight: 700, font: TEXT, tracking: 0.04, ink: plate.soft
+  });
   ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
-
-  plateFrame(ctx, width, height, accent);
-
-  engrave(ctx, label.toUpperCase(), width / 2, height * 0.235, {
-    size: fitText(ctx, label.toUpperCase(), width * 0.8, 56, 700, DISPLAY_FONT, "8px"),
-    weight: 700,
-    ink: metal === "pewter" ? "rgba(34,42,50,.92)" : "rgba(58,42,16,.92)",
-    lip: tone.lip,
-    letterSpacing: "8px"
-  });
-
-  ctx.save();
-  ctx.strokeStyle = metal === "pewter" ? "rgba(48,56,64,.4)" : "rgba(70,50,18,.4)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(width * 0.33, height * 0.295);
-  ctx.lineTo(width * 0.67, height * 0.295);
-  ctx.stroke();
-  ctx.restore();
-
-  engrave(ctx, value, width / 2, height * 0.47, {
-    size: fitText(ctx, value, width * 0.82, 210, 800, DISPLAY_FONT, "-2px"),
-    weight: 800,
-    letterSpacing: "-2px",
-    ...tone
-  });
-
-  engrave(ctx, holder, width / 2, height * 0.665, {
-    size: fitText(ctx, holder, width * 0.85, 64, 700),
-    weight: 700,
-    ink: metal === "pewter" ? "rgba(28,36,44,.95)" : "rgba(48,34,12,.95)",
-    lip: tone.lip
-  });
-
-  if (meta) {
-    engrave(ctx, meta, width / 2, height * 0.775, {
-      size: fitText(ctx, meta, width * 0.85, 42, 500, DISPLAY_FONT, "3px"),
-      weight: 500,
-      ink: metal === "pewter" ? "rgba(44,52,60,.8)" : "rgba(64,48,20,.8)",
-      lip: tone.lip,
-      letterSpacing: "3px"
-    });
-  }
-
+  ctx.fillRect(width / 2 - 60, 200, 120, 8);
+  line(ctx, value, width / 2, 370, { width: 880, size: 290, weight: 780, tracking: -0.01, ink: plate.ink, lip: plate.lip });
+  if (!alone) line(ctx, holder, width / 2, 560, { width: 880, size: 82, weight: 700, ink: plate.ink, lip: plate.lip });
+  if (meta) line(ctx, meta, width / 2, alone ? 610 : 654, { width: 860, size: alone ? 78 : 58, weight: 600, font: TEXT, ink: plate.soft });
   return finish(element);
 }
 
-/* The two printed inserts on the league trophy itself.
+/* The year, on the plate across the front of a trophy's base. */
+export function yearPlateTexture({ year, metal = "brass" }) {
+  const width = 768;
+  const height = 345;
+  const { element, ctx } = canvas(width, height);
+  const plate = PLATE[metal];
+  brushed(ctx, width, height, plate);
+  keyline(ctx, width, height, 18, plate.rule, 4);
+  line(ctx, String(year), width / 2, height / 2 + 10, { width: 600, size: 280, weight: 780, tracking: 0.02, ink: plate.ink, lip: plate.lip });
+  return finish(element);
+}
 
-   The real trophy ships with sample artwork in both — a placeholder design on
-   the plaque between its columns and a "custom text" strip across the base.
-   These fill them in: the champion's crest on the plaque, the year on the base. */
+/* --------------------------------------------------------------- team marks */
+
+/* A crest is only the mark. The medallion it is set in is modelled, so the
+   canvas stays clear round it. */
+export function crestTexture({ icon, ownerId }) {
+  const size = 512;
+  const { element, ctx } = canvas(size, size);
+  drawMark(ctx, { icon, ownerId }, size / 2, size / 2, size * 0.72);
+  return finish(element);
+}
+
+/* The card that hangs between the columns of the league trophy: the champion's
+   mark on enamel in their own colour. */
 export function teamPlaqueTexture({ icon, color, label, ownerId }) {
-  const logo = teamLogo(ownerId);
   const width = 512;
-  const height = 720;
+  const height = 800;
+  const middle = label ? 330 : 400;
   const { element, ctx } = canvas(width, height);
-
-  const ground = ctx.createLinearGradient(0, 0, 0, height);
-  ground.addColorStop(0, "#16233a");
-  ground.addColorStop(0.5, mix(color, "#101a2c", 0.35));
-  ground.addColorStop(1, "#111c30");
-  ctx.fillStyle = ground;
+  ctx.fillStyle = mix(color, PALETTE.lacquer, 0.5);
   ctx.fillRect(0, 0, width, height);
-
-  /* A wash of the team's colour behind the mark, so the insert reads as theirs
-     from across the hall. Kept faint under a logo, which carries its own
-     colour and only needs separating from the plaque's dark ground. */
-  const halo = ctx.createRadialGradient(width / 2, height * 0.42, 10, width / 2, height * 0.42, width * 0.62);
-  halo.addColorStop(0, mix(color, "#ffffff", 0.3));
-  halo.addColorStop(0.45, color);
-  halo.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.globalAlpha = logo ? 0.3 : 0.85;
-  ctx.fillStyle = halo;
+  const glow = ctx.createRadialGradient(width / 2, middle, 20, width / 2, middle, 460);
+  glow.addColorStop(0, mix(color, "#ffffff", 0.22));
+  glow.addColorStop(0.55, color);
+  glow.addColorStop(1, mix(color, PALETTE.lacquer, 0.62));
+  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
-  ctx.globalAlpha = 1;
-
-  ctx.strokeStyle = mix(color, "#ffffff", 0.55);
-  ctx.lineWidth = 6;
-  ctx.strokeRect(18, 18, width - 36, height - 36);
-  ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = "rgba(255,255,255,.5)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(32, 32, width - 64, height - 64);
-  ctx.globalAlpha = 1;
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.55)";
-  ctx.shadowBlur = width * 0.05;
-  ctx.shadowOffsetY = width * 0.014;
-  if (logo) {
-    drawLogo(ctx, logo, width / 2, height * 0.41, width * 0.66);
-  } else {
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `${width * 0.56}px ${EMOJI_FONT}`;
-    ctx.fillText(icon || "🏈", width / 2, height * 0.41);
-  }
-  ctx.restore();
-
-  if (label) {
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const size = fitText(ctx, label.toUpperCase(), width * 0.82, 58, 700, DISPLAY_FONT, "3px");
-    ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
-    ctx.letterSpacing = "3px";
-    ctx.fillStyle = "rgba(0,0,0,.5)";
-    ctx.fillText(label.toUpperCase(), width / 2, height * 0.755 + 3);
-    ctx.fillStyle = "rgba(255,250,240,.97)";
-    ctx.fillText(label.toUpperCase(), width / 2, height * 0.755);
-    ctx.restore();
-  }
-
+  rays(ctx, width / 2, middle, 700, "rgba(255,255,255,.06)");
+  drawMark(ctx, { icon, ownerId }, width / 2, middle, 350);
+  if (label) plaqueLabel(ctx, label, width / 2, 650, 420);
   return finish(element);
 }
 
-export function yearPlateTexture({ year, color }) {
-  const width = 1024;
-  const height = 460;
-  const { element, ctx } = canvas(width, height);
+/* A team's name on its card, broken over two lines when one would come out too
+   small to read. */
+function plaqueLabel(ctx, label, x, y, width) {
+  const words = label.trim().split(/\s+/);
+  const style = { width, size: 92, weight: 750, ink: "#ffffff" };
+  if (words.length < 2 || fit(ctx, label.trim(), width, 92, 750, CONDENSED) > 70) {
+    line(ctx, label.trim(), x, y, style);
+    return;
+  }
+  // The break that leaves the longer line shortest.
+  let best = null;
+  for (let i = 1; i < words.length; i += 1) {
+    const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    const longest = Math.max(...pair.map((part) => ctx.measureText(part).width));
+    if (!best || longest < best.longest) best = { pair, longest };
+  }
+  const size = Math.min(...best.pair.map((part) => fit(ctx, part, width, 84, 750, CONDENSED)));
+  best.pair.forEach((part, i) => line(ctx, part, x, y + (i - 0.5) * size * 1.02, { ...style, size }));
+}
 
-  const ground = ctx.createLinearGradient(0, 0, 0, height);
-  ground.addColorStop(0, "#0b1421");
-  ground.addColorStop(0.5, "#060c15");
-  ground.addColorStop(1, "#0a1220");
-  ctx.fillStyle = ground;
-  ctx.fillRect(0, 0, width, height);
+/* The crest's engraving: fine rays fanning out from behind the mark. */
+function rays(ctx, x, y, reach, color, count = 60) {
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i += 1) {
+    const a = (i / count) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * reach, y + Math.sin(a) * reach);
+    ctx.lineTo(x + Math.cos(a + 0.022) * reach, y + Math.sin(a + 0.022) * reach);
+    ctx.fill();
+  }
+}
 
-  const wash = ctx.createRadialGradient(width / 2, height / 2, 10, width / 2, height / 2, width * 0.55);
-  wash.addColorStop(0, color);
-  wash.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.globalAlpha = 0.34;
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, width, height);
-  ctx.globalAlpha = 1;
-
-  ctx.strokeStyle = mix(color, "#ffffff", 0.5);
-  ctx.lineWidth = 7;
-  ctx.strokeRect(20, 20, width - 40, height - 40);
-  ctx.globalAlpha = 0.45;
-  ctx.strokeStyle = "rgba(255,255,255,.6)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, width - 72, height - 72);
-  ctx.globalAlpha = 1;
-
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const size = fitText(ctx, String(year), width * 0.72, 250, 700, DISPLAY_FONT, "16px");
-  ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "16px";
-  ctx.fillStyle = "rgba(0,0,0,.6)";
-  ctx.fillText(String(year), width / 2 + 4, height / 2 + 5);
-  const ink = ctx.createLinearGradient(0, height * 0.28, 0, height * 0.72);
-  ink.addColorStop(0, "#ffffff");
-  ink.addColorStop(0.5, mix(color, "#ffffff", 0.75));
-  ink.addColorStop(1, mix(color, "#ffffff", 0.35));
-  ctx.fillStyle = ink;
-  ctx.fillText(String(year), width / 2, height / 2);
-  ctx.restore();
-
+/* A manager's shield, enamelled: their colour, deeper toward the edge, with the
+   crest's rays cut into it. */
+export function enamelTexture({ color }) {
+  const size = 512;
+  const { element, ctx } = canvas(size, size);
+  const deep = ctx.createRadialGradient(size / 2, size * 0.42, 20, size / 2, size * 0.42, size * 0.72);
+  deep.addColorStop(0, mix(color, "#ffffff", 0.16));
+  deep.addColorStop(0.5, color);
+  deep.addColorStop(1, mix(color, PALETTE.lacquer, 0.55));
+  ctx.fillStyle = deep;
+  ctx.fillRect(0, 0, size, size);
+  rays(ctx, size / 2, size * 0.42, size, "rgba(255,255,255,.075)", 72);
   return finish(element);
 }
 
 /* ------------------------------------------------ the team locker's cloth */
 
-/* A team's flag, hung across the top of their locker wall: crest on the hoist,
-   name and manager on the fly, the way a club banner is laid out. */
+/* A team's flag, hung across the top of their locker wall: the mark on the
+   hoist, name and manager on the fly, the way a club banner is laid out. */
 export function teamFlagTexture({ icon, color, team, owner, since, ownerId }) {
-  const logo = teamLogo(ownerId);
-  const width = 1200;
-  const height = 636;
+  const width = 1280;
+  const height = 678;
   const { element, ctx } = canvas(width, height);
-
   const field = ctx.createLinearGradient(0, 0, width, height);
-  field.addColorStop(0, mix(color, "#ffffff", 0.16));
-  field.addColorStop(0.45, color);
-  field.addColorStop(1, mix(color, "#05080e", 0.55));
+  // Light behind the crest and dark behind the words, whatever the colour is.
+  field.addColorStop(0, mix(color, "#ffffff", 0.06));
+  field.addColorStop(0.3, color);
+  field.addColorStop(0.5, mix(color, PALETTE.lacquer, 0.55));
+  field.addColorStop(1, mix(color, PALETTE.lacquer, 0.8));
   ctx.fillStyle = field;
   ctx.fillRect(0, 0, width, height);
 
-  // A pale band behind the lettering so a dark team colour still reads.
-  const panel = ctx.createLinearGradient(width * 0.3, 0, width, 0);
-  panel.addColorStop(0, "rgba(0,0,0,0)");
-  panel.addColorStop(0.35, "rgba(4,8,14,.55)");
-  panel.addColorStop(1, "rgba(4,8,14,.66)");
-  ctx.fillStyle = panel;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = "rgba(255,240,205,.75)";
-  ctx.lineWidth = 9;
-  ctx.strokeRect(24, 24, width - 48, height - 48);
-  ctx.globalAlpha = 0.4;
-  ctx.strokeStyle = "rgba(255,255,255,.7)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(44, 44, width - 88, height - 88);
-  ctx.globalAlpha = 1;
-
-  // The mark on the hoist. A logo flies bare on the field; an emoji needs the
-  // roundel behind it to read at all.
-  const cx = width * 0.195;
+  const cx = width * 0.2;
   const cy = height * 0.5;
-  const r = height * 0.285;
-  if (!logo) {
-    const roundel = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
-    roundel.addColorStop(0, mix(color, "#ffffff", 0.3));
-    roundel.addColorStop(1, mix(color, "#000000", 0.45));
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = roundel;
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,238,190,.9)";
-    ctx.lineWidth = 10;
-    ctx.stroke();
-  }
+  rays(ctx, cx, cy, width, "rgba(255,255,255,.05)", 80);
 
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.5)";
-  ctx.shadowBlur = 18;
-  if (logo) {
-    drawLogo(ctx, logo, cx, cy, r * 2.3);
-  } else {
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `${r * 1.05}px ${EMOJI_FONT}`;
-    ctx.fillText(icon || "🏈", cx, cy);
-  }
-  ctx.restore();
+  ctx.strokeStyle = "rgba(255,255,255,.5)";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(28, 28, width - 56, height - 56);
+  drawMark(ctx, { icon, ownerId }, cx, cy, height * 0.52);
 
-  ctx.save();
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  const left = width * 0.395;
-  const room = width - left - 96;
-
-  const nameSize = fitText(ctx, team.toUpperCase(), room, 104, 700, DISPLAY_FONT, "2px");
-  ctx.font = `700 ${nameSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "2px";
-  ctx.fillStyle = "rgba(0,0,0,.55)";
-  ctx.fillText(team.toUpperCase(), left + 3, height * 0.42 + 4);
-  ctx.fillStyle = "rgba(255,250,240,.98)";
-  ctx.fillText(team.toUpperCase(), left, height * 0.42);
-
-  const ownerSize = fitText(ctx, owner.toUpperCase(), room, 54, 600, DISPLAY_FONT, "6px");
-  ctx.font = `600 ${ownerSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "6px";
-  ctx.fillStyle = mix(color, "#ffffff", 0.72);
-  ctx.fillText(owner.toUpperCase(), left, height * 0.585);
-
+  const left = width * 0.4;
+  const room = width - left - 90;
+  ctx.shadowColor = "rgba(4,6,12,.55)";
+  ctx.shadowBlur = 18 * detail;
+  line(ctx, team.trim(), left, height * 0.42, { width: room, size: 132, weight: 780, ink: "#ffffff", align: "left" });
+  line(ctx, owner, left, height * 0.6, { width: room, size: 62, weight: 600, ink: mix(color, "#ffffff", 0.78), align: "left" });
   if (since) {
-    ctx.font = `600 ${30}px ${DISPLAY_FONT}`;
-    ctx.letterSpacing = "10px";
-    ctx.fillStyle = "rgba(255,255,255,.5)";
-    ctx.fillText(`EST. ${since}`, left, height * 0.71);
+    line(ctx, `EST. ${since}`, left, height * 0.71, {
+      width: room, size: 28, weight: 600, font: TEXT, tracking: 0.05, ink: "rgba(255,255,255,.62)", align: "left"
+    });
   }
-  ctx.restore();
-
   return finish(element);
 }
 
 /* One pennant per playoff berth. Drawn with its own silhouette so the mesh can
-   stay a single quad — the corners outside the triangle are transparent. */
+   stay a single quad: the corners outside the triangle are transparent. */
 export function pennantTexture({ year, color, note = "PLAYOFFS", crown = false }) {
   const width = 320;
   const height = 720;
   const { element, ctx } = canvas(width, height);
-  ctx.clearRect(0, 0, width, height);
-
   ctx.beginPath();
   ctx.moveTo(14, 12);
   ctx.lineTo(width - 14, 12);
@@ -634,274 +380,264 @@ export function pennantTexture({ year, color, note = "PLAYOFFS", crown = false }
   ctx.clip();
 
   const cloth = ctx.createLinearGradient(0, 0, 0, height);
-  cloth.addColorStop(0, mix(color, "#ffffff", 0.08));
+  cloth.addColorStop(0, mix(color, "#ffffff", 0.06));
   cloth.addColorStop(0.45, color);
-  cloth.addColorStop(1, mix(color, "#05080e", 0.32));
+  cloth.addColorStop(1, mix(color, PALETTE.lacquer, 0.4));
   ctx.fillStyle = cloth;
   ctx.fillRect(0, 0, width, height);
 
-  // The stitched band across the hoist. A division pennant wears gold braid.
-  ctx.fillStyle = crown ? "rgba(255,214,120,.98)" : "rgba(255,246,226,.95)";
-  ctx.fillRect(0, 18, width, crown ? 16 : 12);
-  ctx.fillRect(0, 150, width, crown ? 12 : 8);
+  // The stitched bands across the hoist. A division pennant wears gold braid.
+  ctx.fillStyle = crown ? PALETTE.brassBright : "#ffffff";
+  ctx.fillRect(0, 18, width, crown ? 16 : 10);
+  ctx.fillRect(0, 154, width, crown ? 12 : 6);
+  line(ctx, String(year), width / 2, 96, { width: 236, size: 118, weight: 780, ink: "#ffffff" });
+  note.split(" ").forEach((word, i) => {
+    line(ctx, word, width / 2, 196 + i * 40, { width: 190 - i * 24, size: 36, weight: 650, font: TEXT, tracking: 0.04, ink: "#ffffff" });
+  });
+  return finish(element);
+}
 
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const yearSize = fitText(ctx, String(year), width * 0.74, 92, 700, DISPLAY_FONT, "4px");
-  ctx.font = `700 ${yearSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "4px";
-  ctx.fillStyle = "rgba(0,0,0,.45)";
-  ctx.fillText(String(year), width / 2 + 3, 96 + 3);
-  ctx.fillStyle = "rgba(255,250,240,.98)";
-  ctx.fillText(String(year), width / 2, 96);
+/* A caption over a row of a locker, the same small label the record book puts
+   over a column. */
+export function captionTexture(text) {
+  const { element, ctx } = canvas(1024, 92);
+  line(ctx, text, 512, 48, { width: 1000, size: 40, weight: 600, font: TEXT, tracking: 0.05, ink: PALETTE.silver });
+  return finish(element);
+}
 
-  const noteSize = fitText(ctx, note, width * 0.66, 40, 600, DISPLAY_FONT, "5px");
-  ctx.font = `600 ${noteSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "5px";
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText(note, width / 2, 200);
-  ctx.restore();
+/* ------------------------------------------------------------ the building */
 
-  // A row of stars down the taper, so the point is not dead cloth.
-  ctx.save();
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = "#ffffff";
-  for (let i = 0; i < 3; i += 1) {
-    const y = 300 + i * 96;
-    const size = 26 - i * 6;
-    ctx.beginPath();
-    for (let p = 0; p < 10; p += 1) {
-      const radius = p % 2 ? size * 0.44 : size;
-      const angle = (p / 10) * Math.PI * 2 - Math.PI / 2;
-      const px = width / 2 + Math.cos(angle) * radius;
-      const py = y + Math.sin(angle) * radius;
-      if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+/* Honed black stone: a cloudy ground with a few hair-thin veins. Kept close to
+   one value so nothing on a wall ever competes with what stands in front. */
+export function stoneTexture({ size = 512 } = {}) {
+  const { element, ctx } = canvas(size, size);
+  ctx.fillStyle = "#b9bec8";
+  ctx.fillRect(0, 0, size, size);
+  // Drawn nine times over so it meets itself at every edge.
+  const tiled = (draw) => {
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      draw();
+      ctx.restore();
     }
-    ctx.closePath();
-    ctx.fill();
+  };
+  for (let i = 0; i < 26; i += 1) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = size * (0.12 + Math.random() * 0.26);
+    const pale = Math.random() > 0.5;
+    tiled(() => {
+      const cloud = ctx.createRadialGradient(x, y, 0, x, y, r);
+      cloud.addColorStop(0, pale ? "rgba(235,240,250,.16)" : "rgba(90,98,116,.2)");
+      cloud.addColorStop(1, "rgba(128,134,150,0)");
+      ctx.fillStyle = cloud;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
   }
-  ctx.restore();
-
-  return finish(element);
+  for (let i = 0; i < 7; i += 1) {
+    const vein = [[Math.random() * size, Math.random() * size]];
+    const heading = Math.random() * Math.PI;
+    for (let s = 0; s < 14; s += 1) {
+      const [x, y] = vein[s];
+      const a = heading + (Math.random() - 0.5) * 1.1;
+      vein.push([x + Math.cos(a) * size * 0.06, y + Math.sin(a) * size * 0.06]);
+    }
+    ctx.strokeStyle = `rgba(255,255,255,${0.08 + Math.random() * 0.16})`;
+    ctx.lineWidth = 0.5 + Math.random() * 0.9;
+    tiled(() => {
+      ctx.beginPath();
+      vein.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    });
+  }
+  noise(ctx, 9);
+  return finish(element, { repeat: [1, 1] });
 }
 
-/* The hanging banner that names a wing. Cloth, not metal. */
-export function bannerTexture({ name, kicker, accent }) {
+/* One reed of the panelling behind the exhibits: a half-round rib, as the way
+   it faces and as the shade down in the groove beside it. */
+export function reedTextures() {
+  const width = 64;
+  const normal = document.createElement("canvas");
+  const shade = document.createElement("canvas");
+  normal.width = shade.width = width;
+  normal.height = shade.height = 4;
+  const n = normal.getContext("2d");
+  const s = shade.getContext("2d");
+  for (let x = 0; x < width; x += 1) {
+    const u = ((x + 0.5) / width) * 2 - 1;
+    const nx = u * 0.86;
+    const nz = Math.sqrt(1 - nx * nx);
+    n.fillStyle = `rgb(${Math.round(nx * 127 + 128)},128,${Math.round(nz * 127 + 128)})`;
+    n.fillRect(x, 0, 1, 4);
+    const v = Math.round(255 * (0.16 + 0.84 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 4)), 0.8)));
+    s.fillStyle = `rgb(${v},${v},${v})`;
+    s.fillRect(x, 0, 1, 4);
+  }
+  return { normalMap: finish(normal, { repeat: [1, 1], srgb: false }), map: finish(shade, { repeat: [1, 1] }) };
+}
+
+/* Walnut boards, for the lockers. Eight of them side by side, no two off the
+   same part of the tree, with a groove between each and the next. `normalMap`
+   is one board wide, so it repeats eight times to the picture's once. */
+export function walnutTextures() {
+  const boards = 8;
   const width = 1024;
-  const height = 368;
+  const height = 1024;
   const { element, ctx } = canvas(width, height);
+  const wide = width / boards;
+  for (let i = 0; i < boards; i += 1) {
+    const left = i * wide;
+    const age = Math.random();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, 0, wide, height);
+    ctx.clip();
+    ctx.fillStyle = mix("#6b4427", age > 0.5 ? "#8a5c36" : "#4a2c18", Math.abs(age - 0.5));
+    ctx.fillRect(left, 0, wide, height);
+    // The figure: long lines drifting together round where a branch was. Each
+    // one ends where it started, so the board runs on without a seam.
+    const heart = left + wide * (0.2 + Math.random() * 0.6);
+    const pull = height * (0.2 + Math.random() * 0.6);
+    for (let n = 0; n < 74; n += 1) {
+      const at = left + (n / 74) * wide * 1.1 - wide * 0.05;
+      const swell = (at - heart) * 0.55;
+      const drift = (Math.random() - 0.5) * 5;
+      ctx.strokeStyle = Math.random() > 0.32
+        ? `rgba(38,20,9,${0.08 + Math.random() * 0.3})`
+        : `rgba(196,142,92,${0.05 + Math.random() * 0.14})`;
+      ctx.lineWidth = 0.6 + Math.random() * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(at, 0);
+      for (let y = 0; y <= height; y += 32) {
+        const near = Math.exp(-Math.pow((y - pull) / 150, 2));
+        ctx.lineTo(at + swell * near * 0.6 + drift * Math.sin((y / height) * TURN), y);
+      }
+      ctx.stroke();
+    }
+    // Pores, short and dark, which is what tells wood from a brown stripe.
+    ctx.fillStyle = "rgba(24,12,5,.42)";
+    for (let n = 0; n < 420; n += 1) ctx.fillRect(left + Math.random() * wide, Math.random() * height, 1.1, 5 + Math.random() * 16);
+    const edge = ctx.createLinearGradient(left, 0, left + wide, 0);
+    edge.addColorStop(0, "rgba(10,5,2,.95)");
+    edge.addColorStop(0.05, "rgba(10,5,2,.15)");
+    edge.addColorStop(0.12, "rgba(10,5,2,0)");
+    edge.addColorStop(0.88, "rgba(10,5,2,0)");
+    edge.addColorStop(0.95, "rgba(10,5,2,.15)");
+    edge.addColorStop(1, "rgba(10,5,2,.95)");
+    ctx.fillStyle = edge;
+    ctx.fillRect(left, 0, wide, height);
+    ctx.restore();
+  }
 
-  const cloth = ctx.createLinearGradient(0, 0, width, height);
-  cloth.addColorStop(0, "#101c2e");
-  cloth.addColorStop(0.5, "#16273e");
-  cloth.addColorStop(1, "#0b1420");
-  ctx.fillStyle = cloth;
-  ctx.fillRect(0, 0, width, height);
+  const plain = document.createElement("canvas");
+  plain.width = 64;
+  plain.height = 4;
+  const n = plain.getContext("2d");
+  for (let x = 0; x < 64; x += 1) {
+    const u = ((x + 0.5) / 64) * 2 - 1;
+    const nx = Math.sign(u) * Math.pow(Math.abs(u), 9) * 0.8;
+    n.fillStyle = `rgb(${Math.round(nx * 127 + 128)},128,${Math.round(Math.sqrt(1 - nx * nx) * 127 + 128)})`;
+    n.fillRect(x, 0, 1, 4);
+  }
+  return { map: finish(element, { repeat: [1, 1] }), normalMap: finish(plain, { repeat: [boards, 1], srgb: false }) };
+}
+const TURN = Math.PI * 2;
 
-  ctx.save();
-  ctx.globalAlpha = 0.14;
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
+/* The Cellar's walls: the square glazed tile of a public washroom that nobody
+   has regrouted, which is where the last-place prize belongs. The bevel round
+   each one goes in the normal map, and the grime in the colour. */
+export function tileTextures() {
+  const size = 512;
+  const across = 4;
+  const grout = 5;
+  const plain = document.createElement("canvas");
+  plain.width = plain.height = size;
+  const ctx = plain.getContext("2d");
+  const colour = document.createElement("canvas");
+  colour.width = colour.height = size;
+  const c = colour.getContext("2d");
+  c.fillStyle = "#1c1a1c";
+  c.fillRect(0, 0, size, size);
+  ctx.fillStyle = "rgb(128,128,255)";
+  ctx.fillRect(0, 0, size, size);
+  const pitch = size / across;
+  const face = pitch - grout;
+  const edge = 5;
+  for (let i = 0; i < across * across; i += 1) {
+    const x = (i % across) * pitch + grout / 2;
+    const y = Math.floor(i / across) * pitch + grout / 2;
+    // Each one set a hair out of true, so they catch the light one by one.
+    const lean = () => 128 + (Math.random() - 0.5) * 12;
+    ctx.fillStyle = `rgb(${lean()},${lean()},254)`;
+    ctx.fillRect(x, y, face, face);
+    [["rgb(76,128,226)", x, y, edge, face], ["rgb(180,128,226)", x + face - edge, y, edge, face],
+      ["rgb(128,180,226)", x, y, face, edge], ["rgb(128,76,226)", x, y + face - edge, face, edge]].forEach(([fill, ...box]) => {
+      ctx.fillStyle = fill;
+      ctx.fillRect(...box);
+    });
+    const value = 178 + Math.random() * 46;
+    const glaze = c.createLinearGradient(0, y, 0, y + face);
+    glaze.addColorStop(0, `rgb(${value},${value * 0.98},${value * 0.95})`);
+    glaze.addColorStop(1, `rgb(${value * 0.72},${value * 0.69},${value * 0.66})`);
+    c.fillStyle = glaze;
+    c.fillRect(x, y, face, face);
+  }
+  return { normalMap: finish(plain, { repeat: [1, 1], srgb: false }), map: finish(colour, { repeat: [1, 1] }) };
+}
 
-  ctx.strokeStyle = accent;
-  ctx.globalAlpha = 0.6;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(20, 20, width - 40, height - 40);
-  ctx.globalAlpha = 1;
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  const kickerSize = fitText(ctx, kicker.toUpperCase(), width * 0.7, 32, 600, DISPLAY_FONT, "14px");
-  ctx.font = `600 ${kickerSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "14px";
-  ctx.fillStyle = accent;
-  ctx.fillText(kicker.toUpperCase(), width / 2, height * 0.27);
-
-  const nameSize = fitText(ctx, name.toUpperCase(), width * 0.82, 126, 700, DISPLAY_FONT, "12px");
-  ctx.font = `700 ${nameSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "12px";
-  ctx.fillStyle = "rgba(255,247,230,.97)";
-  ctx.fillText(name.toUpperCase(), width / 2, height * 0.6);
-
-  // Folds across the drop, so the cloth is not a flat printed board.
-  const fold = ctx.createLinearGradient(0, 0, 0, height);
-  fold.addColorStop(0, "rgba(0,0,0,.45)");
-  fold.addColorStop(0.28, "rgba(255,255,255,.06)");
-  fold.addColorStop(0.7, "rgba(0,0,0,.2)");
-  fold.addColorStop(1, "rgba(0,0,0,.5)");
-  ctx.fillStyle = fold;
-  ctx.fillRect(0, 0, width, height);
-
+/* The light in a niche, painted rather than lit: a strip hidden behind the
+   lintel washing down the back, two more up the sides, all of it gone before it
+   reaches the floor. Forty niches with a lamp each is forty lamps. */
+export function nicheLightTexture() {
+  const width = 256;
+  const height = 384;
+  const { element, ctx } = canvas(width, height);
+  const w = ctx.canvas.width;
+  const h = ctx.canvas.height;
+  const image = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y += 1) {
+    const v = (y + 0.5) / h;
+    const down = Math.exp(-v * 4.4) + 0.12 * Math.exp(-Math.pow((v - 0.4) / 0.26, 2));
+    for (let x = 0; x < w; x += 1) {
+      const u = Math.abs(((x + 0.5) / w) * 2 - 1);
+      const side = Math.exp(-(1 - u) * 8) * 0.5 * Math.exp(-v * 2.2);
+      const corner = 1 - 0.35 * Math.pow(u, 6);
+      const lit = Math.min(1, down * corner * 0.86 + side);
+      // Stored on the sRGB curve, dithered, so the long fade never bands.
+      const value = Math.pow(lit, 1 / 2.2) * 255 + (Math.random() - 0.5) * 2;
+      const at = (y * w + x) * 4;
+      image.data[at] = image.data[at + 1] = image.data[at + 2] = value;
+      image.data[at + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
   return finish(element);
 }
 
-/* Brass lettering set into the floor where one wing gives way to the next. */
-export function floorInlayTexture({ name, accent }) {
-  const size = 1024;
-  const { element, ctx } = canvas(size, size);
-  ctx.clearRect(0, 0, size, size);
-  const half = size / 2;
-
-  ctx.save();
-  ctx.translate(half, half);
-  for (const [radius, width, alpha] of [[0.46, 7, 0.7], [0.41, 2, 0.4], [0.3, 3, 0.5]]) {
-    ctx.beginPath();
-    ctx.arc(0, 0, size * radius, 0, Math.PI * 2);
-    ctx.strokeStyle = "#e6c98a";
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const nameSize = fitText(ctx, name.toUpperCase(), size * 0.5, 96, 800, DISPLAY_FONT, "10px");
-  ctx.font = `800 ${nameSize}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "10px";
-  ctx.fillStyle = "#f0d69c";
-  ctx.globalAlpha = 0.85;
-  ctx.fillText(name.toUpperCase(), half, half);
-  ctx.globalAlpha = 0.5;
-  ctx.font = `600 ${size * 0.032}px ${DISPLAY_FONT}`;
-  ctx.letterSpacing = "16px";
-  ctx.fillStyle = accent;
-  ctx.fillText("· LEAGUE HISTORY ·", half, half + size * 0.09);
-  ctx.restore();
-
-  return finish(element);
-}
-
-/* One soft blob, reused everywhere something needs to fade out at the edges:
-   contact shadows, the pools of light on the floor, dust, and the glints. */
-export function radialTexture({ size = 256, stops = [[0, "rgba(255,255,255,1)"], [1, "rgba(255,255,255,0)"]] } = {}) {
-  const { element, ctx } = canvas(size, size);
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  return finish(element, { srgb: false });
-}
-
-/* A four-point star, drawn once and reused as the additive sparkle that sits on
-   polished gold. Cheaper than a bloom pass and it survives on a phone. */
-export function glintTexture({ size = 256 } = {}) {
-  const { element, ctx } = canvas(size, size);
-  const half = size / 2;
-  const core = ctx.createRadialGradient(half, half, 0, half, half, half * 0.28);
-  core.addColorStop(0, "rgba(255,255,255,1)");
-  core.addColorStop(0.4, "rgba(255,238,196,.75)");
-  core.addColorStop(1, "rgba(255,220,150,0)");
-  ctx.fillStyle = core;
-  ctx.fillRect(0, 0, size, size);
-
-  ctx.save();
-  ctx.translate(half, half);
-  ctx.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 4; i += 1) {
-    ctx.rotate(Math.PI / 2);
-    const ray = ctx.createLinearGradient(0, 0, 0, -half);
-    ray.addColorStop(0, "rgba(255,247,224,.85)");
-    ray.addColorStop(1, "rgba(255,220,150,0)");
-    ctx.fillStyle = ray;
-    ctx.beginPath();
-    ctx.moveTo(-size * 0.018, 0);
-    ctx.lineTo(0, -half);
-    ctx.lineTo(size * 0.018, 0);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-  return finish(element, { srgb: false });
-}
-
-/* The hall's reflected world. Nothing renders it directly — it exists so the
-   gold has streaks of overhead light to throw back, which is most of what makes
-   a trophy look like metal instead of yellow plastic. */
-export function environmentTexture(renderer) {
+/* The wing's name, standing on the wall you pass to get into it. White on
+   clear, so the material can give it its colour. */
+export function wingTitleTexture({ name, kicker }) {
   const width = 1024;
-  const height = 512;
+  const height = 384;
   const { element, ctx } = canvas(width, height);
-
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, "#c2a878");
-  sky.addColorStop(0.3, "#5c6478");
-  sky.addColorStop(0.48, "#2c3a4f");
-  sky.addColorStop(0.62, "#1a2433");
-  sky.addColorStop(0.8, "#0d141f");
-  sky.addColorStop(1, "#070b12");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, height);
-
-  // Ceiling coves: the long bright bands a polished cup smears across itself.
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 6; i += 1) {
-    const y = height * (0.06 + i * 0.035);
-    const glow = ctx.createLinearGradient(0, y - 14, 0, y + 14);
-    glow.addColorStop(0, "rgba(255,226,170,0)");
-    glow.addColorStop(0.5, `rgba(255,232,186,${0.5 - i * 0.06})`);
-    glow.addColorStop(1, "rgba(255,226,170,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, y - 16, width, 32);
-  }
-
-  // Wall sconces around the room, spaced so a turning object picks them up
-  // one after another.
-  for (let i = 0; i < 10; i += 1) {
-    const x = (i + 0.5) * (width / 10);
-    const y = height * 0.42;
-    const lamp = ctx.createRadialGradient(x, y, 0, x, y, width * 0.05);
-    lamp.addColorStop(0, "rgba(255,214,146,.85)");
-    lamp.addColorStop(0.35, "rgba(255,182,104,.28)");
-    lamp.addColorStop(1, "rgba(255,170,90,0)");
-    ctx.fillStyle = lamp;
-    ctx.fillRect(x - width * 0.05, y - width * 0.05, width * 0.1, width * 0.1);
-  }
-  ctx.restore();
-
-  // A cool bounce off the floor keeps the shadow side from going flat black.
-  const bounce = ctx.createLinearGradient(0, height * 0.7, 0, height);
-  bounce.addColorStop(0, "rgba(40,70,110,0)");
-  bounce.addColorStop(1, "rgba(46,80,124,.35)");
-  ctx.fillStyle = bounce;
-  ctx.fillRect(0, height * 0.7, width, height * 0.3);
-
-  const texture = new THREE.CanvasTexture(element);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  const target = pmrem.fromEquirectangular(texture);
-  texture.dispose();
-  pmrem.dispose();
-  return target.texture;
+  line(ctx, name, width / 2, 150, { width: 980, size: 168, weight: 750, font: WIDE, tracking: -0.015, ink: "#ffffff" });
+  line(ctx, kicker, width / 2, 290, { width: 900, size: 58, weight: 500, font: TEXT, ink: "rgba(255,255,255,.62)" });
+  return finish(element);
 }
 
-export function mix(colorA, colorB, amount) {
-  const a = new THREE.Color(colorA);
-  const b = new THREE.Color(colorB);
-  return `#${a.lerp(b, amount).getHexString()}`;
-}
-
-export async function waitForFonts() {
-  if (!document.fonts) return;
-  try {
-    await Promise.all([
-      document.fonts.load('700 100px "Barlow Condensed"'),
-      document.fonts.load('600 100px "Barlow Condensed"'),
-      document.fonts.load('600 100px Inter')
-    ]);
-    await document.fonts.ready;
-  } catch (error) {
-    // A missing webfont costs the plates some character, not their legibility.
-  }
+/* The soft dark a heavy thing presses into the floor round its own foot. */
+export function contactTexture() {
+  const size = 128;
+  const { element, ctx } = canvas(size, size);
+  const patch = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  patch.addColorStop(0, "rgba(0,0,0,1)");
+  patch.addColorStop(0.55, "rgba(0,0,0,.72)");
+  patch.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = patch;
+  ctx.fillRect(0, 0, size, size);
+  return finish(element);
 }
 
 /* ------------------------------------------------------------------ Tucker */
@@ -1107,7 +843,7 @@ export function tuckerFaceTexture() {
     ctx.fill();
   }
 
-  noise(ctx, width, height, 16, 1);
+  noise(ctx, 16);
   return finish(element);
 }
 
@@ -1162,7 +898,7 @@ export function tuckerCollarTexture() {
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, width, height);
 
-  noise(ctx, width, height, 20, 1);
+  noise(ctx, 20);
   return finish(element, { repeat: [1, 1] });
 }
 
@@ -1170,23 +906,15 @@ export function tuckerCollarTexture() {
 export function tuckerTagTexture({ size = 256 } = {}) {
   const { element, ctx } = canvas(size, size);
   const half = size / 2;
-  brushedMetal(ctx, size, size, "pewter");
-
-  ctx.save();
+  brushed(ctx, size, size, PLATE.silver);
   ctx.beginPath();
   ctx.arc(half, half, half * 0.86, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(40,48,56,.5)";
+  ctx.strokeStyle = PLATE.silver.rule;
   ctx.lineWidth = size * 0.03;
   ctx.stroke();
-  ctx.restore();
-
-  engrave(ctx, "TUCKER", half, half * 0.86, {
-    size: fitText(ctx, "TUCKER", size * 0.68, 46, 800, DISPLAY_FONT, "2px"),
-    letterSpacing: "2px", ink: "#1d2228", lip: "rgba(240,246,251,.55)"
-  });
-  engrave(ctx, "GOOD BOY", half, half * 1.22, {
-    size: 22, weight: 700, ink: "rgba(40,48,56,.85)",
-    lip: "rgba(240,246,251,.5)", letterSpacing: "4px"
+  line(ctx, "TUCKER", half, half * 0.88, { width: size * 0.7, size: 74, weight: 780, ink: PLATE.silver.ink, lip: PLATE.silver.lip });
+  line(ctx, "GOOD BOY", half, half * 1.28, {
+    width: size * 0.6, size: 26, weight: 650, font: TEXT, tracking: 0.05, ink: PLATE.silver.soft, lip: PLATE.silver.lip
   });
   return finish(element);
 }
@@ -1246,6 +974,6 @@ export function tuckerMuzzleTexture() {
   ctx.fillStyle = lip;
   ctx.fillRect(0, height * 0.7, width, height * 0.3);
 
-  noise(ctx, width, height, 14, 1);
+  noise(ctx, 14);
   return finish(element);
 }

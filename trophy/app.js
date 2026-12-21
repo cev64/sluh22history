@@ -9,10 +9,12 @@
 
 import * as THREE from "three";
 import { buildHall } from "./accolades.js";
-import { environmentTexture, glintTexture, loadTeamLogos, setAnisotropy, waitForFonts } from "./textures.js";
-import { buildExhibitObject, buildPedestal, initMaterials } from "./models.js";
-import { LAYOUT, buildDust, buildRoom, buildTravellingLights, contactShadow, planLayout, railPlace } from "./hall.js";
+import { PALETTE, loadTeamLogos, setTextureQuality, waitForFonts } from "./textures.js";
+import { PLINTH, buildExhibitObject, buildPedestal, initMaterials } from "./models.js";
+import { studioEnvironment } from "./environment.js";
+import { LAYOUT, buildRoom, buildTravellingLights, contactShadow, moodOf, planLayout, railPlace } from "./hall.js";
 import { buildLockerRoom, buildLockerWall } from "./locker.js";
+import { UNREFLECTED } from "./mirror.js";
 import { buildTucker } from "./tucker.js";
 
 const clamp = THREE.MathUtils.clamp;
@@ -53,29 +55,21 @@ const IN_LOCKER = (mode) => mode === "locker" || mode === "lockerFocus";
 
 /* Small screens, and the subset of them that are phones held upright.
 
-   `isNarrow` is the HUD's long-standing breakpoint: below it the record sheet
-   takes the bottom of the screen rather than a column down its side, and the
-   chrome is measured accordingly.
+   `isNarrow` is the HUD's long-standing breakpoint: below it the chrome is
+   measured for a phone.
 
-   `isUpright` is narrower still — narrow AND taller than it is wide — and it is
+   `isUpright` is narrower still, narrow AND taller than it is wide, and it is
    what the room reshapes itself around: the drag axis in the hall, the fold of a
-   locker wall, how that wall is framed. A phone on its side is a short, wide
-   rectangle, which wants exactly what a desktop wants and none of what a phone
-   held upright does, so it is not upright and nothing changes for it. Above the
-   breakpoint, neither is ever true and nothing changes at all. */
-/* How hard the render is pushed before the tone map. A shaft is read at arm's
-   length through a phone, and at the corridor's exposure every glazed or gold
-   surface in it clipped — a porcelain lid, the face of a cup, a brass plate —
-   and took the lettering next to it with them. The locker room keeps its own
-   lamps and wants the exposure it was lit for, so the two are set separately
-   rather than the whole site being turned down. Both are swapped behind the
-   wipe that covers a change of room, so neither is ever seen changing. */
-const HALL_EXPOSURE = innerWidth <= 860 && innerHeight > innerWidth ? 0.86 : 1.06;
-const LOCKER_EXPOSURE = 1.06;
-
+   locker wall, where the record sheet opens. A phone on its side is a short,
+   wide rectangle, which wants exactly what a desktop wants and none of what a
+   phone held upright does, so it is not upright and nothing changes for it.
+   Above the breakpoint, neither is ever true and nothing changes at all. */
 const NARROW_AT = 860;
 const isNarrow = () => innerWidth <= NARROW_AT;
 const isUpright = () => isNarrow() && innerHeight > innerWidth;
+// A locker wall is folded for any screen that is taller than it is wide, however
+// big it is: nothing about it is being held in one hand.
+const isTall = () => innerHeight > innerWidth;
 
 const dom = {};
 let hall;
@@ -85,10 +79,10 @@ let camera;
 let renderer;
 let lights;
 let focusFill;
-let dust;
 let raycaster;
 let hallGroup;
 let hallFog;
+let room;
 let lockerRoom;
 let lockerWall = null;
 let tucker = null;
@@ -105,26 +99,68 @@ let hovering = false;
 let overTucker = false;
 const camTarget = { position: new THREE.Vector3(), look: new THREE.Vector3() };
 const lookAt = new THREE.Vector3();
+// Where the lights have got to on their way to whatever is in front of you.
+const litSpot = new THREE.Vector3();
+const litTarget = new THREE.Vector3();
+// How far the viewer is leaning toward the mouse, which is what makes the
+// silver move.
+const glance = new THREE.Vector2();
 
 /* ------------------------------------------------------------------- setup */
 
+/* What this device is asked for. A weak phone gets one layer of polish instead
+   of two, half-size plates, a smaller shadow and no second drawing of the room
+   in the floor; everything stands where it stood. `?tier=light` and `?tier=full`
+   override the guess, for looking at both on one machine. */
 function detectQuality() {
   const mobile = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
   const cores = navigator.hardwareConcurrency || 4;
   const memory = navigator.deviceMemory || 4;
-  const light = mobile && (cores <= 4 || memory <= 4);
-  // Someone who has asked the system for less motion should not be handed a
-  // room where every object sways and dust drifts through the light.
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const forced = new URLSearchParams(location.search).get("tier");
+  const light = forced ? forced === "light" : mobile && (cores <= 4 || memory <= 4);
   return {
-    mobile,
     light,
-    calm,
-    pixelRatio: Math.min(devicePixelRatio || 1, light ? 1.5 : mobile ? 2 : 2),
-    shadows: !light,
-    dust: calm ? 0 : light ? 200 : 420,
-    anisotropy: light ? 2 : 8
+    // Someone who has asked the system for less motion should not be handed a
+    // room where every object sways.
+    calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    pixelRatio: light ? 1.5 : 2,
+    shadowMap: light || mobile ? 1024 : 2048,
+    mirror: light ? 0 : mobile ? 0.35 : 0.5,
+    // A phone framing a locker sees a finger of its floor, which is not worth a second drawing.
+    lockerMirror: light || mobile ? 0 : 0.5,
+    fur: light ? 0 : mobile ? 7 : 12,
+    textureDetail: light ? 0.5 : mobile ? 0.75 : 1,
+    anisotropy: light ? 2 : 8,
+    steady: Boolean(forced)
   };
+}
+
+/* The guess can be wrong, and a wrong guess is a room that stutters. So the
+   first thing the loop does with its time is watch it: a run of slow frames
+   takes a step down in resolution, and when there is no more of that to give,
+   the reflection goes. */
+const pace = { frames: 0, spent: 0 };
+
+function keepPace(elapsed) {
+  // A tab coming back from the background is not a slow frame.
+  if (quality.steady || elapsed > 0.5 || state.mode === "intro") return;
+  pace.frames += 1;
+  pace.spent += elapsed;
+  if (pace.frames < 50) return;
+  const average = pace.spent / pace.frames;
+  pace.frames = 0;
+  pace.spent = 0;
+  if (average < 1 / 42) return;
+  const ratio = renderer.getPixelRatio();
+  if (ratio > 1) {
+    quality.pixelRatio = Math.max(1, ratio * 0.8);
+    onResize();
+  } else {
+    [room, lockerRoom].forEach((place) => {
+      if (place.mirror) place.mirror.dispose();
+      place.mirror = null;
+    });
+  }
 }
 
 /* The season being played lives on its own page, not in league-data.js, which
@@ -206,51 +242,42 @@ async function boot() {
   }
 
   quality = detectQuality();
-  renderer.setPixelRatio(quality.pixelRatio);
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = HALL_EXPOSURE;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  if (quality.shadows) {
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  }
+  quality.anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy());
+  // Khronos Neutral leaves a colour the colour it was painted, which is what a
+  // wall of team crests needs, and only bends the highlights.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  setAnisotropy(Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy()));
+  setTextureQuality(quality);
   // Both gates for the same reason: every texture here is painted once, on a
   // canvas, synchronously. A font or a logo that arrives afterwards is too late
   // to appear in one.
   await Promise.all([waitForFonts(), loadTeamLogos()]);
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070d17);
-  hallFog = new THREE.Fog(0x070d17, 17, 62);
+  scene.background = new THREE.Color(0x04060c);
+  hallFog = new THREE.Fog(0x04060c, 13, 34);
   scene.fog = hallFog;
 
-  camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 220);
-  camera.position.set(0, 2.1, LAYOUT.itemZ + 6.4);
+  // A long lens. The exhibit fills the frame from far enough back that it keeps
+  // its proportions, and its neighbours stand at the edges of the picture.
+  camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.3, 90);
+  camera.layers.enable(UNREFLECTED);
 
-  const envMap = environmentTexture(renderer);
-  scene.environment = envMap;
-  // The reflected room is deliberately dim so gold keeps its contrast; the
-  // intensity here is what makes it actually light the marble.
-  scene.environmentIntensity = 2.4;
+  const envMap = studioEnvironment(renderer);
   initMaterials({ envMap, quality });
-
-  scene.add(new THREE.HemisphereLight(0x9fbdff, 0x2a1a10, 1.5));
-  scene.add(new THREE.AmbientLight(0x4a5f80, 0.75));
 
   hallGroup = new THREE.Group();
   scene.add(hallGroup);
-  buildRoom(hallGroup, hall, layout);
+  room = buildRoom(hallGroup, hall, layout);
   buildExhibits();
   buildMascot();
   buildRailStops();
   lockerRoom = buildLockerRoom(scene);
-  lights = buildTravellingLights(scene, quality, { vertical: layout.vertical });
-  focusFill = new THREE.PointLight(0xfff0d6, 0, 9, 2);
+  lights = buildTravellingLights(hallGroup, quality, { vertical: layout.vertical });
+  focusFill = new THREE.PointLight(0xffffff, 0, 0, 2);
   scene.add(focusFill);
-  dust = buildDust(scene, quality.dust, { vertical: layout.vertical });
 
   raycaster = new THREE.Raycaster();
 
@@ -264,6 +291,8 @@ async function boot() {
 
   addEventListener("resize", onResize);
   onResize();
+  litSpot.copy(railToPlace(state.rail));
+  updateCameraTarget(SNAP);
 
   /* A console handle for tuning the room and for driving it from a headless
      browser. Nothing in the page reads it. `camTarget`/`lookAt` are the poses
@@ -271,7 +300,7 @@ async function boot() {
      camera can be a long way behind them. */
   window.__hall = {
     scene, camera, renderer, exhibits, state, hall, layout,
-    camTarget, lookAt, goTo, focus: focusExhibit, exitFocus,
+    camTarget, lookAt, settle, goTo, focus: focusExhibit, exitFocus,
     openLocker, closeLocker, focusLockerItem, exitLockerFocus,
     lockerWall: () => lockerWall,
     lockerRoom: () => lockerRoom,
@@ -281,6 +310,8 @@ async function boot() {
 
   dom.stage.classList.add("ready");
   renderer.setAnimationLoop(tick);
+  // Nothing is drawn for a tab nobody is looking at.
+  document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden ? null : tick));
 
   // Nothing to press: the splash covered the build, and the camera's dolly-in
   // plays underneath it as it fades.
@@ -300,7 +331,8 @@ function cacheDom() {
     loader: id("loader"),
     loaderNote: id("loaderNote"),
     loaderExit: id("loaderExit"),
-    hud: id("hud"),
+    top: document.querySelector("#hud .top"),
+    bottom: document.querySelector("#hud .bottom"),
     label: id("label"),
     labelWing: id("labelWing"),
     labelTitle: id("labelTitle"),
@@ -337,17 +369,6 @@ function cacheDom() {
 /* --------------------------------------------------------------- exhibits */
 
 function buildExhibits() {
-  const glint = glintTexture();
-  const glintMaterial = new THREE.SpriteMaterial({
-    map: glint,
-    color: 0xfff0cf,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    depthTest: true,
-    opacity: 0.9
-  });
-
   exhibits = hall.rail.map((item, index) => {
     const place = railPlace(layout, layout.positions[index]);
     const stand = new THREE.Group();
@@ -363,8 +384,6 @@ function buildExhibits() {
     spinner.add(object);
 
     /* Measure what was actually built rather than trusting a hand-set radius.
-       The stars over a hall-of-fame shield and the handles on a cup both sit
-       outside the figure they belong to, and framing guessed at them badly.
        Half-width is the diagonal of the footprint, not the width face-on,
        because the exhibit turns under the viewer's finger and has to stay in
        frame all the way round. */
@@ -375,17 +394,7 @@ function buildExhibits() {
     pivot.add(spinner);
     riser.add(pivot);
 
-    const shadow = contactShadow(0.95, layout.vertical ? 0.42 : 0.6);
-    const glints = (object.userData.glints || []).map((offset) => {
-      const sprite = new THREE.Sprite(glintMaterial.clone());
-      sprite.position.copy(offset);
-      sprite.scale.setScalar(0.34);
-      sprite.visible = false;
-      spinner.add(sprite);
-      return sprite;
-    });
-
-    stand.add(shadow, pedestal, riser);
+    stand.add(contactShadow(PLINTH.width * 1.34), pedestal, riser);
     hallGroup.add(stand);
 
     stand.userData.exhibitIndex = index;
@@ -398,7 +407,6 @@ function buildExhibits() {
       pivot,
       spinner,
       object,
-      glints,
       // Where the exhibit stands, and how far along the rail that is. In a
       // corridor the two are the same number; in a shaft they are not.
       place,
@@ -406,8 +414,7 @@ function buildExhibits() {
       focusHeight: middle.y,
       focusHalfWidth: Math.hypot(size.x, size.z) / 2,
       focusHalfHeight: size.y / 2,
-      spin: object.userData.spin || [],
-      shadow,
+      stars: object.userData.stars || [],
       sway: object.userData.faceForward ? 0.07 : 0.2,
       idlePhase: Math.random() * Math.PI * 2
     };
@@ -439,7 +446,7 @@ function buildMascot() {
   tucker = buildTucker({
     x: spot.x,
     y: spot.y,
-    z: LAYOUT.itemZ + (layout.vertical ? 0.55 : 0.95),
+    z: LAYOUT.itemZ - (layout.vertical ? 0.16 : 0),
     quality
   });
   hallGroup.add(tucker.group);
@@ -518,6 +525,7 @@ function petTucker() {
   state.railTarget = tuckerRail;
   state.velocity = 0;
   dom.stage.classList.add("petting");
+  measureCard();
   dom.hint.classList.remove("show");
   if (history.replaceState) history.replaceState(null, "", "#tucker");
 
@@ -558,8 +566,6 @@ function storePats() {
   }
 }
 
-const TUCKER_GOLD = "#f2c14a";
-
 const PET_LINES = [
   "Tucker leans into it.",
   "Tail going like a metronome.",
@@ -585,17 +591,17 @@ function showPetCard(reaction) {
 
 // A pillar is most of a plinth already, and a plaque has to land at reading
 // height; the plinth under each exhibit is cut to suit what stands on it.
-const PLINTH_HEIGHT = { cup: 0.72, pillar: 0.86, plaque: 0.92, toilet: 0.74 };
+const PLINTH_HEIGHT = { cup: 0.72, pillar: 0.82, plaque: 0.96, toilet: 0.78 };
 
 function buildPedestalFor(item) {
-  return buildPedestal(item, { height: PLINTH_HEIGHT[item.kind] ?? LAYOUT.pedestalHeight });
+  return buildPedestal(item, { height: PLINTH_HEIGHT[item.kind] });
 }
 
 /* ------------------------------------------------------------------ camera */
 
 /* How far along the rail a fractional index is. A point in the room comes from
    handing this to `railPlace`; the number itself is what the travelling lights
-   ride and what the fog and the dust are measured against. */
+   ride. */
 function railToAlong(t) {
   const clamped = clamp(t, 0, exhibits.length - 1);
   const low = Math.floor(clamped);
@@ -605,8 +611,44 @@ function railToAlong(t) {
 }
 
 /* Where the camera's own position on the rail is, in the room. */
+const railSpot = {};
+
 function railToPlace(t) {
-  return railPlace(layout, railToAlong(t));
+  return railPlace(layout, railToAlong(t), railSpot);
+}
+
+/* Framing the walk.
+
+   The exhibit and its plinth are fitted, top to toe, between the bar across the
+   top and the plate along the bottom, whatever shape that leaves. One height is
+   used for all of them so that the camera holds its distance the whole way down
+   the hall. */
+const STAND_HEIGHT = 2.86;
+const band = { top: 80, bottom: 200, card: 200 };
+
+function measureHud() {
+  band.top = dom.top.offsetHeight;
+  band.bottom = dom.bottom.offsetHeight;
+  measureCard();
+}
+
+/* His card stands under him on a small screen and beside him on a wide one. */
+function measureCard() {
+  if (dom.petCard.offsetHeight) band.card = innerWidth < 1080 ? dom.petCard.offsetHeight + 28 : 96;
+}
+
+// Worked out every frame, so each is one object refilled rather than a new one.
+const walk = { distance: 8, aim: 1.4 };
+const framing = { distance: 12, offsetX: 0, offsetY: 0 };
+
+function walkFraming() {
+  const free = Math.max(120, innerHeight - band.top - band.bottom - (isNarrow() ? 18 : 34));
+  const perMetre = Math.min(free / STAND_HEIGHT, (innerWidth * 0.86) / 1.5);
+  const visible = innerHeight / perMetre;
+  walk.distance = visible / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + 0.6;
+  // The middle of the stand goes to the middle of what is free.
+  walk.aim = STAND_HEIGHT / 2 - 0.03 - ((band.bottom - band.top) / 2) / perMetre;
+  return walk;
 }
 
 /* Framing an inspected exhibit.
@@ -621,23 +663,21 @@ function railToPlace(t) {
    The camera stays level — it shifts rather than tilts — because tilting to
    place an object skews it, and a trophy you are turning in your hands should
    not lean as you turn it. */
-function focusFraming(exhibit) {
-  const narrow = isNarrow();
-  const pad = narrow ? 14 : 24;
+function focusFraming(halfWidth, halfHeight) {
+  const narrow = isUpright();
+  const pad = isNarrow() ? 14 : 24;
 
   // The top chrome, and whatever the sheet is currently covering.
-  const topChrome = narrow ? 78 : 84;
+  const topChrome = isNarrow() ? 62 : 72;
   const sheetHeight = dom.sheet.offsetHeight || innerHeight * 0.46;
   const sheetWidth = dom.sheet.offsetWidth || 372;
 
-  const band = {
-    left: pad,
-    right: narrow ? innerWidth - pad : innerWidth - sheetWidth - 32 - pad,
-    top: topChrome + pad,
-    bottom: narrow ? innerHeight - sheetHeight - pad : innerHeight - pad
-  };
-  const bandWidth = Math.max(140, band.right - band.left);
-  const bandHeight = Math.max(140, band.bottom - band.top);
+  const left = pad;
+  const right = narrow ? innerWidth - pad : innerWidth - sheetWidth - 32 - pad;
+  const top = topChrome + pad;
+  const bottom = narrow ? innerHeight - sheetHeight - pad : innerHeight - pad;
+  const bandWidth = Math.max(140, right - left);
+  const bandHeight = Math.max(140, bottom - top);
 
   const vertical = THREE.MathUtils.degToRad(camera.fov);
   const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect);
@@ -650,8 +690,8 @@ function focusFraming(exhibit) {
      fitted at its centre plane still overruns the frame by the depth of its
      own handles. So each fit is measured to the near face and the reach is
      added back. */
-  const reach = exhibit.focusHalfWidth;
-  const fitHeight = exhibit.focusHalfHeight / (Math.tan(vertical / 2) * (bandHeight / innerHeight)) + reach;
+  const reach = halfWidth;
+  const fitHeight = halfHeight / (Math.tan(vertical / 2) * (bandHeight / innerHeight)) + reach;
   const fitWidth = reach / (Math.tan(horizontal / 2) * (bandWidth / innerWidth)) + reach;
   const distance = Math.max(fitHeight, fitWidth) * 1.06 * state.focusZoom;
 
@@ -659,11 +699,10 @@ function focusFraming(exhibit) {
   const visibleWidth = visibleHeight * camera.aspect;
 
   // Shift the level camera so the object projects onto the middle of the band.
-  return {
-    distance,
-    offsetX: (0.5 - (band.left + band.right) / 2 / innerWidth) * visibleWidth,
-    offsetY: ((band.top + band.bottom) / 2 / innerHeight - 0.5) * visibleHeight
-  };
+  framing.distance = distance;
+  framing.offsetX = (0.5 - (left + right) / 2 / innerWidth) * visibleWidth;
+  framing.offsetY = ((top + bottom) / 2 / innerHeight - 0.5) * visibleHeight;
+  return framing;
 }
 
 /* Framing the locker wall. Same near-face reasoning as an inspected exhibit,
@@ -671,61 +710,39 @@ function focusFraming(exhibit) {
    covering the screen — only the top bar and the strip of HUD along the
    bottom. Whatever will not fit is reachable by dragging. */
 function wallFraming() {
-  if (!lockerWall) return { distance: 12, offsetX: 0, offsetY: 0 };
   const narrow = isNarrow();
   const pad = narrow ? 12 : 24;
-  const band = {
-    width: Math.max(160, innerWidth - pad * 2),
-    height: Math.max(160, innerHeight - (narrow ? LOCKER_CHROME.narrow : LOCKER_CHROME.wide))
-  };
-  const centreY = (narrow ? 84 : 92) + band.height / 2;
+  const bandWidth = Math.max(160, innerWidth - pad * 2);
+  const bandHeight = Math.max(160, innerHeight - (narrow ? LOCKER_CHROME.narrow : LOCKER_CHROME.wide));
+  const centreY = (narrow ? 84 : 92) + bandHeight / 2;
 
   const vertical = THREE.MathUtils.degToRad(camera.fov);
   const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect);
   // A wall does not turn, so the only depth in front of its centre is its own
   // thickness — using the width here pushed the camera into the next room.
   const reach = lockerWall.size.z / 2;
-  const fitHeight = lockerWall.size.y / 2 / (Math.tan(vertical / 2) * (band.height / innerHeight)) + reach;
-  const fitWidth = lockerWall.size.x / 2 / (Math.tan(horizontal / 2) * (band.width / innerWidth)) + reach;
+  const fitHeight = lockerWall.size.y / 2 / (Math.tan(vertical / 2) * (bandHeight / innerHeight)) + reach;
+  const fitWidth = lockerWall.size.x / 2 / (Math.tan(horizontal / 2) * (bandWidth / innerWidth)) + reach;
   // Both shapes are framed whole. The folded wall is folded precisely so that it
   // can be: a case you have to scroll is a case you cannot take in.
-  const distance = Math.max(fitHeight, fitWidth) * 1.05 / state.lockerWallZoom;
+  const distance = Math.max(fitHeight, fitWidth) * 1.01 / state.lockerWallZoom;
 
   const visibleHeight = 2 * distance * Math.tan(vertical / 2);
-  return {
-    distance,
-    offsetX: 0,
-    offsetY: (centreY / innerHeight - 0.5) * visibleHeight
-  };
+  framing.distance = distance;
+  framing.offsetX = 0;
+  framing.offsetY = (centreY / innerHeight - 0.5) * visibleHeight;
+  return framing;
 }
 
-/* The shape of the space a locker wall has to fit into: how much taller the
-   band is than it is wide. The folded wall is composed to this, so a squarer
-   phone and a longer one get differently shaped cases and both fill the screen.
-
-   Measured from the same numbers `wallFraming` uses, but callable before there
-   is a wall to frame, because it is what decides how the wall is built. */
 /* What the locker's own chrome takes off the screen: the top bar, and the hint
    pill along the bottom. Nothing else is on it since the team bar came off, and
    every pixel counted back here is a bigger pennant. */
 const LOCKER_CHROME = { narrow: 152, wide: 168 };
 
-function bandAspect() {
-  const narrow = isNarrow();
-  const pad = narrow ? 12 : 24;
-  const width = Math.max(160, innerWidth - pad * 2);
-  const height = Math.max(160, innerHeight - (narrow ? LOCKER_CHROME.narrow : LOCKER_CHROME.wide));
-  return height / width;
-}
-
 /* How far the wall may be dragged from that resting frame. Both shapes are
    framed whole, so there is never anything off screen to reach for and the drag
    is only ever a nudge around the room. */
 const WALL_PAN = { x: 3.2, y: 2.6 };
-
-function wallPanLimits() {
-  return lockerWall ? WALL_PAN : { x: 0, y: 0 };
-}
 
 /* Crouching to him. The hall pose is worked out as usual and then bent toward
    his eye level by however far into petting we are, so approaching him and
@@ -735,29 +752,27 @@ const petPose = { position: new THREE.Vector3(), look: new THREE.Vector3() };
 
 function applyPetFraming() {
   if (!tucker || state.pet < 0.001) return;
-  // On a phone his card takes the bottom of the screen, so he is lifted into
-  // the half that is left rather than sitting behind it.
-  const narrow = isNarrow();
-  if (narrow) {
-    petPose.position.set(tucker.x + 0.06, tucker.daisTop + 1.02, tucker.z + 2.5);
-    petPose.look.set(tucker.x, tucker.daisTop + 0.66, tucker.z);
-  } else {
-    petPose.position.set(tucker.x + 0.34, tucker.daisTop + 0.80, tucker.z + 1.95);
-    petPose.look.set(tucker.x + 0.04, tucker.daisTop + 0.38, tucker.z);
-  }
+  // From the plate on his dais to the tips of his ears, in whatever his card
+  // leaves free.
+  const free = Math.max(120, innerHeight - band.top - band.card - 24);
+  const perMetre = Math.min(free / 1.46, innerWidth / 1.5);
+  const distance = innerHeight / perMetre / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + 0.5;
+  const look = tucker.daisTop + 0.31 - ((band.card - band.top) / 2) / perMetre;
+  petPose.position.set(tucker.x + distance * (isUpright() ? 0.02 : 0.1), look + distance * 0.12, tucker.z + distance);
+  petPose.look.set(tucker.x, look, tucker.z);
   camTarget.position.lerp(petPose.position, state.pet);
   camTarget.look.lerp(petPose.look, state.pet);
 }
+
+// A step long enough that everything damped arrives in it.
+const SNAP = 60;
 
 function updateCameraTarget(dt) {
   if (state.mode === "lockerFocus" && lockerWall && lockerWall.items[state.lockerIndex]) {
     const holder = lockerWall.items[state.lockerIndex];
     const frame = holder.userData.frame;
     const present = holder.userData.present;
-    const framing = focusFraming({
-      focusHalfWidth: frame.halfWidth,
-      focusHalfHeight: frame.halfHeight
-    });
+    focusFraming(frame.halfWidth, frame.halfHeight);
     // A pennant is a small thing. Fitting it to the frame the way a trophy is
     // fitted blows it up until its neighbours crowd in around it, so nothing
     // comes closer than arm's length.
@@ -780,7 +795,7 @@ function updateCameraTarget(dt) {
     // An exhibit's own base, wherever the rail put it, plus everything that
     // stands on top of it.
     const centerY = exhibit.place.y + exhibit.pedestal.userData.topY + state.lift + exhibit.focusHeight;
-    const { distance, offsetX, offsetY } = focusFraming(exhibit);
+    const { distance, offsetX, offsetY } = focusFraming(exhibit.focusHalfWidth, exhibit.focusHalfHeight);
     const axisY = centerY + offsetY;
     camTarget.position.set(exhibit.place.x + offsetX, axisY, LAYOUT.itemZ + distance);
     camTarget.look.set(exhibit.place.x + offsetX, axisY, LAYOUT.itemZ);
@@ -790,19 +805,18 @@ function updateCameraTarget(dt) {
     // the exhibits themselves — down the corridor, or down the shaft.
     const lean = clamp(state.velocity * 0.14, -0.7, 0.7);
     const ease = state.intro * state.intro;
-    /* The same eye height over whatever the exhibit is standing on, either way.
-       The shaft aims lower than the corridor for the same reason a phone's
-       record sheet takes the bottom of the screen and a desktop's takes the
-       side: on a phone the free part of the frame is its top two thirds, and
-       aiming below an exhibit is what lifts it into them. */
-    const eye = spot.y + 2.52 + ease * 2.2;
-    const aim = spot.y + (layout.vertical ? 1.42 : 1.80) + ease * 0.25;
+    const { distance, aim } = walkFraming();
+    // A little above what it looks at, so there is floor to see things
+    // reflected in.
+    const eye = spot.y + aim + distance * 0.062 + glance.y * 0.14 + ease * 0.9;
+    const look = spot.y + aim + ease * 0.5;
+    const z = LAYOUT.itemZ + distance + ease * 3.4;
     if (layout.vertical) {
-      camTarget.position.set(spot.x, eye - lean * 0.55, LAYOUT.itemZ + 6.7 + ease * 6.6);
-      camTarget.look.set(spot.x, aim - lean * 1.6, LAYOUT.itemZ);
+      camTarget.position.set(spot.x, eye - lean * 0.4, z);
+      camTarget.look.set(spot.x, look - lean * 1.1, LAYOUT.itemZ);
     } else {
-      camTarget.position.set(spot.x + lean * 0.55, eye, LAYOUT.itemZ + 6.7 + ease * 6.6);
-      camTarget.look.set(spot.x + lean * 1.6, aim, LAYOUT.itemZ);
+      camTarget.position.set(spot.x + lean * 0.4 + glance.x * 0.42, eye, z);
+      camTarget.look.set(spot.x + lean * 1.1, look, LAYOUT.itemZ);
     }
     applyPetFraming();
   }
@@ -822,10 +836,28 @@ function updateCameraTarget(dt) {
 let previous = performance.now();
 
 function tick(now) {
-  const dt = Math.min(0.05, (now - previous) / 1000);
+  const elapsed = (now - previous) / 1000;
   previous = now;
-  const time = now / 1000;
+  keepPace(elapsed);
+  advance(Math.min(0.05, Math.max(0, elapsed)), now / 1000);
+  draw();
+}
 
+/* Runs the room forward until everything that eases has arrived, then draws it
+   once. Only a headless browser needs this. */
+function settle(seconds = 5) {
+  const time = performance.now() / 1000;
+  for (let t = 0; t < seconds; t += 1 / 30) advance(1 / 30, time);
+  draw();
+}
+
+function draw() {
+  const { mirror, floor } = IN_LOCKER(state.mode) ? lockerRoom : room;
+  if (mirror) mirror.render(renderer, scene, camera, floor);
+  renderer.render(scene, camera);
+}
+
+function advance(dt, time) {
   if (state.mode !== "intro") {
     state.intro = damp(state.intro, 0, 2.4, dt);
   }
@@ -836,27 +868,33 @@ function tick(now) {
       state.velocity = damp(state.velocity, 0, 6, dt);
     }
   }
+  const leaning = hovering && !quality.calm && !state.dragging && state.mode === "hall";
+  glance.x = damp(glance.x, leaning ? hoverPointer.x : 0, 2.2, dt);
+  glance.y = damp(glance.y, leaning ? hoverPointer.y : 0, 2.2, dt);
 
   // Damped here rather than below the locker branch so that stepping through a
   // door while crouched at him does not leave the camera half way to him when
   // you come back out.
   state.pet = damp(state.pet, state.petFocus && state.mode === "hall" ? 1 : 0, 4.2, dt);
 
+  // The fill rides just off the camera's shoulder, so it lights whatever face
+  // the viewer has turned toward themselves.
+  const inspecting = state.mode === "focus" || state.mode === "lockerFocus";
+  focusFill.intensity = damp(focusFill.intensity, inspecting ? 7 : 0, 4, dt);
+
   if (IN_LOCKER(state.mode)) {
     updateLocker(dt, time);
     updateCameraTarget(dt);
-    focusFill.intensity = damp(focusFill.intensity, state.mode === "lockerFocus" ? 10 : 0, 4, dt);
-    focusFill.position.set(camera.position.x - 0.6, camera.position.y + 0.4, camera.position.z - 0.3);
-    dust.update(dt, layout.vertical ? camera.position.y : camera.position.x);
-    renderer.render(scene, camera);
+    focusFill.position.set(camera.position.x - 1.2, camera.position.y + 0.9, camera.position.z);
     return;
   }
 
-  state.lift = damp(state.lift, state.mode === "focus" ? 0.42 : 0, 5, dt);
+  state.lift = damp(state.lift, state.mode === "focus" ? LIFT : 0, 5, dt);
 
   updateExhibits(dt, time);
   updateMascot(dt, time);
   updateCameraTarget(dt);
+  focusFill.position.set(camera.position.x - 1.2, camera.position.y + 0.9, camera.position.z);
 
   const current = nearestIndex();
   state.lastIndex = current;
@@ -869,44 +907,27 @@ function tick(now) {
     else onCurrentChanged(current);
   }
 
-  const active = exhibits[state.mode === "focus" ? state.focusIndex : current];
-  if (active) {
-    // Walking up to the dog takes the key light off the exhibits and puts it
-    // on him, warm rather than in a wing's colour.
-    const pull = tucker
-      ? Math.max(state.pet, clamp(1 - Math.abs(state.rail - tuckerRail) * 2.4, 0, 1))
-      : 0;
-    const lit = tucker
-      ? THREE.MathUtils.lerp(active.along, railToAlong(tuckerRail), pull)
-      : active.along;
-    lights.update(layout.vertical ? -lit : lit, pull > 0.5 ? "#ffd08a" : active.item.accent);
-  }
-
-  // The fill rides just off the camera's shoulder, so it lights whatever face
-  // the viewer has turned toward themselves. Gold can take a lot of it; the
-  // painted shields and engraved plates clip long before it does, so this is
-  // set by what the diffuse surfaces will take.
-  focusFill.intensity = damp(focusFill.intensity, state.mode === "focus" ? 20 : 0, 4, dt);
-  // The fill takes the wing's colour too, so a cold wall is not lit warm.
-  if (active) focusFill.color.lerp(new THREE.Color(0xfff0d6).lerp(new THREE.Color(active.item.accent), 0.35), 0.08);
-  focusFill.position.set(
-    camera.position.x - 0.9,
-    camera.position.y + 0.5,
-    camera.position.z - 0.4
-  );
-  dust.update(dt, layout.vertical ? camera.position.y : camera.position.x);
-
-  renderer.render(scene, camera);
+  // The lights walk to whatever is in front of you a beat behind you, and to
+  // the dog like anybody else.
+  const atDog = stop === "tucker";
+  if (atDog) litTarget.set(tucker.x, tucker.y, tucker.z);
+  else litTarget.copy(exhibits[current].place);
+  const step = 1 - Math.exp(-dt * 5.5);
+  litSpot.lerp(litTarget, step);
+  lights.update(litSpot, moodOf(exhibits[current].item.wing).key, step);
+  room.follow(layout.vertical ? -litSpot.y : litSpot.x, layout.spacing);
 }
 
+// How far an exhibit rises off its plinth to be looked at.
+const LIFT = 0.3;
+// How far along the rail from the camera anything is still in the picture.
+const SIGHT = 9;
+
 function updateExhibits(dt, time) {
-  const centre = state.mode === "focus" ? state.focusIndex : state.rail;
+  const eye = layout.vertical ? -camera.position.y : camera.position.x;
 
   exhibits.forEach((exhibit, index) => {
-    const distance = Math.abs(index - centre);
-    const near = distance < 4.5;
-    // Anything more than a few pedestals away is behind the fog anyway.
-    exhibit.stand.visible = distance < 9;
+    exhibit.stand.visible = Math.abs(exhibit.along - eye) < SIGHT;
     if (!exhibit.stand.visible) return;
 
     const focused = state.mode === "focus" && index === state.focusIndex;
@@ -921,30 +942,15 @@ function updateExhibits(dt, time) {
         dt
       );
     } else {
-      // Idle: a slow quarter-turn sway, so the room is never still but nothing
-      // ever spins away from you.
+      // Idle: a slow sway, so the room is never still but nothing ever spins
+      // away from you.
       const sway = quality.calm ? 0 : Math.sin(time * 0.32 + exhibit.idlePhase) * exhibit.sway;
       exhibit.spinner.rotation.y = damp(exhibit.spinner.rotation.y, sway, 2.2, dt);
       exhibit.pivot.rotation.x = damp(exhibit.pivot.rotation.x, 0, 4, dt);
       exhibit.riser.position.y = damp(exhibit.riser.position.y, exhibit.pedestal.userData.topY, 4, dt);
     }
 
-    const lifted = focused ? state.lift : 0;
-    exhibit.shadow.material.opacity = 0.6 - lifted * 0.5;
-    exhibit.shadow.scale.setScalar(1 + lifted * 0.5);
-
-    exhibit.spin.forEach(({ node, speed }) => {
-      if (!quality.calm) node.rotation.y += speed * dt * (focused ? 0.35 : 1);
-    });
-
-    exhibit.glints.forEach((sprite, i) => {
-      sprite.visible = near;
-      if (!near) return;
-      const pulse = quality.calm ? 0.7 : 0.5 + 0.5 * Math.sin(time * (1.1 + i * 0.37) + exhibit.idlePhase * 3);
-      const proximity = clamp(1 - distance / 4.5, 0, 1);
-      sprite.material.opacity = pulse * proximity * (focused ? 0.95 : 0.55);
-      sprite.scale.setScalar(0.22 + pulse * 0.2);
-    });
+    if (!quality.calm) exhibit.stars.forEach((star, i) => { star.rotation.y = Math.sin(time * 0.9 + i) * 0.7; });
   });
 }
 
@@ -958,12 +964,11 @@ function updateMascot(dt, time) {
   const distance = layout.vertical
     ? Math.abs(camera.position.y - tucker.y)
     : Math.abs(camera.position.x - tucker.x);
-  const near = distance < 15;
-  tucker.group.visible = distance < 26;
+  tucker.group.visible = distance < SIGHT;
   tucker.update(dt, time, {
     cameraPosition: camera.position,
     calm: quality.calm,
-    near: near && tucker.group.visible
+    near: tucker.group.visible
   });
 
   // One ray against one sphere, once a frame, only while a mouse is actually
@@ -1088,6 +1093,15 @@ function buildHud() {
   });
 }
 
+/* A long name is set smaller to fit the space between the arrows. */
+function setTitle(text) {
+  const { labelTitle } = dom;
+  labelTitle.textContent = text;
+  labelTitle.style.fontSize = "";
+  const over = labelTitle.clientWidth / labelTitle.scrollWidth;
+  if (over < 1) labelTitle.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(labelTitle).fontSize) * Math.max(0.6, over))}px`;
+}
+
 function onCurrentChanged(index) {
   const exhibit = exhibits[index];
   if (!exhibit) return;
@@ -1095,7 +1109,7 @@ function onCurrentChanged(index) {
 
   dom.labelWing.textContent = item.wingName;
   dom.labelWing.style.color = item.accent;
-  dom.labelTitle.textContent = item.kind === "plaque" ? item.title : item.title;
+  setTitle(item.title);
   dom.labelSub.textContent = item.kind === "plaque"
     ? `${item.bigValue} · ${item.subtitle}`
     : `${item.subtitle}${item.owner && item.owner !== item.subtitle ? ` · ${item.owner}` : ""}`;
@@ -1130,8 +1144,8 @@ function onCurrentChanged(index) {
    since he stands on the threshold and belongs to neither side. */
 function showMascotPlate() {
   dom.labelWing.textContent = "League Mascot";
-  dom.labelWing.style.color = TUCKER_GOLD;
-  dom.labelTitle.textContent = "Tucker";
+  dom.labelWing.style.color = PALETTE.cobaltBright;
+  setTitle("Tucker");
   // No count until he has been petted at least once: "0 pats" is a scoreboard,
   // and it reads as a reproach.
   dom.labelSub.textContent = pats === 0
@@ -1140,7 +1154,7 @@ function showMascotPlate() {
   dom.counter.textContent = "Mascot";
   dom.stage.classList.remove("is-team");
   dom.stage.classList.add("is-tucker");
-  dom.stage.style.setProperty("--accent", TUCKER_GOLD);
+  dom.stage.style.setProperty("--accent", PALETTE.cobaltBright);
   if (history.replaceState && !state.petFocus) history.replaceState(null, "", "#tucker");
 }
 
@@ -1246,15 +1260,22 @@ function enterHall() {
 /* Opening a locker swaps rooms rather than travelling to one: the hall is
    switched off, the wall is built for this manager, and the camera is already
    there when the wipe clears. The wipe is what sells it as a door. */
+/* Puts a manager's wall up in place of whichever one is there, in the shape the
+   screen is in now. */
+function hangLockerWall(locker) {
+  if (lockerWall) lockerWall.dispose();
+  lockerWall = buildLockerWall(lockerRoom, locker, { narrow: isTall() });
+  lockerRoom.light(lockerWall);
+}
+
 function openLocker(ownerId) {
   const locker = hall.lockers[ownerId];
   if (!locker || state.lockerId === ownerId) return;
   leavePet();
 
   wipe({ color: locker.color, icon: locker.icon, ownerId: locker.ownerId, label: `Opening ${locker.team}` }, () => {
-    if (lockerWall) lockerWall.dispose();
-    lockerRoom.setNarrow(isUpright());
-    lockerWall = buildLockerWall(lockerRoom.room, locker, { narrow: isUpright(), aspect: bandAspect() });
+    lockerRoom.setColour(locker.color);
+    hangLockerWall(locker);
 
     state.lockerId = ownerId;
     state.lockerIndex = -1;
@@ -1265,7 +1286,6 @@ function openLocker(ownerId) {
 
     hallGroup.visible = false;
     lockerRoom.room.visible = true;
-    renderer.toneMappingExposure = LOCKER_EXPOSURE;
     // The hall's fog is tuned to a long aisle; a wall two rooms away would sit
     // in the middle of it.
     scene.fog = null;
@@ -1292,7 +1312,7 @@ function closeLocker() {
   if (!IN_LOCKER(state.mode)) return;
   const returning = state.lockerId;
 
-  wipe({ color: "#f2c14a", icon: "🏆", label: "Back to the Hall" }, () => {
+  wipe({ color: PALETTE.cobaltBright, image: "icons/crest.png", label: "Back to the Hall" }, () => {
     if (lockerWall) lockerWall.dispose();
     lockerWall = null;
     state.lockerId = null;
@@ -1301,7 +1321,6 @@ function closeLocker() {
 
     lockerRoom.room.visible = false;
     hallGroup.visible = true;
-    renderer.toneMappingExposure = HALL_EXPOSURE;
     scene.fog = hallFog;
 
     dom.stage.classList.remove("in-locker", "focused");
@@ -1313,12 +1332,8 @@ function closeLocker() {
     state.rail = index;
     state.railTarget = index;
     state.lastStop = null;
-    const exhibit = exhibits[index];
-    if (exhibit) {
-      camera.position.set(exhibit.place.x, exhibit.place.y + 2.52, LAYOUT.itemZ + 6.7);
-      lookAt.set(exhibit.place.x, exhibit.place.y + 1.8, LAYOUT.itemZ);
-      camera.lookAt(lookAt);
-    }
+    glance.set(0, 0);
+    updateCameraTarget(SNAP);
   });
 }
 
@@ -1356,8 +1371,8 @@ let pendingWipe = null;
 /* Paints a team's mark into one of the HUD's crest chips. The logo is the same
    data URI the 3D textures are drawn from, so nothing extra is fetched; an
    owner without one (the two departed 2021 teams) keeps their emoji. */
-function paintCrest(node, ownerId, fallback) {
-  const src = ownerId && window.TEAM_LOGOS && window.TEAM_LOGOS[ownerId];
+function paintCrest(node, { ownerId, image: given, icon: fallback }) {
+  const src = given || (ownerId && window.TEAM_LOGOS && window.TEAM_LOGOS[ownerId]);
   node.textContent = "";
   if (!src) {
     node.textContent = fallback || "\u{1F3C8}";
@@ -1376,7 +1391,7 @@ function wipe(look, midpoint) {
   }
   wiping = true;
   dom.wipe.style.setProperty("--wipe-team", look.color);
-  paintCrest(dom.wipeCrest, look.ownerId, look.icon);
+  paintCrest(dom.wipeCrest, look);
   dom.wipeLabel.textContent = look.label;
   dom.wipe.classList.add("on");
   setTimeout(() => {
@@ -1533,9 +1548,8 @@ function bindInput() {
       // A wall is panned, not travelled: drag moves the view across it, and
       // the reach is bounded by how much of the wall is off-screen.
       const metresPerPixel = wallFraming().distance * 0.0016;
-      const reach = wallPanLimits();
-      state.lockerPanX = clamp(startPanX - dx * metresPerPixel, -reach.x, reach.x);
-      state.lockerPanY = clamp(startPanY + dy * metresPerPixel, -reach.y, reach.y);
+      state.lockerPanX = clamp(startPanX - dx * metresPerPixel, -WALL_PAN.x, WALL_PAN.x);
+      state.lockerPanY = clamp(startPanY + dy * metresPerPixel, -WALL_PAN.y, WALL_PAN.y);
       return;
     }
 
@@ -1728,23 +1742,24 @@ function handleTap(event) {
 function onResize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.pixelRatio));
+  renderer.setSize(innerWidth, innerHeight);
+  [room, lockerRoom].forEach(({ mirror }) => mirror && mirror.resize(renderer));
+  measureHud();
 
   /* A wall is folded at build time, so turning a phone on its side while one is
      open has to cut it again. Only when the breakpoint is actually crossed: an
      ordinary resize, or a mobile browser's address bar sliding away, must not
      throw away a wall and drop the viewer back at the top of it. */
   const locker = lockerWall && hall.lockers[state.lockerId];
-  if (locker && lockerWall.narrow !== isUpright()) {
-    const focused = state.mode === "lockerFocus" ? state.lockerIndex : -1;
-    lockerWall.dispose();
-    lockerRoom.setNarrow(isUpright());
-    lockerWall = buildLockerWall(lockerRoom.room, locker, { narrow: isUpright(), aspect: bandAspect() });
+  if (locker && lockerWall.narrow !== isTall()) {
+    // The two folds hang the same pieces in a different order.
+    const held = state.mode === "lockerFocus" && lockerWall.items[state.lockerIndex].userData.locker.id;
+    hangLockerWall(locker);
     state.lockerPanX = 0;
     state.lockerPanY = 0;
     state.lockerWallZoom = 1;
-    if (focused >= 0) state.lockerIndex = Math.min(focused, lockerWall.items.length - 1);
+    if (held) state.lockerIndex = lockerWall.items.findIndex((item) => item.userData.locker.id === held);
   }
 }
 

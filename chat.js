@@ -1078,7 +1078,6 @@
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     fresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
-    ball: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="15" transform="rotate(-35 32 32)"/><path d="M22 42L42 22M27 31l6 6M31 27l6 6M23 35l6 6M35 23l6 6" class="lhc-laces"/></svg>',
   };
 
   const WORKING = {
@@ -1136,8 +1135,7 @@
     fab.setAttribute("aria-haspopup", "dialog");
     fab.setAttribute("aria-expanded", "false");
     fab.setAttribute("aria-label", "Ask the League: chat with the league's AI historian");
-    fab.innerHTML = `<span class="lhc-fab-ring" aria-hidden="true"></span>
-      <span class="lhc-fab-icon">${ICON.spark}</span>
+    fab.innerHTML = `<span class="lhc-fab-icon"><img src="icons/crest.png" alt="" width="38" height="38">${ICON.spark}</span>
       <span class="lhc-fab-label">Ask the League</span>`;
     document.body.appendChild(fab);
     requestAnimationFrame(() => fab.classList.add("in"));
@@ -1235,8 +1233,7 @@
     panel.hidden = true;
     panel.innerHTML = `
       <header class="lhc-head">
-        <div class="lhc-head-glow" aria-hidden="true"></div>
-        <div class="lhc-head-avatar"><img src="icons/crest.png" alt="" width="42" height="42"><span class="lhc-head-spark">${ICON.spark}</span></div>
+        <img class="lhc-head-crest" src="icons/crest.png" alt="" width="40" height="40">
         <div class="lhc-head-copy">
           <span class="lhc-kicker">${esc(LEAGUE)}</span>
           <h2>League Historian</h2>
@@ -1325,10 +1322,6 @@
     function welcome() {
       const chips = model ? suggestions(model) : [];
       return `<div class="lhc-welcome">
-        <div class="lhc-orb" aria-hidden="true">
-          <span class="lhc-orb-ball">${ICON.ball}</span>
-          <span class="lhc-orbit"><i></i><i></i><i></i></span>
-        </div>
         <h3>Ask me anything about ${esc(LEAGUE)}</h3>
         <p>Every season, game, draft, keeper and box score in the league's history. Rivalries, records, who choked, who left 30 on the bench.</p>
         <div class="lhc-chips">${chips.map((q, i) => `<button type="button" class="lhc-chip" style="--i:${i}" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>

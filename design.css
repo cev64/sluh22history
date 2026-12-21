@@ -1,53 +1,31 @@
-/* The record book in Bracketeer's design language.
+/* The record book's look, on every page that has one.
 
-   Linked last on every page, after the page's own <style> and ui.css, so
-   where they disagree this file wins. Like ui.css it changes how things
-   look, never what they say: every table keeps every column, every
-   bracket keeps every seed, score, box score and note.
+   Linked last, after the page's own <style> and ui.css, so where they
+   disagree this file wins. Like ui.css it changes how things look, never
+   what they say: every table keeps every column, every bracket keeps every
+   seed, score, box score and note.
 
-   What it brings over from Bracketeer:
-     - type: Inter for everything you read, Barlow Condensed (uppercase,
-       tracked out a little) for the titles that name a thing
-     - quiet surfaces: white cards on a hairline border with a whisper of
-       shadow, grey-blue labels, navy ink
-     - tables that read as lists: small grey column heads, one hairline
-       between rows, the team in navy with its logo, markers at the end
-     - brackets as clean boxes on thin connector lines, the side that
-       advanced tinted and ruled in blue, the side that went out faded */
-
-:root {
-  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-
-  /* Bracketeer's neutrals. The league's own navy, red and gold stay. */
-  --ink: #0b1f3f;
-  --ink-2: #475467;
-  --ink-3: #8a94a6;
-  --muted: #667085;
-  --line: #e4e7ec;
-  --line-2: #d5dae1;
-  --surface-2: #f7f8fa;
-  --surface-3: #eef1f5;
-  --accent: #1769e0;
-  --accent-ink: #0f56bd;
-  --accent-soft: #edf3ff;
-  --card-shadow: 0 1px 2px rgba(16, 24, 40, .05);
-  --card-radius: 14px;
-}
+   The colours, type, radii and shadows are theme.css's, and DESIGN.md says
+   what each one is for. In short: a lacquer frame, silver pages, cobalt for
+   what you can press and who won, brass only for a championship, the cellar
+   red only for last place and losing. */
 
 /* ---------------------------------------------------------------
    Type
    --------------------------------------------------------------- */
 body {
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.45;
-  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: tabular-nums;
 }
 button, select, input, textarea { font-family: inherit; }
+:where(a, button, select, input, [tabindex]):focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+::selection { background: var(--cobalt); color: var(--on-lacquer); }
 
 /* The titles that name a thing: the season, the page, a card, a bracket. */
 .hero h1,
@@ -55,62 +33,305 @@ button, select, input, textarea { font-family: inherit; }
 .card-head h3,
 .bracket-head h3,
 .brand-title {
+  margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .03em;
-  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  text-transform: none;
 }
-.hero h1 { letter-spacing: .01em; line-height: .88; }
-.page-title h2 { font-size: 32px; letter-spacing: .02em; }
-.card-head h3, .bracket-head h3 { font-size: 22px; }
-.brand-title { font-size: 23px; letter-spacing: .04em; }
-.brand-kicker { font-weight: 700; letter-spacing: .16em; }
+.page-title h2 { font-size: 28px; }
+.page-title p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.card-head h3, .bracket-head h3 { font-size: 17px; }
 @media (max-width: 700px) {
-  .page-title h2 { font-size: 27px; }
-  .card-head h3, .bracket-head h3 { font-size: 20px; }
-  .brand-title { font-size: 19px; letter-spacing: .03em; }
+  .page-title h2 { font-size: 22px; }
+  .card-head h3, .bracket-head h3 { font-size: 15.5px; }
 }
-/* a phone's header shares its row with the trophy room and the season */
-@media (max-width: 400px) { .brand-title { font-size: 15.5px; letter-spacing: .01em; } }
+
+/* Names set large: the season's champion and last place, a team's card,
+   a box score. They get the condensed cut, so a long one still fits. */
+.outcome-team h2,
+.drawer-team h2,
+.bx-head h3 {
+  margin: 0;
+  font-family: var(--font-score);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.02;
+  text-transform: none;
+}
+
+/* The trophies, medals and marks the pages print as emoji */
+.topbar-trophy span,
+.outcome-label,
+.place-medal,
+.title-count,
+.hl-icon { font-family: var(--font-icon); }
+.champion-row .place-medal { color: var(--brass); }
+body:not(#_) .champions-card .title-count { color: var(--brass-ink); }
+body:not(#_) .losers-card .title-count { color: var(--cellar-ink); }
+
+/* ---------------------------------------------------------------
+   The frame: lacquer, across the top on a phone, down the side on a desk
+   --------------------------------------------------------------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  border-bottom: 1px solid var(--lacquer-line);
+  background: var(--lacquer);
+  color: var(--on-lacquer);
+}
+.topbar-inner {
+  display: flex; align-items: center; gap: 10px;
+  width: min(1220px, calc(100% - 32px)); min-height: 72px; margin: 0 auto;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand-copy { min-width: 0; }
+.brand-kicker { display: block; margin-bottom: 2px; color: var(--on-lacquer-2); font-size: 12px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.brand-title { display: block; font-size: 20px; line-height: 1.05; white-space: nowrap; }
+
+.topbar-trophy,
+.year-control select {
+  height: 40px;
+  border: 1px solid var(--lacquer-line);
+  border-radius: var(--r-m);
+  background-color: var(--lacquer-2);
+  color: var(--on-lacquer);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.topbar-trophy {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto;
+  margin-left: auto; padding: 0 14px;
+  text-decoration: none; white-space: nowrap;
+}
+.topbar-trophy span { color: var(--on-lacquer-2); font-size: 16px; line-height: 1; }
+@media (hover: hover) { .topbar-trophy:hover { border-color: var(--lacquer-line-2); background-color: var(--lacquer-3); } }
+.year-control { position: relative; flex: 0 0 auto; }
+.year-control > span { display: none; }
+.year-control select { appearance: none; -webkit-appearance: none; padding: 0 34px 0 14px; outline: none; cursor: pointer; }
+/* the same chevron the phone's sort menu wears */
+.year-control::after {
+  content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+  border: solid var(--on-lacquer-2); border-width: 0 1.75px 1.75px 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+.topbar :focus-visible { outline: 2px solid var(--cobalt-bright); outline-offset: 2px; border-radius: var(--r-m); }
+
+.hero {
+  position: relative; overflow: hidden;
+  background: var(--lacquer);
+  color: var(--on-lacquer);
+}
+/* the crest's engraving */
+.hero::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+  background: var(--crest-rays); -webkit-mask-image: var(--crest-fade); mask-image: var(--crest-fade);
+  pointer-events: none;
+}
+.hero-inner { position: relative; z-index: 1; }
+.hero h1 { font-size: 34px; line-height: 1.05; }
+.hero p { margin: 0; max-width: 40ch; color: var(--on-lacquer-2); font-size: 14px; line-height: 1.5; }
+.live-hero .hero-inner { width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 30px; }
+.live-status { display: flex; flex-direction: column; gap: 10px; }
+.live-badge, .hero-badge {
+  display: inline-flex; align-items: center; gap: 9px; align-self: flex-start;
+  color: var(--cobalt-bright); font-size: 13px; font-weight: 600; line-height: 1.3;
+}
+/* still being written: a light that breathes */
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: livePulse 2.4s var(--ease) infinite; }
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cobalt-bright) 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+@media (max-width: 700px) {
+  .topbar-inner { width: calc(100% - 20px); min-height: 56px; gap: 8px; }
+  .brand { gap: 9px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .brand-kicker { display: none; }
+  /* the name stacks beside the crest, so it is whole at any width */
+  .brand-title { width: min-content; font-size: 14.5px; line-height: 1.02; white-space: normal; }
+  .topbar-trophy, .year-control select { height: 38px; font-size: 13px; }
+  .topbar-trophy { padding: 0 11px; gap: 6px; }
+  .topbar-trophy span { font-size: 15px; }
+  /* a finger's worth of target around each */
+  .topbar-trophy::after { content: ""; position: absolute; inset: -4px 0; }
+  .topbar .ui-menu-trigger { inset: -4px 0; }
+  .year-control select { padding: 0 29px 0 11px; }
+  .year-control::after { right: 13px; }
+  .live-hero:not(.home-hero) { display: none; }
+  /* one gutter down the phone: header, hero, search and cards */
+  main { width: calc(100% - 20px); }
+  .live-hero .hero-inner { width: calc(100% - 20px); padding: 16px 0 18px; }
+  .live-status { gap: 4px; }
+  .hero h1 { font-size: 26px; }
+}
+@media (max-width: 374px) {
+  .topbar-trophy { width: 40px; padding: 0; font-size: 0; gap: 0; }
+  .outcome-team div > span { font-size: 11.5px; }
+}
+
+/* Desktop: the frame stands down the left. The header holds its top, the
+   hero the rest, and whatever height the hero's words leave goes to the cup.
+   It is the last thing in a wrapping column, so when there isn't room for it
+   at a decent size it wraps out of sight instead of crowding the cards. */
+@media (min-width: 1200px) {
+  :root { --side: 340px; --topbar-h: 128px; }
+  body { padding-left: var(--side); }
+  .topbar { position: fixed; top: 0; left: 0; width: var(--side); border-bottom: 0; }
+  .topbar-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 14px 8px;
+    width: auto; min-height: var(--topbar-h); padding: 20px 20px 0;
+  }
+  .topbar .brand { grid-column: 1 / -1; grid-row: 1; }
+  .brand-title { font-size: 22px; }
+  .topbar-trophy { grid-column: 1; grid-row: 2; margin: 0; }
+  .topbar .year-control { grid-column: 2; grid-row: 2; }
+  html body .hero {
+    position: fixed; top: var(--topbar-h); bottom: 0; left: 0; z-index: 30; width: var(--side);
+    display: flex; flex-flow: column wrap; justify-content: space-between;
+    overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  }
+  html body .hero::-webkit-scrollbar { display: none; }
+  html body .hero .hero-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start;
+    width: 100%; margin: 0; padding: 26px 20px 24px;
+  }
+  .hero::before { height: 72%; }
+  /* sized so a manager and his record share one line at this width */
+  .outcome-card { column-gap: 12px; }
+  .outcome-team .team-badge { width: 46px; height: 46px; }
+  .outcome-team div > span { font-size: 11.5px; }
+  .live-hero::after,
+  .hero:has(.outcome-grid)::after {
+    content: ""; position: relative; flex: 1 1 230px; max-height: 380px; width: 100%;
+    background: url("art/cup.webp") 50% 100% / contain no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   How a season ended, on the frame
+
+   The champion is a brass plate, engraved, like the one on the base of the
+   cup. Last place is a plain lacquer card with the cellar's red on it.
+   --------------------------------------------------------------- */
+.outcome-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+  width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 24px;
+}
+.outcome-card {
+  --quiet: var(--on-lacquer-2);
+  position: relative; min-width: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: 12px 14px;
+  padding: 16px 18px 15px;
+  border: 1px solid var(--lacquer-line);
+  border-radius: var(--r-l);
+  background: var(--lacquer-2);
+}
+.champion-outcome {
+  --quiet: color-mix(in srgb, var(--lacquer) 78%, var(--brass));
+  border: 0;
+  background:
+    linear-gradient(102deg, transparent 22%, color-mix(in srgb, var(--brass-soft) 46%, transparent) 38%, transparent 56%),
+    linear-gradient(180deg, var(--brass-bright), var(--brass));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass-soft) 60%, transparent);
+  color: var(--lacquer);
+}
+/* the engraver's border */
+.champion-outcome::after {
+  content: ""; position: absolute; inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--lacquer) 26%, transparent);
+  border-radius: var(--r-m);
+  pointer-events: none;
+}
+.outcome-label { grid-column: 1 / -1; padding-right: 80px; font-size: 13.5px; font-weight: 650; line-height: 1.2; }
+.loser-outcome .outcome-label { color: var(--cellar-bright); }
+.outcome-team { display: contents; }
+.outcome-team .team-badge { width: 54px; height: 54px; border-radius: var(--r-m); font-size: 26px; }
+.outcome-team h2 { font-size: 27px; overflow-wrap: anywhere; }
+.outcome-team div > span { display: block; margin-top: 4px; color: var(--quiet); font-size: 12.5px; line-height: 1.3; }
+.outcome-score {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
+  padding-top: 11px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.outcome-score-side { min-width: 0; }
+.outcome-score-side + .outcome-status + .outcome-score-side { text-align: right; }
+.outcome-score strong { display: block; font-family: var(--font-score); font-size: 28px; font-weight: 700; line-height: 1; }
+.outcome-score small { display: block; margin-top: 4px; overflow: hidden; color: var(--quiet); font-size: 11.5px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+/* the side that lost, on either card, steps back */
+.champion-outcome .outcome-status + .outcome-score-side strong,
+.loser-outcome .outcome-score-side:first-child strong { color: var(--quiet); font-weight: 500; }
+.outcome-status { color: var(--quiet); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; }
+.outcome-margin {
+  position: absolute; top: 15px; right: 18px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13.5px; font-weight: 650; line-height: 1.2;
+}
+.loser-outcome .outcome-margin { color: var(--cellar-bright); }
+.outcome-margin svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.outcome-note { grid-column: 1 / -1; color: var(--quiet); font-size: 11.5px; line-height: 1.4; }
+@media (max-width: 700px) {
+  .outcome-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; width: calc(100% - 20px); padding: 10px 0 14px; }
+  .outcome-card { gap: 9px 12px; padding: 13px 15px 12px; }
+  .outcome-margin { top: 13px; right: 15px; }
+  .outcome-team .team-badge { width: 46px; height: 46px; }
+  .outcome-team h2 { font-size: 24px; }
+  .outcome-score { padding-top: 9px; }
+  .outcome-score strong { font-size: 25px; }
+}
 
 /* ---------------------------------------------------------------
    Cards: white on a hairline, the head a plain band
    --------------------------------------------------------------- */
 .card {
-  background: #fff;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
 }
-.card-head {
-  background: #fff;
+.card-head, .bracket-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 57px; padding: 12px 16px;
   border-bottom: 1px solid var(--line);
-  padding: 14px 16px;
-  gap: 10px;
 }
-.card-head::after { content: none; }
-.card-head > span {
-  color: var(--ink-3);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+.card-head h3, .bracket-head h3 { display: flex; align-items: center; gap: 11px; }
+.card-head > span, .bk-note { color: var(--ink-3); font-size: 12.5px; font-weight: 500; text-align: right; }
+/* what a card holds, as an icon on a small lacquer tile */
+.division-chip,
+.bracket-head h3::before {
+  display: inline-grid; place-items: center; flex: none;
+  width: 28px; height: 28px;
+  border-radius: var(--r-s);
+  background: var(--lacquer);
+  color: var(--on-lacquer);
+  font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: 0;
 }
-.card-head h3 { gap: 10px; color: var(--ink); }
-.division-chip {
-  min-width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--ink);
-  box-shadow: none;
+.chip-icon { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.champions-card .division-chip { background: var(--brass); color: var(--lacquer); }
+.losers-card .division-chip { background: var(--cellar); }
+/* the brackets' heads carry no icon of their own: this cuts one out of the tile */
+.bracket-head h3::before {
+  content: "";
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 3.4h4v9.2h-4M6.6 8h3.2M9.8 5.6h3.6v4.8H9.8z'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(#000 0 0), var(--icon) 50% / 16px no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) exclude, var(--icon) 50% / 16px no-repeat;
 }
 @media (max-width: 700px) {
-  .card { border-radius: 12px; box-shadow: var(--card-shadow); }
-  .card-head { padding: 11px 12px; }
-  .division-chip { min-width: 22px; height: 22px; border-radius: 6px; }
+  .card-head, .bracket-head { min-height: 50px; padding: 11px 12px; }
+  .card-head h3, .bracket-head h3 { gap: 9px; }
+  .bracket-head { flex-wrap: wrap; row-gap: 4px; }
+  .card-head > span, .bk-note { font-size: 12px; }
+  .bk-note { white-space: nowrap; }
+  .division-chip, .bracket-head h3::before { width: 26px; height: 26px; }
 }
-
 
 /* ---------------------------------------------------------------
    Tables
@@ -126,7 +347,7 @@ body:not(#_) .table-wrap th {
   color: var(--ink-3);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .04em;
+  letter-spacing: .05em;
   text-transform: uppercase;
   padding: 10px 10px 8px;
   border-bottom: 1px solid var(--line);
@@ -142,34 +363,34 @@ body:not(#_) .table-wrap :is(th, td):first-child { padding-left: 16px; }
 body:not(#_) .table-wrap :is(th, td):last-child { padding-right: 16px; }
 body:not(#_) .table-wrap td.rank { color: var(--ink-3); font-weight: 500; font-size: 12.5px; }
 body:not(#_) .table-wrap td.record { color: var(--ink); font-weight: 700; }
-body:not(#_) .table-wrap .positive { color: #15803d; }
-body:not(#_) .table-wrap .negative { color: #dc2626; }
+body:not(#_) .table-wrap .positive { color: var(--win); }
+body:not(#_) .table-wrap .negative { color: var(--cellar); }
 body:not(#_) .sort-button:is(:hover, .active) { color: var(--ink); }
 
 /* Rows: a hover wash and nothing else. The seed a row holds is a thin
-   rule down its leading edge, the way Bracketeer marks the side that
-   advances. */
+   rule down its leading edge: cobalt for a division berth, the lighter
+   cobalt for a wild card, grey for the Toilet Bowl. Brass is the champion's. */
 body:not(#_) .table-wrap tbody tr:hover { background: var(--surface-2); box-shadow: none; }
 /* (drawn on the first cell: Safari paints no shadow on a table row) */
 body:not(#_) .table-wrap tbody tr > td:first-child { box-shadow: none; }
-body:not(#_) .table-wrap tbody tr.seed-div > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-body:not(#_) .table-wrap tbody tr.seed-wc > td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
-body:not(#_) .table-wrap tbody tr.seed-toilet > td:first-child { box-shadow: inset 3px 0 0 #c3cad5; }
-body:not(#_) .table-wrap tbody tr.champion-row { background: rgba(246, 183, 60, .09); box-shadow: none; }
-body:not(#_) .table-wrap tbody tr.champion-row > td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+body:not(#_) .table-wrap tbody tr.seed-div > td:first-child { box-shadow: inset 3px 0 0 var(--cobalt); }
+body:not(#_) .table-wrap tbody tr.seed-wc > td:first-child { box-shadow: inset 3px 0 0 var(--cobalt-bright); }
+body:not(#_) .table-wrap tbody tr.seed-toilet > td:first-child { box-shadow: inset 3px 0 0 var(--line-2); }
+body:not(#_) .table-wrap tbody tr.champion-row { background: var(--brass-soft); box-shadow: none; }
+body:not(#_) .table-wrap tbody tr.champion-row > td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
 
-/* The team: logo, the name in navy, the manager in grey under it. */
-body:not(#_) .team-button { gap: 10px; color: var(--ink); font-weight: 600; }
-body:not(#_) .team-name { color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; }
+/* The team: logo, the name in ink, the manager in grey under it. */
+body:not(#_) .team-button { gap: 10px; vertical-align: middle; color: var(--ink); font-weight: 600; }
+body:not(#_) .team-name { color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: 0; }
 body:not(#_) .owner { color: var(--ink-3); font-size: 11.5px; font-weight: 500; }
-body:not(#_) .team-button:hover .team-name { color: var(--accent-ink); text-decoration: none; }
+body:not(#_) .team-button:hover .team-name { color: var(--cobalt-ink); text-decoration: none; }
 body:not(#_) .table-wrap .team-badge,
 body:not(#_) .standings-table .team-badge {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--r-s);
   border: 0;
-  box-shadow: inset 0 0 0 1px rgba(7, 24, 39, .08);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* Standings rows name the team alone; the manager is a tap away, on the
@@ -206,12 +427,13 @@ body:not(#_) .seed-tag {
   font-weight: 700;
   letter-spacing: .02em;
   padding: 2px 6px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   line-height: 1.4;
 }
-body:not(#_) .seed-tag.div { background: var(--accent-soft); color: var(--accent-ink); }
-body:not(#_) .seed-tag.div.lead { background: var(--ink); color: #fff; }
-body:not(#_) .seed-tag.wc { background: #fdf1d8; color: #8a5a00; }
+body:not(#_) .seed-tag.div { background: var(--cobalt-soft); color: var(--cobalt-ink); }
+body:not(#_) .seed-tag.div.lead { background: var(--cobalt); color: var(--on-lacquer); }
+body:not(#_) .seed-tag.wc { box-shadow: inset 0 0 0 1px var(--cobalt-line); background: var(--surface); color: var(--ink-2); }
+body:not(#_) .pd-side.picked .seed-tag.div:not(.lead) { background: var(--surface); }
 body:not(#_) .seed-tag.out { background: var(--surface-3); color: var(--ink-3); }
 body:not(#_) .clinch-tag {
   width: 17px;
@@ -219,20 +441,20 @@ body:not(#_) .clinch-tag {
   border-radius: 50%;
   font-size: 10px;
   font-weight: 700;
-  background: #e7f5ec;
-  color: #15803d;
+  background: var(--win-soft);
+  color: var(--win);
 }
-body:not(#_) .clinch-tag.x { background: var(--accent-soft); color: var(--accent-ink); }
+body:not(#_) .clinch-tag.x { background: var(--cobalt-soft); color: var(--cobalt-ink); }
 body:not(#_) .clinch-tag.e { background: var(--surface-3); color: var(--ink-3); }
 body:not(#_) .why-btn {
   width: 17px;
   height: 17px;
   border: 1px solid var(--line-2);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink-3);
   font: italic 700 10px/1 Georgia, "Times New Roman", serif;
 }
-body:not(#_) .why-btn:is(:hover, :focus-visible, .open) { background: var(--ink); border-color: var(--ink); color: #fff; }
+body:not(#_) .why-btn:is(:hover, :focus-visible, .open) { background: var(--ink); border-color: var(--ink); color: var(--on-lacquer); }
 
 /* Desktop and tablet: the markers sit at the right edge of the team
    cell, centred on the row, so they line up from one row to the next
@@ -273,6 +495,7 @@ body:not(#_) .division-grid:has(.mobile-stat-strip) td.team-cell { min-width: 26
 }
 
 body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16px; }
+:not(.panel-stack) > .division-grid + .standings-note { margin-top: 14px; }
 
 /* Phones, in the tables that stay tables (the all-time titles, a
    drawer's lists): tighter gutters, and a long name gives way to the
@@ -286,8 +509,12 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
   body:not(#_) .table-wrap td.team-cell .team-name,
   body:not(#_) .table-wrap td.team-cell .owner { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body:not(#_) .titles-table td.team-cell .team-name { max-width: 150px; font-size: 13px; }
+  @media (max-width: 374px) {
+    body:not(#_) .titles-table td.team-cell :is(.team-name, .owner) { max-width: 116px; }
+    body:not(#_) .titles-table td:last-child { white-space: normal; }
+  }
   body:not(#_) .titles-table td { font-size: 12px; }
-  body:not(#_) .card-head { flex-wrap: wrap; row-gap: 8px; }
+  .card-head { flex-wrap: wrap; row-gap: 8px; }
 }
 
 /* ---------------------------------------------------------------
@@ -325,10 +552,10 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
   body:not(#_) .table-wrap tbody tr:has(> td.team-cell > .mobile-stat-strip):last-child { border-bottom: 0; }
   /* a phone row is a grid, not a table row, so the seed rule is the row's own */
   body:not(#_) .table-wrap tbody tr:has(> td.team-cell > .mobile-stat-strip) > td:first-child { box-shadow: none; }
-  body:not(#_) .table-wrap tbody tr.seed-div:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--accent); }
-  body:not(#_) .table-wrap tbody tr.seed-wc:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--gold); }
-  body:not(#_) .table-wrap tbody tr.seed-toilet:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 #c3cad5; }
-  body:not(#_) .table-wrap tbody tr.champion-row:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--gold); }
+  body:not(#_) .table-wrap tbody tr.seed-div:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--cobalt); }
+  body:not(#_) .table-wrap tbody tr.seed-wc:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--cobalt-bright); }
+  body:not(#_) .table-wrap tbody tr.seed-toilet:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--line-2); }
+  body:not(#_) .table-wrap tbody tr.champion-row:has(> td.team-cell > .mobile-stat-strip) { box-shadow: inset 3px 0 0 var(--brass); }
   body:not(#_) .table-wrap tbody tr:has(> td.team-cell > .mobile-stat-strip) > td {
     padding: 0 0 0 var(--logo-gutter, 0px);
     border: 0;
@@ -375,7 +602,7 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
     width: 48px;
     height: 48px;
     margin-top: -24px;
-    border-radius: 12px;
+    border-radius: var(--r-m);
     font-size: 23px;
   }
   body:not(#_) td.team-cell:has(> .mobile-stat-strip) .team-meta {
@@ -431,9 +658,9 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
   body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat small {
     display: block;
     color: var(--ink-3);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: .06em;
+    letter-spacing: .04em;
     line-height: 1.1;
     text-transform: uppercase;
   }
@@ -449,8 +676,8 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
     text-overflow: ellipsis;
   }
   body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat:first-child strong { color: var(--ink); font-weight: 700; }
-  body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat strong.positive { color: #15803d; }
-  body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat strong.negative { color: #dc2626; }
+  body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat strong.positive { color: var(--win); }
+  body:not(#_) td.team-cell > .mobile-stat-strip .mobile-stat strong.negative { color: var(--cellar); }
 
   body:not(#_) .standings-note { font-size: 11.5px; gap: 6px 12px; padding: 2px 4px; }
 }
@@ -464,37 +691,15 @@ body:not(#_) .standings-note { color: var(--ink-2); font-size: 12px; gap: 8px 16
 /* ---------------------------------------------------------------
    Brackets
 
-   Bracketeer's: every game a clean white box, one row per team (seed,
-   logo, name, score), the side that advanced tinted and ruled in blue,
-   the side that went out greyed. The winner's bracket hangs on thin
+   Every game is a white box, one row per team (seed, logo, name, score),
+   the side that advanced tinted cobalt, the side that went out greyed. The winner's bracket hangs on thin
    rounded connector lines; round names are small grey capitals.
    Everything a game carried stays on it: its kicker ("Game 1", "Third
    Place") as a band across the top, where the teams go next and the box
    score link as bands along the foot, byes as a quiet footnote.
    --------------------------------------------------------------- */
-/* the card's rounded corners clip its white head and bracket, which
-   otherwise square off over them */
-body:not(#_) .bracket-card { overflow: hidden; border-radius: var(--card-radius); }
-body:not(#_) .bracket-head,
-body:not(#_) .winners-card .bracket-head,
-body:not(#_) .losers-card .bracket-head {
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-  padding: 14px 18px;
-}
-body:not(#_) .bracket-head h3 { display: flex; align-items: center; gap: 10px; }
-/* a small medal of colour names which bracket this is */
-body:not(#_) .winners-card .bracket-head h3::before,
-body:not(#_) .losers-card .bracket-head h3::before {
-  content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none;
-  background: var(--gold); box-shadow: 0 0 0 3px rgba(246, 183, 60, .22);
-}
-body:not(#_) .losers-card .bracket-head h3::before { background: #d6433d; box-shadow: 0 0 0 3px rgba(214, 67, 61, .16); }
-body:not(#_) .bk-note { color: var(--ink-3); font-size: 12px; font-weight: 500; }
-body:not(#_) .bracket-tag { font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 4px 9px; }
-
 body:not(#_) .bracket {
-  background: #fff;
+  background: var(--surface);
   gap: 36px;
   padding: 20px 22px 24px;
 }
@@ -517,8 +722,8 @@ body:not(#_) .mobile-stage-title strong {
   display: inline;
   color: var(--ink-2);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 600;
+  letter-spacing: .05em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -529,7 +734,7 @@ body:not(#_) .mobile-stage-title span {
   color: var(--ink-3);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .08em;
+  letter-spacing: .05em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -540,14 +745,14 @@ body:not(#_) .mobile-stage-title span::before { content: "· "; }
 body:not(#_) .matchup {
   position: relative;
   padding: 0;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-1);
   line-height: 1.25;
 }
-body:not(#_) .matchup > :first-child { border-top-left-radius: 9px; border-top-right-radius: 9px; }
-body:not(#_) .matchup > :last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+body:not(#_) .matchup > :first-child { border-top-left-radius: var(--r-m); border-top-right-radius: var(--r-m); }
+body:not(#_) .matchup > :last-child { border-bottom-left-radius: var(--r-m); border-bottom-right-radius: var(--r-m); }
 body:not(#_) .matchup-row {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr) auto;
@@ -574,7 +779,7 @@ body:not(#_) .matchup-row .mini-badge {
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--r-s);
   font-size: 12px;
   flex: none;
   transition: opacity .25s var(--ease);
@@ -593,49 +798,51 @@ body:not(#_) .matchup-row .mini-team > span:last-child {
   white-space: nowrap;
   -webkit-line-clamp: unset;
 }
-body:not(#_) .bracket-team-button:is(:hover, :focus-visible) .bracket-team-name { color: var(--accent-ink); text-decoration: none; }
+body:not(#_) .bracket-team-button:is(:hover, :focus-visible) .bracket-team-name { color: var(--cobalt-ink); text-decoration: none; }
 body:not(#_) .matchup-row .score {
   color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-score);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* who went through, who went out */
 body:not(#_) .matchup-row.winner {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: var(--cobalt-soft);
+  color: var(--cobalt-ink);
   font-weight: 700;
 }
-body:not(#_) .matchup-row.winner .score { color: var(--accent-ink); font-weight: 700; }
+body:not(#_) .matchup-row.winner .score { color: var(--cobalt-ink); font-weight: 700; }
 body:not(#_) .matchup:has(> .matchup-row.winner) > .matchup-row:not(.winner) { color: var(--ink-3); font-weight: 500; }
 body:not(#_) .matchup:has(> .matchup-row.winner) > .matchup-row:not(.winner) .score { color: var(--ink-3); font-weight: 500; }
 body:not(#_) .matchup:has(> .matchup-row.winner) > .matchup-row:not(.winner) .mini-badge { opacity: .5; }
 /* a bye is a berth, not a win: no tint for the lone team on a bye card */
 body:not(#_) :is(.bye, .mobile-bye-card) > .matchup-row.winner { background: none; box-shadow: none; color: var(--ink); font-weight: 600; }
 
-/* the title game in gold, the last-place game in red */
-body:not(#_) .championship-matchup { border: 1.5px solid var(--gold); box-shadow: 0 8px 22px -12px rgba(186, 128, 10, .45); }
-body:not(#_) .championship-matchup > .matchup-row.winner { background: #fff6e0; color: #7a5200; }
-body:not(#_) .championship-matchup > .matchup-row.winner .score { color: #7a5200; }
-body:not(#_) .last-place-matchup { border: 1.5px solid #d6433d; box-shadow: 0 8px 22px -12px rgba(214, 67, 61, .4); }
+/* the title game in brass, the last-place game in the cellar's red */
+body:not(#_) .championship-matchup { border: 1.5px solid var(--brass); box-shadow: var(--shadow-2); }
+body:not(#_) .championship-matchup > .matchup-row.winner { background: var(--brass-soft); color: var(--brass-ink); }
+body:not(#_) .championship-matchup > .matchup-row.winner .score { color: var(--brass-ink); }
+body:not(#_) .last-place-matchup { border: 1.5px solid var(--cellar); box-shadow: var(--shadow-2); }
 body:not(#_) .last-place-matchup > .matchup-row.winner { background: none; box-shadow: none; color: var(--ink); }
 body:not(#_) .last-place-matchup > .matchup-row.winner .score { color: var(--ink-2); }
 body:not(#_) .matchup-row.last-place-row,
-body:not(#_) .matchup:has(> .matchup-row.winner) > .matchup-row.last-place-row { color: #c2322c !important; font-weight: 700; background: #fdf1f0; }
-body:not(#_) .matchup-row.last-place-row .score { color: #c2322c !important; font-weight: 700; }
+body:not(#_) .matchup:has(> .matchup-row.winner) > .matchup-row.last-place-row { color: var(--cellar-ink) !important; font-weight: 700; background: var(--cellar-soft); }
+body:not(#_) .matchup-row.last-place-row .score { color: var(--cellar-ink) !important; font-weight: 700; }
 body:not(#_) .championship-matchup::before,
 body:not(#_) .last-place-matchup::before {
-  top: -9px;
+  top: -10px;
   right: 10px;
   padding: 3px 8px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: .05em;
   line-height: 1.1;
 }
+body:not(#_) .championship-matchup::before { background: var(--brass); color: var(--lacquer); }
 
 /* the bands: kicker on top; route, bye note and box score along the foot */
 body:not(#_) .matchup-kicker {
@@ -645,8 +852,8 @@ body:not(#_) .matchup-kicker {
   border-bottom: 1px solid var(--line);
   color: var(--ink-3);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 600;
+  letter-spacing: .05em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -666,20 +873,20 @@ body:not(#_) .bye-label {
 body:not(#_) .bye-label::after { content: " · first round"; }
 body:not(#_) .bx-cue-row {
   gap: 5px;
-  padding: 7px 10px;
-  background: #fff;
+  padding: 8px 10px;
+  background: var(--surface);
   border-top: 1px solid var(--line);
-  color: var(--accent-ink);
-  font-size: 10.5px;
+  color: var(--cobalt-ink);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: .06em;
+  letter-spacing: 0;
+  text-transform: none;
 }
 body:not(#_) .bx-cue-row svg { width: 12px; height: 12px; }
 @media (hover: hover) { body:not(#_) .bx-cue-row:hover { background: var(--surface-2); } }
 body:not(#_) .bye { min-height: 0; display: block; }
-body:not(#_) .third-place-matchup { background: #fff; border-color: var(--line); box-shadow: var(--card-shadow); padding: 0; }
+body:not(#_) .third-place-matchup { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-1); padding: 0; }
 body:not(#_) .third-place-matchup .matchup-row { font-size: 13px; padding-top: 5px; padding-bottom: 5px; min-height: 36px; }
-body:not(#_) .third-place-matchup .matchup-row .score { font-size: 13px; }
 body:not(#_) .third-place-matchup .mini-badge { width: 20px; height: 20px; font-size: 11px; }
 body:not(#_) .third-place-matchup .place-note { color: var(--ink-3); font-size: 11px; font-weight: 500; letter-spacing: 0; }
 
@@ -726,7 +933,7 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     width: 18px;
     border: 1.5px solid var(--line-2);
     border-left: 0;
-    border-radius: 0 7px 7px 0;
+    border-radius: 0 var(--r-s) var(--r-s) 0;
     pointer-events: none;
   }
   body:not(#_) .winners-bracket .round-2 .round-games::before { top: 12.5%; height: 25%; }
@@ -771,8 +978,7 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
   body:not(#_) .mobile-winner-tree { display: block; }
   body:not(#_) .bracket-scroll { overflow: visible; }
   body:not(#_) .bracket { min-width: 0; }
-  body:not(#_) .bracket-head { padding: 11px 12px; }
-  body:not(#_) .mobile-winner-tree { padding: 14px 10px 16px; background: #fff; }
+  body:not(#_) .mobile-winner-tree { padding: 14px 10px 16px; background: var(--surface); }
   body:not(#_) .mobile-bracket-stage + .mobile-bracket-stage { margin-top: 0; }
   body:not(#_) .mobile-stage-title { margin-bottom: 10px; }
   body:not(#_) .mobile-bracket-stage { position: relative; }
@@ -782,8 +988,8 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     margin: 0 0 6px;
     color: var(--ink-3);
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .1em;
+    font-weight: 600;
+    letter-spacing: .05em;
     text-align: center;
     text-transform: uppercase;
   }
@@ -817,11 +1023,11 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     padding: 6px 10px 5px;
     background: var(--surface-2);
     border-bottom: 1px solid var(--line);
-    border-radius: 9px 9px 0 0;
+    border-radius: var(--r-m) var(--r-m) 0 0;
     color: var(--ink-3);
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: .08em;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -835,7 +1041,7 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     margin: 0 calc((100% - 10px) / 4);
     border: 1.5px solid var(--line-2);
     border-top: 0;
-    border-radius: 0 0 9px 9px;
+    border-radius: 0 0 var(--r-m) var(--r-m);
   }
   body:not(#_) .mobile-merge-lines::after,
   body:not(#_) .mobile-merge-lines span { display: none; }
@@ -849,10 +1055,10 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     max-width: 100%;
     margin: 14px auto 14px;
     padding: 5px 12px;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 99px;
-    box-shadow: var(--card-shadow);
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-1);
   }
   body:not(#_) .championship-stage > .mobile-stage-title::before,
   body:not(#_) .championship-stage > .mobile-stage-title::after,
@@ -900,13 +1106,12 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
-  body:not(#_) :is(.mobile-lane-grid, .losers-bracket .round-1) .matchup-row .score { font-size: 13.5px; }
   body:not(#_) :is(.mobile-lane-grid, .losers-bracket .round-1) .matchup-row .bk-rec { font-size: 12px; }
   body:not(#_) :is(.mobile-lane-grid, .losers-bracket .round-1) .bk-tbd-name { font-size: 12.5px; }
   body:not(#_) :is(.mobile-lane-grid, .losers-bracket .round-1) :is(.matchup-kicker, .matchup-path, .bx-cue-row) { padding-left: 9px; padding-right: 9px; }
   body:not(#_) :is(.mobile-lane-grid, .losers-bracket .round-1) .matchup-path { font-size: 10.5px; }
 
-  body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup { padding: 0; border-radius: 10px; box-shadow: var(--card-shadow); }
+  body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup { padding: 0; border-radius: var(--r-m); box-shadow: var(--shadow-1); }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row {
     grid-template-columns: 40px minmax(0, 1fr) auto;
     gap: 8px;
@@ -915,18 +1120,17 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
   }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row .seed { font-size: 11px; white-space: nowrap; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .mini-team { gap: 9px; }
-  body:not(#_) :is(.mobile-winner-tree, .bracket) .mini-badge { display: inline-grid; width: 26px; height: 26px; border-radius: 7px; font-size: 14px; }
+  body:not(#_) :is(.mobile-winner-tree, .bracket) .mini-badge { display: inline-grid; width: 26px; height: 26px; border-radius: var(--r-s); font-size: 14px; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row :is(.bracket-team-name, .mini-team > span:last-child) { font-size: 14.5px; }
-  body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row .score { font-size: 14.5px; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row .bk-rec { font-size: 12.5px; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .bk-tbd-name { font-size: 14px; line-height: 1.25; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-row.bk-tbd { min-height: 44px; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .matchup-kicker { font-size: 10px; margin: 0; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .third-place-matchup .matchup-row { min-height: 40px; }
   body:not(#_) :is(.mobile-winner-tree, .bracket) .championship-matchup::before,
-  body:not(#_) :is(.mobile-winner-tree, .bracket) .last-place-matchup::before { top: -9px; right: 10px; padding: 3px 8px; font-size: 9px; }
+  body:not(#_) :is(.mobile-winner-tree, .bracket) .last-place-matchup::before { top: -10px; right: 10px; padding: 3px 8px; font-size: 10px; }
   body:not(#_) .bye-label { padding-left: 10px; }
-  body:not(#_) .mobile-bye-card { background: #fff; border-color: var(--line); }
+  body:not(#_) .mobile-bye-card { background: var(--surface); border-color: var(--line); }
 
   /* the losers bracket: the opening games as two lanes that join into
      the survival game, which drops into the last-place game */
@@ -952,7 +1156,7 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
     height: 20px;
     border: 1.5px solid var(--line-2);
     border-top: 0;
-    border-radius: 0 0 9px 9px;
+    border-radius: 0 0 var(--r-m) var(--r-m);
   }
   body:not(#_) .losers-bracket .round-1 .round-title { margin-bottom: 10px; }
 }
@@ -961,116 +1165,83 @@ body:not(#_) .third-place-matchup .matchup-row.bk-tbd { min-height: 36px; }
    The rest of the book, in the same hand
    --------------------------------------------------------------- */
 
-/* Header: the league's name set like Bracketeer's */
-.brand-kicker { letter-spacing: .12em; font-size: 9.5px; }
-
-/* the season capsule's views read like Bracketeer's tabs */
-.sn-seg button { font-weight: 600; font-size: 13.5px; letter-spacing: 0; }
-@media (max-width: 520px) { .sn-seg button { font-size: 12.5px; } }
-@media (max-width: 374px) { .sn-seg button { font-size: 11.5px; } }
-.sn-num { font-weight: 700; }
-
-/* Names that headline a card: the season's champion and last place, a
-   team's card, a box score */
-.outcome-team h2,
-.drawer-team h2,
-.bx-head h3,
-.champ-card h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .02em;
-  line-height: 1;
-}
-.outcome-label,
-.drawer-year { font-weight: 700; letter-spacing: .08em; }
-.outcome-score-side strong { font-weight: 700; letter-spacing: -.01em; }
-
 /* Results: a game is a matchup box like the bracket's. The side that won
-   is tinted and ruled in blue, the side that lost steps back. */
-body:not(#_) .game-card { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--card-shadow); }
+   is tinted cobalt, the side that lost steps back. */
+body:not(#_) .game-card { border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--shadow-1); }
 body:not(#_) .game-card-head {
   padding: 9px 14px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink-3);
   font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-weight: 600;
+  letter-spacing: .05em;
 }
-body:not(#_) .game-card-head .game-margin { color: var(--ink-2); font-weight: 600; letter-spacing: .06em; }
+body:not(#_) .game-card-head .game-margin { color: var(--ink-2); font-weight: 600; letter-spacing: inherit; }
 body:not(#_) .game-side { gap: 10px; padding: 10px 14px; }
 body:not(#_) .game-side .win-flag { display: none; }
-body:not(#_) .game-side .mini-badge { width: 28px; height: 28px; border-radius: 8px; }
+body:not(#_) .game-side .mini-badge { width: 28px; height: 28px; border-radius: var(--r-s); }
 body:not(#_) .game-side .game-team strong { color: var(--ink); font-size: 14.5px; font-weight: 600; letter-spacing: -.005em; }
 body:not(#_) .game-side .game-team span { color: var(--ink-3); font-size: 12px; font-weight: 500; }
-body:not(#_) .game-side .game-score { color: var(--ink-2); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-body:not(#_) .game-side.winner { background: var(--accent-soft); }
+body:not(#_) .game-side .game-score { color: var(--ink-2); font-family: var(--font-score); font-size: 25px; font-weight: 700; line-height: 1; }
+body:not(#_) .game-side.winner { background: var(--cobalt-soft); }
 @media (hover: hover) {
   body:not(#_) .game-side:hover { background: var(--surface-2); }
-  body:not(#_) .game-side.winner:hover { background: #e3edff; }
+  body:not(#_) .game-side.winner:hover { background: var(--cobalt-soft); }
 }
-body:not(#_) .game-side.winner .game-team strong { color: var(--accent-ink); font-weight: 700; }
-body:not(#_) .game-side.winner .game-score { color: var(--accent-ink); }
+body:not(#_) .game-side.winner .game-team strong { color: var(--cobalt-ink); font-weight: 700; }
+body:not(#_) .game-side.winner .game-score { color: var(--cobalt-ink); }
 body:not(#_) .game-card:has(.game-side.winner) .game-side:not(.winner) .game-team strong { color: var(--ink-2); font-weight: 500; }
 body:not(#_) .game-card:has(.game-side.winner) .game-side:not(.winner) .game-score { color: var(--ink-3); font-weight: 600; }
 body:not(#_) .game-side::after { color: var(--line-2); }
 body:not(#_) .bx-open {
   padding: 9px 13px;
-  background: #fff;
+  background: var(--surface);
   border-top: 1px solid var(--line);
-  color: var(--accent-ink);
+  color: var(--cobalt-ink);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .01em;
+  letter-spacing: 0;
 }
 @media (hover: hover) { body:not(#_) .bx-open:hover { background: var(--surface-2); } }
 
-/* A week's notes: small grey label, the fact in navy */
-body:not(#_) .superlative { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--card-shadow); }
-body:not(#_) .superlative small { color: var(--ink-3); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+/* A week's notes: small grey label, then the fact */
+body:not(#_) .summary-superlatives { padding: 16px; }
+body:not(#_) .superlative { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-m); }
+/* the same tiles standing on the page itself, not inside a card */
+body:not(#_) .sos-notes .superlative { background: var(--surface); box-shadow: var(--shadow-1); }
+body:not(#_) .superlative small { color: var(--ink-3); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; }
 body:not(#_) .superlative strong { color: var(--ink); font-size: 14px; font-weight: 600; }
 body:not(#_) .superlative span { color: var(--ink-3); }
 
-/* Controls: Bracketeer's quiet buttons and selects */
-body:not(#_) .mobile-sort-control { color: var(--ink-3); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+/* A phone's sort menu, dressed like the season menu in the header */
+body:not(#_) .mobile-sort-control { position: relative; gap: 6px; color: var(--ink-3); font-size: 10.5px; }
 body:not(#_) .mobile-sort-control select,
 body:not(#_) .mobile-sort-direction {
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: none;
 }
-body:not(#_) .mobile-sort-control select { font-size: 13px; }
+body:not(#_) .mobile-sort-control select { appearance: none; -webkit-appearance: none; min-width: 0; padding: 0 30px 0 11px; font-size: 13px; }
+body:not(#_) .mobile-sort-direction { position: relative; width: 36px; }
+body:not(#_) .mobile-sort-direction::before { content: ""; position: absolute; inset: -4px -6px -4px 0; }
+body:not(#_) .mobile-sort-control:has(.mobile-sort-direction)::after {
+  content: ""; position: absolute; right: 54px; top: 50%; width: 6px; height: 6px; margin-top: -5px;
+  border: solid var(--ink-3); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); pointer-events: none;
+}
 
 /* A team's card: its lists read like the tables */
-body:not(#_) .schedule-heading h3 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 body:not(#_) .schedule-heading span { color: var(--ink-3); font-weight: 500; }
-body:not(#_) .schedule-week { color: var(--ink-3); font-weight: 700; letter-spacing: .06em; }
+body:not(#_) .schedule-week { color: var(--ink-3); font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
 body:not(#_) .schedule-opponent strong { font-weight: 600; }
 body:not(#_) .schedule-score strong { font-weight: 700; }
-body:not(#_) .drawer-stat small { font-weight: 700; letter-spacing: .08em; }
-body:not(#_) .drawer-stat strong { font-weight: 700; }
 @media (max-width: 700px) {
-  body:not(#_) .drawer-stat small { font-size: 8.5px; }
-  body:not(#_) .drawer-stat strong { font-size: 13px; }
-  body:not(#_) .schedule-week { font-size: 9px; }
   body:not(#_) .schedule-opponent strong { font-size: 12.5px; }
-  body:not(#_) .schedule-opponent span { font-size: 10.5px; }
   body:not(#_) .schedule-score strong { font-size: 12.5px; }
   body:not(#_) .schedule-score { font-size: 10.5px; }
 }
-
-/* The season's result under the champion and last place: the scores and
-   the FINAL pill never overlap; a long team name under a score gives way
-   instead. */
-body:not(#_) .outcome-score { align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-body:not(#_) .outcome-score-side { flex: 0 0 auto; max-width: 34%; }
-body:not(#_) .outcome-score-side strong { white-space: nowrap; }
-/* the team name under a score is as wide as the score, never wider */
-body:not(#_) .outcome-score-side small { contain: inline-size; }
-body:not(#_) .outcome-status { flex: none; margin-top: 0; align-self: center; font-weight: 700; letter-spacing: .08em; }
-body:not(#_) .outcome-margin { flex: none; margin-left: auto; }
 
 /* ---------------------------------------------------------------
    Side bets
@@ -1099,28 +1270,27 @@ body:not(#_) .bet-side::before { content: none; }
 body:not(#_) .bet-side.b { flex-direction: row-reverse; text-align: right; }
 body:not(#_) .bet-wins {
   color: var(--bet-color);
-  font-family: var(--font-display);
+  font-family: var(--font-score);
   font-size: 56px;
   font-weight: 700;
   line-height: .9;
   letter-spacing: 0;
 }
-body:not(#_) .bet-side:not(.leading) .bet-wins { opacity: .55; }
 body:not(#_) .bet-who { display: grid; gap: 2px; min-width: 0; }
 body:not(#_) .bet-who small {
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  line-height: 1;
-  text-transform: uppercase;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.015em;
+  line-height: 1.1;
+  text-transform: none;
 }
 body:not(#_) .bet-who span { color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body:not(#_) .bet-versus { color: var(--ink-3); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+body:not(#_) .bet-versus { color: var(--ink-3); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 body:not(#_) .bet-bar { display: flex; gap: 3px; height: 8px; margin-top: 16px; }
-body:not(#_) .bet-bar i { display: block; height: 100%; border-radius: 99px; transition: width .6s var(--ease); }
-body:not(#_) .bet-bar i:not(.rest) { flex: none; min-width: 0; }
+body:not(#_) .bet-bar i { display: block; height: 100%; border-radius: var(--r-pill); transition: width .6s var(--ease); }
+body:not(#_) .bet-bar i:not(.rest) { flex: 0 1 auto; min-width: 0; }
 body:not(#_) .bet-bar i[style*="width:0%"] { display: none; }
 body:not(#_) .bet-bar .rest { flex: 1 1 auto; background: var(--surface-3); }
 body:not(#_) .bet-status { margin-top: 8px; color: var(--ink-2); font-size: 12.5px; font-weight: 500; text-align: center; }
@@ -1136,12 +1306,12 @@ body:not(#_) .bet-match .matchup-row { grid-template-columns: 62px minmax(0, 1fr
 body:not(#_) .bet-match .bet-div {
   color: var(--bet-color);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-weight: 600;
+  letter-spacing: .05em;
   text-transform: uppercase;
 }
 body:not(#_) .bet-match .matchup-row.winner {
-  background: color-mix(in srgb, var(--bet-color) 8%, #fff);
+  background: color-mix(in srgb, var(--bet-color) 8%, var(--surface));
   box-shadow: none;
   color: var(--ink);
 }
@@ -1150,36 +1320,38 @@ body:not(#_) .bet-match .matchup-row.winner .score { color: var(--ink); }
 /* week by week */
 body:not(#_) .bet-table { min-width: 0; }
 body:not(#_) .bet-table tbody tr.is-pending td { color: var(--ink-3); }
-body:not(#_) .bet-table tbody tr.is-current { background: var(--accent-soft); }
+body:not(#_) .bet-table tbody tr.is-current { background: var(--cobalt-soft); }
 body:not(#_) .bet-table tbody tr.is-current td { color: var(--ink); font-weight: 600; }
 body:not(#_) .bet-table tbody tr.is-current > td:first-child { box-shadow: none; }
-body:not(#_) .bet-table tbody tr td.bet-lead-a { color: #1769e0; font-weight: 600; }
-body:not(#_) .bet-table tbody tr td.bet-lead-b { color: #d71920; font-weight: 600; }
+body:not(#_) .bet-table tbody tr td.bet-lead-a { color: var(--cobalt); font-weight: 600; }
+body:not(#_) .bet-table tbody tr td.bet-lead-b { color: var(--ink); font-weight: 600; }
 body:not(#_) .bet-table tbody tr td.bet-lead-even { color: var(--ink-3); font-weight: 600; }
 body:not(#_) .bet-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 body:not(#_) .bet-tag {
   display: inline-block;
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: 99px;
-  background: #fdf1d8;
-  color: #8a5a00;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  border-radius: var(--r-pill);
+  background: var(--cobalt-soft);
+  color: var(--cobalt-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
   vertical-align: 1px;
 }
+body:not(#_) tr.is-current .bet-tag { background: var(--surface); }
 
 /* the preseason slate */
 body:not(#_) .schedule-weeks { gap: 12px; }
-body:not(#_) .schedule-week-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--card-shadow); overflow: hidden; }
+body:not(#_) .schedule-week-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--shadow-1); overflow: hidden; }
 body:not(#_) .schedule-week-card .swc-head {
   background: var(--surface-2);
   color: var(--ink-3);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
 }
+body:not(#_) .schedule-week-card .swc-head em { color: var(--cobalt-ink); letter-spacing: inherit; }
 body:not(#_) .swc-game { font-size: 13px; }
 body:not(#_) .swc-game .swc-team { color: var(--ink); font-weight: 600; }
 body:not(#_) .swc-game .swc-vs { color: var(--ink-3); font-weight: 600; font-size: 10px; }
@@ -1190,13 +1362,13 @@ body:not(#_) .swc-game .swc-vs { color: var(--ink-3); font-weight: 600; font-siz
   body:not(#_) .bet-side { flex-direction: column; align-items: flex-start; gap: 4px; }
   body:not(#_) .bet-side.b { flex-direction: column; align-items: flex-end; }
   body:not(#_) .bet-wins { font-size: 48px; }
-  body:not(#_) .bet-who small { font-size: 17px; }
+  body:not(#_) .bet-who small { font-size: 15.5px; }
   body:not(#_) .bet-who span { font-size: 11px; }
   body:not(#_) .bet-games { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 10px; }
   body:not(#_) .bet-match .matchup-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
   /* five narrow columns fit a phone once the gutters come in */
   body:not(#_) .bet-table :is(th, td) { padding: 9px 6px; font-size: 12.5px; }
-  body:not(#_) .bet-table th { font-size: 9.5px; letter-spacing: .04em; }
+  body:not(#_) .bet-table th { font-size: 10px; letter-spacing: .03em; }
   body:not(#_) .bet-table :is(th, td):first-child { padding-left: 12px; }
   body:not(#_) .bet-table :is(th, td):last-child { padding-right: 12px; }
   body:not(#_) .bet-table .bet-tag { display: block; width: max-content; margin: 3px 0 0; }
@@ -1206,69 +1378,42 @@ body:not(#_) .swc-game .swc-vs { color: var(--ink-3); font-weight: 600; font-siz
 /* ---------------------------------------------------------------
    Cards that open over the page: a team, a player, a box score
 
-   Still glass, but brighter: a near-white frosted sheet with the page
-   blurred behind it, white cards inside on a hairline (the same cards as
-   the page itself), section names as small grey capitals, and plain
-   navy text in place of the dotted underlines. The team-colour header
-   stays; it is what tells one team's card from another's.
+   The sheet itself (its size, where it docks, its shadow) is ui.css's.
+   Inside, the same white cards on a hairline as the page, named in the same
+   face as a card's head. The team-colour header is what tells one team's card
+   from another's.
    --------------------------------------------------------------- */
-:root {
-  --glass-sheet: rgba(246, 247, 249, .9);
-  --glass-tile: #fff;
-  --glass-edge: var(--line);
-  --glass-hair: rgba(16, 24, 40, .06);
-  --tile-shadow: 0 1px 2px rgba(16, 24, 40, .05);
-  --sheet-shadow: 0 32px 80px -24px rgba(8, 32, 79, .45), 0 10px 28px -12px rgba(8, 32, 79, .22), 0 0 0 .5px rgba(8, 32, 79, .14);
+body:not(#_) .schedule-heading { margin: 0 2px 9px; }
+body:not(#_) .schedule-heading h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.015em;
+  line-height: 1.2;
 }
-body:not(#_) :is(.drawer-backdrop, .bx-backdrop, .pc-backdrop) {
-  background: rgba(8, 32, 79, .26);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  backdrop-filter: blur(10px) saturate(1.2);
-}
-body:not(#_) :is(.team-drawer, .bx-modal, .pc) {
-  -webkit-backdrop-filter: blur(30px) saturate(1.6);
-  backdrop-filter: blur(30px) saturate(1.6);
-}
-body:not(#_) :is(.team-drawer, .bx-modal, .pc)::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-
-/* section names */
-body:not(#_) .schedule-heading { margin: 0 2px 8px; }
-body:not(#_) .schedule-heading h3,
-body:not(#_) .pc-card-head h3 {
-  color: var(--ink-2);
-  font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-body:not(#_) :is(.schedule-heading, .pc-card-head) > span { color: var(--ink-3); font-size: 11px; font-weight: 500; }
+body:not(#_) .schedule-heading > span { color: var(--ink-3); font-size: 11.5px; font-weight: 500; }
 
 /* white cards on a hairline */
-body:not(#_) :is(.drawer-body .schedule-list, .drawer-body .roster-list, .drawer-body .roster-help, .pc-card, .pc-tile) {
-  background: #fff;
+body:not(#_) :is(.drawer-body .schedule-list, .drawer-body .roster-list, .drawer-body .roster-help) {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-1);
 }
-body:not(#_) .pc-tile small { color: var(--ink-3); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-body:not(#_) .pc-tile strong { color: var(--ink); font-size: 22px; font-weight: 700; }
-body:not(#_) .pc-tile span { color: var(--ink-3); font-size: 11px; }
-body:not(#_) .pc-card-head { border-bottom-color: var(--line); }
 
 /* rows in those cards: the table's hairlines and hover */
 body:not(#_) .drawer-body .schedule-row { border-bottom-color: var(--line); }
 body:not(#_) .drawer-body .roster-row { border-top-color: var(--line); }
 body:not(#_) .drawer-body .roster-row.header { background: var(--surface-2); }
 @media (hover: hover) {
-  body:not(#_) :is(.drawer-body .schedule-row, .drawer-body .roster-row:not(.header), .pc-log-row, .pc-mgr):hover { background: var(--surface-2); }
+  body:not(#_) :is(.drawer-body .schedule-row, .drawer-body .roster-row:not(.header)):hover { background: var(--surface-2); }
 }
 body:not(#_) .schedule-week { font-size: 10.5px; }
-body:not(#_) .result-pill { border-radius: 7px; font-weight: 700; }
-body:not(#_) .result-pill.win { background: #15803d; }
-body:not(#_) .result-pill.loss { background: #dc2626; }
+body:not(#_) .result-pill { border-radius: var(--r-s); font-weight: 700; }
+body:not(#_) .result-pill.win { background: var(--win); }
+body:not(#_) .result-pill.loss { background: var(--cellar); }
 
-/* links: navy and plain; blue on hover, like every other team name */
+/* links: plain ink, cobalt on hover, like every other team name */
 body:not(#_) .schedule-opponent strong,
 body:not(#_) .schedule-score.bx-link strong,
 body:not(#_) .bx-name[data-player],
@@ -1276,66 +1421,50 @@ body:not(#_) .roster-name[data-player] strong,
 body:not(#_) .starters-name[data-player] strong,
 body:not(#_) .drawer-name-link { text-decoration: none; }
 body:not(#_) .schedule-opponent strong { color: var(--ink); }
-body:not(#_) .schedule-score.bx-link strong { color: var(--accent-ink); }
+body:not(#_) .schedule-score.bx-link strong { color: var(--cobalt-ink); }
 body:not(#_) .schedule-score.bx-link strong::after { content: " \203A"; color: var(--ink-3); font-weight: 600; }
 body:not(#_) :is(.bx-name[data-player], .roster-name[data-player] strong, .starters-name[data-player] strong) { color: var(--ink); }
 @media (hover: hover) {
-  body:not(#_) :is(.schedule-opponent:hover strong, .bx-name[data-player]:hover, .roster-name[data-player]:hover strong, .starters-name[data-player]:hover strong, .drawer-name-link:hover) { color: var(--accent-ink); text-decoration: none; }
-  body:not(#_) .drawer-name-link:hover { color: #fff; opacity: .85; }
+  body:not(#_) :is(.schedule-opponent:hover strong, .bx-name[data-player]:hover, .roster-name[data-player]:hover strong, .starters-name[data-player]:hover strong, .drawer-name-link:hover) { color: var(--cobalt-ink); text-decoration: none; }
+  body:not(#_) .drawer-name-link:hover { color: var(--on-lacquer); opacity: .85; }
 }
 
 /* the team card's header */
-body:not(#_) .drawer-team h2 { font-size: 30px; }
-body:not(#_) .drawer-team p { font-size: 13px; }
-body:not(#_) .drawer-hero .drawer-stat { border-radius: 12px; }
-body:not(#_) .drawer-stat small { font-size: 9.5px; opacity: .9; }
-body:not(#_) .drawer-stat strong { font-size: 18px; }
-body:not(#_) .drawer-stats-body .drawer-stat { border-radius: 12px; }
+body:not(#_) .drawer-team h2 { font-size: 34px; }
+body:not(#_) .drawer-team p { color: var(--on-lacquer); font-size: 13px; }
+body:not(#_) .drawer-year { padding: 3px 9px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 
-/* the box score: the head in navy, the score line white, the winner's
-   total in the blue the rest of the site gives a winner */
-body:not(#_) .bx-head h3 { font-size: 24px; }
-body:not(#_) .bx-sb { background: rgba(255, 255, 255, .9); border-bottom-color: var(--line); }
+/* the four numbers under it, on the same white tiles as a player's card.
+   (The page prints them twice, in the header and in the body, and this
+   shows the body's.) */
+.drawer-hero .drawer-stats { display: none; }
+.drawer-stats-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; }
+.drawer-stat { min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow-1); }
+.drawer-stat small { display: block; overflow: hidden; color: var(--ink-3); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.drawer-stat strong { display: block; margin-top: 3px; color: var(--ink); font-family: var(--font-score); font-size: 26px; font-weight: 700; line-height: 1.1; }
+
+/* the box score: a lacquer head, the score line white, the winner's total
+   in the cobalt the rest of the site gives a winner */
+body:not(#_) .bx-head h3 { font-size: 27px; }
+body:not(#_) .bx-head .bx-sub { margin-top: 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 body:not(#_) .bx-sb .bx-name { font-weight: 600; font-size: 14px; }
-body:not(#_) .bx-total b { font-weight: 700; color: var(--ink-3); }
-body:not(#_) .bx-total.bx-won b { color: var(--accent-ink); }
-body:not(#_) .bx-row { background: #fff; border-top-color: var(--line); }
+body:not(#_) .bx-total b { font-family: var(--font-score); font-size: 25px; font-weight: 700; line-height: 1; color: var(--ink-3); }
+body:not(#_) .bx-total.bx-won b { color: var(--cobalt-ink); }
+body:not(#_) .bx-row { background: var(--surface); }
+body:not(#_) .bx-slot { font-size: 10px; }
 body:not(#_) .bx-grouphead,
-body:not(#_) .bx-grouphead .bx-slot { background: var(--surface-2); color: var(--ink-3); font-weight: 700; letter-spacing: .08em; }
-body:not(#_) .bx-slot { background: var(--surface-2); color: var(--ink-3); font-weight: 600; }
-body:not(#_) .bx-foot { background: #fff; color: var(--ink-3); border-top-color: var(--line); }
-
-/* the player card's header: the name in the display face */
-body:not(#_) .pc-id h2 {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-body:not(#_) .pc-id h2.pc-gold { padding: 4px 10px 2px; border-radius: 8px; }
-body:not(#_) .pc.pc-small .pc-id h2 { font-size: 22px; }
-body:not(#_) .pc-tag { font-weight: 600; letter-spacing: .02em; }
-body:not(#_) .pc-champ { font-weight: 700; letter-spacing: .08em; }
+body:not(#_) .bx-grouphead .bx-slot { background: var(--surface-2); }
+body:not(#_) .bx-glabel { font-size: 10px; }
+body:not(#_) .bx-foot { background: var(--surface); font-size: 11px; }
 @media (max-width: 760px) {
-  body:not(#_) .pc-id h2 { font-size: 28px; }
-  body:not(#_) .drawer-team h2 { font-size: 26px; }
-  body:not(#_) .bx-head h3 { font-size: 22px; }
+  body:not(#_) .drawer-team h2 { font-size: 28px; }
+  body:not(#_) .team-drawer.compact .drawer-team h2 { font-size: 21px; }
+  body:not(#_) .bx-head h3 { font-size: 23px; }
+  body:not(#_) .bx-total b { font-size: 22px; }
+  body:not(#_) .bx-sb .bx-name { font-size: 13px; }
 }
 /* the empty middle cell of the box score's score line */
 body:not(#_) .bx-sb .bx-slot { background: transparent; }
-/* "Week 10" on one line in a team card's schedule */
-body:not(#_) .schedule-week { white-space: nowrap; letter-spacing: .03em; }
-}
-/* in the desktop sidebar the result line has about 275px to itself */
-@media (min-width: 1200px) {
-  body:not(#_) .outcome-score { column-gap: 7px; }
-  body:not(#_) .outcome-score strong { font-size: 20px; }
-  body:not(#_) .outcome-status { padding: 3px 6px; }
-  body:not(#_) .outcome-margin { padding: 3px 7px; font-size: 11px; }
-}
-
 /* ---------------------------------------------------------------
    A team's card on a phone
 
@@ -1348,15 +1477,12 @@ body:not(#_) .schedule-week { white-space: nowrap; letter-spacing: .03em; }
    --------------------------------------------------------------- */
 @media (max-width: 700px) {
   body:not(#_) .drawer-body { padding: 14px 12px 24px; }
-  body:not(#_) .drawer-stats-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
-  body:not(#_) .drawer-stats-body .drawer-stat { padding: 10px 12px; }
+  .drawer-stats-body { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 18px; }
   /* record and the season's standing along the top, the points under
      them: Record | Final place (or Current seed), Points for | Points against */
-  body:not(#_) .drawer-stats-body .drawer-stat:nth-child(4) { order: 1; }
-  body:not(#_) .drawer-stats-body .drawer-stat:nth-child(2) { order: 2; }
-  body:not(#_) .drawer-stats-body .drawer-stat:nth-child(3) { order: 3; }
-  body:not(#_) .drawer-stats-body .drawer-stat small { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body:not(#_) .drawer-stats-body .drawer-stat strong { display: block; margin-top: 2px; font-size: 20px; line-height: 1.1; }
+  .drawer-stats-body .drawer-stat:nth-child(4) { order: 1; }
+  .drawer-stats-body .drawer-stat:nth-child(2) { order: 2; }
+  .drawer-stats-body .drawer-stat:nth-child(3) { order: 3; }
 
   body:not(#_) .schedule-section { margin-bottom: 18px; }
   body:not(#_) .schedule-row,
@@ -1367,7 +1493,7 @@ body:not(#_) .schedule-week { white-space: nowrap; letter-spacing: .03em; }
     row-gap: 1px;
     padding: 10px 12px;
   }
-  body:not(#_) .schedule-row > .schedule-week { grid-area: week; font-size: 9.5px; line-height: 1.2; }
+  body:not(#_) .schedule-row > .schedule-week { grid-area: week; font-size: 10px; line-height: 1.2; }
   body:not(#_) .schedule-row > .result-pill { grid-area: pill; width: 26px; height: 26px; font-size: 10px; }
   body:not(#_) .schedule-row > .schedule-opponent { grid-area: team; }
   body:not(#_) .schedule-row > .schedule-score { grid-area: score; align-self: center; }
@@ -1396,7 +1522,7 @@ body:not(#_) .schedule-week { white-space: nowrap; letter-spacing: .03em; }
   body:not(#_) .roster-name strong { display: block; flex: 0 1 auto; min-width: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body:not(#_) .roster-name small { flex: none; color: var(--ink-3); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
   body:not(#_) .roster-row:not(.header) .roster-num strong { font-size: 14px; font-weight: 700; }
-  body:not(#_) .roster-row:not(.header) .roster-num strong::after { content: " GS"; color: var(--ink-3); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; }
+  body:not(#_) .roster-row:not(.header) .roster-num strong::after { content: " GS"; color: var(--ink-3); font-size: 10px; font-weight: 600; letter-spacing: .05em; }
   body:not(#_) .roster-wk { height: 15px; border-radius: 3px; }
   /* the header: the week numbers over the strips, GS where the starts sit */
   body:not(#_) .roster-row.header { padding-top: 8px; padding-bottom: 6px; row-gap: 3px; }
