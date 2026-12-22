@@ -95,9 +95,11 @@ function orderLineup(players) {
 const E = await loadSeason(SEASON, ROOT);
 const RESULTS = E.RESULTS;
 const POSTSEASON = E.postseason || {};
+const PLAYOFF_RESULTS = E.playoffResults || {};
 
 /* The regular season is checked against `results`; the playoff weeks against
-   `postseason`, which the bracket is drawn from.
+   whichever block the page draws its bracket from: `postseason` on the
+   finished seasons, `playoffResults` on the live one (same shape as `results`).
 
    The page does not record every playoff game — it carries the nine the
    bracket shows, while the export also has the consolation games nobody
@@ -112,6 +114,7 @@ function postseasonPairing(week, a, b) {
 function postseasonWeeks() {
   const weeks = new Set();
   for (const games of Object.values(POSTSEASON)) for (const g of games) weeks.add(g.week);
+  for (const [week, games] of Object.entries(PLAYOFF_RESULTS)) if (games.length) weeks.add(Number(week));
   return weeks;
 }
 const POST_WEEKS = postseasonWeeks();
@@ -136,12 +139,23 @@ for (const raw of rawWeeks) {
 
   // A week counts if the page has posted results for it, or if it is one of
   // the playoff weeks the bracket is built from.
-  const posted = RESULTS[week];
+  const posted = RESULTS[week] || PLAYOFF_RESULTS[week];
   const isPost = POST_WEEKS.has(week);
-  if ((!posted || !posted.length) && !isPost) { continue; }
+  if ((!posted || !posted.length) && !isPost) {
+    console.error(`note: week ${week} is in the export but not posted on ${SEASON}.html — skipped`);
+    continue;
+  }
 
   const bySite = new Map();
   (posted || []).forEach(([a, as, b, bs]) => bySite.set([a, b].sort().join('|'), { [a]: as, [b]: bs }));
+
+  // A playoff game the page posts must be in the export. Without this, a wrong
+  // pairing in `playoffResults` would pass as a game the bracket leaves out.
+  const exported = new Set(raw.matchups.filter((m) => m.home && m.away)
+    .map((m) => [TEAM_BY_ESPN[m.home.team_id], TEAM_BY_ESPN[m.away.team_id]].sort().join('|')));
+  for (const [a, , b] of PLAYOFF_RESULTS[week] || []) {
+    if (!exported.has([a, b].sort().join('|'))) problems.push(`week ${week}: ${a} v ${b} is on the page but not in the export`);
+  }
 
   const games = [];
   for (const m of raw.matchups) {
