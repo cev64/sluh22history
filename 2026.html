@@ -412,6 +412,8 @@
       border-bottom: 1px solid var(--line);
     }
     .schedule-row:last-child { border-bottom: 0; }
+    .schedule-row.post { grid-template-columns: 34px 1fr auto; row-gap: 6px; }
+    .schedule-row.post .schedule-week { grid-column: 1 / -1; }
     .schedule-week { color: var(--ink-3); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
     .result-pill {
       width: 27px; height: 27px; border-radius: var(--r-s); display: grid; place-items: center;
@@ -5546,7 +5548,9 @@
 
     function boxWeeks() {
       if (!boxIndexPromise) {
-        boxIndexPromise = fetch(`boxscores/${BOX_SEASON}/index.json`)
+        // Always checked with the server: a copy the browser kept from before a
+        // week was posted would leave that week without its box score buttons.
+        boxIndexPromise = fetch(`boxscores/${BOX_SEASON}/index.json`, { cache: "no-cache" })
           .then((res) => (res.ok ? res.json() : []))
           .then((list) => new Set(list))
           .catch(() => new Set());
@@ -5810,9 +5814,7 @@
         // the first row underneath. A playoff game adds its round.
         const round = yrSeason
           ? (yrSeason.postseason.find((g) => g.week === week && samePair(g, view)) || {}).label
-          : typeof postseason !== "undefined" && postseason
-            ? ((postseason[idA] || []).find((g) => g.week === week && g.opponent === idB) || {}).label
-            : null;
+          : playoffRound(week, idA, idB);
         document.getElementById("bxTitle").textContent = `${year} · Week ${week}`;
         document.getElementById("bxSub").textContent = round || "";
 
@@ -6085,6 +6087,43 @@
       });
     }
 
+    /* Which round a posted playoff game was, worked out from the final seeds
+       the same way the bracket is. A game the bracket does not carry has no
+       round. */
+    function playoffRound(week, a, b) {
+      if (!playoffGame(week, a, b)) return null;
+      const is = (x, y) => (x === a && y === b) || (x === b && y === a);
+      const picture = buildPicture(REGULAR_WEEKS);
+      const [s7, s8, s9, s10] = picture.toiletSeeds;
+      const g1 = playoffGame(15, s7, s8), g2 = playoffGame(15, s9, s10);
+      const g3 = g1 && g2 ? playoffGame(16, g1.loser, g2.winner) : null;
+      if (week === 15 && is(s7, s8)) return "Losers Bracket · Game 1";
+      if (week === 15 && is(s9, s10)) return "Losers Bracket · Game 2";
+      if (week === 16 && g3 && is(g1.loser, g2.winner)) return "Losers Bracket · Game 3";
+      if (week === 17 && g3 && is(g3.loser, g2.loser)) return "Losers Bracket · Game 4";
+      const semis = picture.sides.map((side) => {
+        const opener = playoffGame(15, side.three, side.two);
+        return { side, opener, semi: opener ? playoffGame(16, side.one, opener.winner) : null };
+      });
+      if (week === 15 && semis.some(({ side }) => is(side.three, side.two))) return "Quarterfinal";
+      if (week === 16 && semis.some(({ side, opener }) => opener && is(side.one, opener.winner))) return "Semifinal";
+      const [x, y] = semis.map(({ semi }) => semi);
+      if (week === 17 && x && y && is(x.winner, y.winner)) return "Championship";
+      if (week === 17 && x && y && is(x.loser, y.loser)) return "Third Place";
+      return null;
+    }
+
+    // The team's posted playoff and Toilet Bowl games, in order.
+    function playoffScheduleFor(teamId) {
+      return Object.keys(playoffResults).map(Number).sort((a, b) => a - b).flatMap((week) =>
+        (playoffResults[week] || []).filter(([a, , b]) => a === teamId || b === teamId).map(([a, as, b, bs]) => {
+          const [opponent, teamScore, oppScore] = a === teamId ? [b, as, bs] : [a, bs, as];
+          return { week, opponent, teamScore, oppScore, played: true, post: true,
+            label: playoffRound(week, a, b) || `Week ${week}`,
+            result: teamScore > oppScore ? "W" : teamScore < oppScore ? "L" : "T" };
+        }));
+    }
+
     function scheduleRows(items) {
       return items.map((g) => {
         const opponent = teams[g.opponent];
@@ -6094,8 +6133,8 @@
         const score = g.played
           ? `<strong>${fmt(g.teamScore)}–${fmt(g.oppScore)}</strong>`
           : `<strong>—</strong><span>Not played</span>`;
-        return `<div class="schedule-row">
-          <span class="schedule-week">Week ${g.week}</span>
+        return `<div class="schedule-row${g.post ? " post" : ""}">
+          <span class="schedule-week">${g.post ? g.label : `Week ${g.week}`}</span>
           ${pill}
           <button type="button" class="schedule-opponent" data-team="${g.opponent}" aria-label="${opponent.name}: season and schedule"><strong>vs ${opponent.name}</strong><span>${opponent.owner}</span></button>
           <span class="schedule-score"${g.played ? ` data-week="${g.week}" data-opp="${g.opponent}"` : ""}>${score}</span>
@@ -6285,11 +6324,14 @@
         <div class="drawer-stat"><small>Points Against</small><strong>${fmt(line.pa)}</strong></div>
         <div class="drawer-stat"><small>Current Seed</small><strong>${seed ? seed.chip : "—"}</strong></div>`;
 
+      const post = playoffScheduleFor(teamId);
+      const postTitle = post.length && buildPicture(REGULAR_WEEKS).toiletSeeds.includes(teamId) ? "Losers Bracket" : "Winner's Bracket";
       document.getElementById("drawerBody").innerHTML = `
         <section class="schedule-section">
           <div class="schedule-heading"><h3>Regular Season Schedule</h3></div>
           <div class="schedule-list">${scheduleRows(seasonScheduleFor(teamId))}</div>
-        </section>`;
+        </section>
+        ${post.length ? `<section class="schedule-section"><div class="schedule-heading"><h3>${postTitle}</h3></div><div class="schedule-list">${scheduleRows(post)}</div></section>` : ""}`;
 
       // On a phone the stat tiles sit at the top of the scrolling content, so
       // they scroll away with it instead of collapsing out of the header.
